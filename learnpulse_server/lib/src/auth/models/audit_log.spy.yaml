@@ -1,0 +1,38 @@
+### Append-only, server-only security audit log for privileged identity and
+### role-provisioning events.
+###
+### Never store raw tokens, passwords, OTP codes, or secrets in any field.
+class: AuditLog
+serverOnly: true
+table: audit_log
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### Authenticated user performing the action (null for server CLI operations).
+  actorAuthUserId: UuidValue?
+
+  ### Trusted source identifier (`admin_endpoint`, `teacher_invite_accept`, `server_cli`).
+  actorSource: String
+
+  ### Machine-readable event name (e.g. `teacher_invite.created`, `role.assigned`).
+  action: String
+
+  ### Target entity category (e.g. `teacher_invite`, `app_user`).
+  targetEntity: String
+
+  ### Target entity identifier (invite ID or authUserId).
+  targetId: String
+
+  ### Event outcome (`success` or `denied`).
+  outcome: String
+
+  ### Optional safe machine-readable reason code (never secret material).
+  reason: String?
+
+  createdAt: DateTime, default=now
+
+indexes:
+  audit_log_target_idx:
+    fields: targetEntity, targetId
+  audit_log_action_created_idx:
+    fields: action, createdAt

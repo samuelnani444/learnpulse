@@ -72,6 +72,10 @@ import 'assessments/models/teacher_assessment_detail_dto.dart' as _ifqr3v4l;
 import 'assessments/models/teacher_question_dto.dart' as _iibd0sxa;
 import 'assessments/models/teacher_question_option_dto.dart' as _i637aucf;
 import 'auth/models/app_role.dart' as _iqmamw72;
+import 'auth/models/teacher_invite_acceptance_dto.dart' as _i5q9gf3p;
+import 'auth/models/teacher_invite_error_reason.dart' as _inv5u5ki;
+import 'auth/models/teacher_invite_exception.dart' as _io9k8gv3;
+import 'auth/models/teacher_invite_status.dart' as _iojn8553;
 import 'concepts/models/ai_job_dto.dart' as _iqvs9cgv;
 import 'concepts/models/ai_job_status.dart' as _i81a1c5j;
 import 'concepts/models/concept_dto.dart' as _i8vvg7r5;
@@ -199,6 +203,10 @@ export 'assessments/models/teacher_assessment_detail_dto.dart';
 export 'assessments/models/teacher_question_dto.dart';
 export 'assessments/models/teacher_question_option_dto.dart';
 export 'auth/models/app_role.dart';
+export 'auth/models/teacher_invite_acceptance_dto.dart';
+export 'auth/models/teacher_invite_error_reason.dart';
+export 'auth/models/teacher_invite_exception.dart';
+export 'auth/models/teacher_invite_status.dart';
 export 'concepts/models/ai_job_dto.dart';
 export 'concepts/models/ai_job_status.dart';
 export 'concepts/models/concept_dto.dart';
@@ -334,6 +342,10 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iibd0sxa.TeacherQuestionDto>,
           _isc.getType<_i637aucf.TeacherQuestionOptionDto>,
           _isc.getType<_iqmamw72.AppRole>,
+          _isc.getType<_i5q9gf3p.TeacherInviteAcceptanceDto>,
+          _isc.getType<_inv5u5ki.TeacherInviteErrorReason>,
+          _isc.getType<_io9k8gv3.TeacherInviteException>,
+          _isc.getType<_iojn8553.TeacherInviteStatus>,
           _isc.getType<_iqvs9cgv.AiJobDto>,
           _isc.getType<_i81a1c5j.AiJobStatus>,
           _isc.getType<_i8vvg7r5.ConceptDto>,
@@ -454,6 +466,10 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iibd0sxa.TeacherQuestionDto?>,
           _isc.getType<_i637aucf.TeacherQuestionOptionDto?>,
           _isc.getType<_iqmamw72.AppRole?>,
+          _isc.getType<_i5q9gf3p.TeacherInviteAcceptanceDto?>,
+          _isc.getType<_inv5u5ki.TeacherInviteErrorReason?>,
+          _isc.getType<_io9k8gv3.TeacherInviteException?>,
+          _isc.getType<_iojn8553.TeacherInviteStatus?>,
           _isc.getType<_iqvs9cgv.AiJobDto?>,
           _isc.getType<_i81a1c5j.AiJobStatus?>,
           _isc.getType<_i8vvg7r5.ConceptDto?>,
@@ -627,6 +643,10 @@ class Protocol extends _isc.SerializationManager
           'TeacherQuestionDto',
           'TeacherQuestionOptionDto',
           'AppRole',
+          'TeacherInviteAcceptanceDto',
+          'TeacherInviteErrorReason',
+          'TeacherInviteException',
+          'TeacherInviteStatus',
           'AiJobDto',
           'AiJobStatus',
           'ConceptDto',
@@ -817,6 +837,18 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _iqmamw72.AppRole) {
       return _iqmamw72.AppRole.fromJson(data) as T;
+    }
+    if (t == _i5q9gf3p.TeacherInviteAcceptanceDto) {
+      return _i5q9gf3p.TeacherInviteAcceptanceDto.fromJson(data) as T;
+    }
+    if (t == _inv5u5ki.TeacherInviteErrorReason) {
+      return _inv5u5ki.TeacherInviteErrorReason.fromJson(data) as T;
+    }
+    if (t == _io9k8gv3.TeacherInviteException) {
+      return _io9k8gv3.TeacherInviteException.fromJson(data) as T;
+    }
+    if (t == _iojn8553.TeacherInviteStatus) {
+      return _iojn8553.TeacherInviteStatus.fromJson(data) as T;
     }
     if (t == _iqvs9cgv.AiJobDto) {
       return _iqvs9cgv.AiJobDto.fromJson(data) as T;
@@ -1213,6 +1245,30 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_iqmamw72.AppRole?>()) {
       return (data != null ? _iqmamw72.AppRole.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i5q9gf3p.TeacherInviteAcceptanceDto?>()) {
+      return (data != null
+              ? _i5q9gf3p.TeacherInviteAcceptanceDto.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_inv5u5ki.TeacherInviteErrorReason?>()) {
+      return (data != null
+              ? _inv5u5ki.TeacherInviteErrorReason.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_io9k8gv3.TeacherInviteException?>()) {
+      return (data != null
+              ? _io9k8gv3.TeacherInviteException.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iojn8553.TeacherInviteStatus?>()) {
+      return (data != null
+              ? _iojn8553.TeacherInviteStatus.fromJson(data)
+              : null)
+          as T;
     }
     if (t == _isc.getType<_iqvs9cgv.AiJobDto?>()) {
       return (data != null ? _iqvs9cgv.AiJobDto.fromJson(data) : null) as T;
@@ -2041,6 +2097,10 @@ class Protocol extends _isc.SerializationManager
       _iibd0sxa.TeacherQuestionDto => 'TeacherQuestionDto',
       _i637aucf.TeacherQuestionOptionDto => 'TeacherQuestionOptionDto',
       _iqmamw72.AppRole => 'AppRole',
+      _i5q9gf3p.TeacherInviteAcceptanceDto => 'TeacherInviteAcceptanceDto',
+      _inv5u5ki.TeacherInviteErrorReason => 'TeacherInviteErrorReason',
+      _io9k8gv3.TeacherInviteException => 'TeacherInviteException',
+      _iojn8553.TeacherInviteStatus => 'TeacherInviteStatus',
       _iqvs9cgv.AiJobDto => 'AiJobDto',
       _i81a1c5j.AiJobStatus => 'AiJobStatus',
       _i8vvg7r5.ConceptDto => 'ConceptDto',
@@ -2202,6 +2262,14 @@ class Protocol extends _isc.SerializationManager
         return 'TeacherQuestionOptionDto';
       case _iqmamw72.AppRole():
         return 'AppRole';
+      case _i5q9gf3p.TeacherInviteAcceptanceDto():
+        return 'TeacherInviteAcceptanceDto';
+      case _inv5u5ki.TeacherInviteErrorReason():
+        return 'TeacherInviteErrorReason';
+      case _io9k8gv3.TeacherInviteException():
+        return 'TeacherInviteException';
+      case _iojn8553.TeacherInviteStatus():
+        return 'TeacherInviteStatus';
       case _iqvs9cgv.AiJobDto():
         return 'AiJobDto';
       case _i81a1c5j.AiJobStatus():
@@ -2485,6 +2553,18 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'AppRole') {
       return deserialize<_iqmamw72.AppRole>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteAcceptanceDto') {
+      return deserialize<_i5q9gf3p.TeacherInviteAcceptanceDto>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteErrorReason') {
+      return deserialize<_inv5u5ki.TeacherInviteErrorReason>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteException') {
+      return deserialize<_io9k8gv3.TeacherInviteException>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteStatus') {
+      return deserialize<_iojn8553.TeacherInviteStatus>(data['data']);
     }
     if (dataClassName == 'AiJobDto') {
       return deserialize<_iqvs9cgv.AiJobDto>(data['data']);

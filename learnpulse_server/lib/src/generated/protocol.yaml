@@ -26,6 +26,8 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+teacherInvite:
+  - acceptInvite:
 concept:
   - triggerExtraction:
   - getCourseConcepts:

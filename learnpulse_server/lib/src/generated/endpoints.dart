@@ -43,6 +43,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../assessments/assessment_endpoint.dart' as _ianmcjcg;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../auth/teacher_invite_endpoint.dart' as _iblz7nyq;
 import '../concepts/concept_endpoint.dart' as _i0h10o36;
 import '../courses/course_endpoint.dart' as _il8zw2zc;
 import '../courses/enrollment_endpoint.dart' as _ibo213uk;
@@ -87,6 +88,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'teacherInvite': _iblz7nyq.TeacherInviteEndpoint()
+        ..initialize(
+          server,
+          'teacherInvite',
           null,
         ),
       'concept': _i0h10o36.ConceptEndpoint()
@@ -728,6 +735,33 @@ class Endpoints extends _is.EndpointDispatch {
                       .refreshAccessToken(
                         session,
                         refreshToken: params['refreshToken'],
+                      ),
+        ),
+      },
+    );
+    connectors['teacherInvite'] = _is.EndpointConnector(
+      name: 'teacherInvite',
+      endpoint: endpoints['teacherInvite']!,
+      methodConnectors: {
+        'acceptInvite': _is.MethodConnector(
+          name: 'acceptInvite',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherInvite']
+                          as _iblz7nyq.TeacherInviteEndpoint)
+                      .acceptInvite(
+                        session,
+                        params['token'],
                       ),
         ),
       },

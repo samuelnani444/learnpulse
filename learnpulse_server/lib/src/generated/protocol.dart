@@ -80,6 +80,14 @@ import 'assessments/models/teacher_question_dto.dart' as _iibd0sxa;
 import 'assessments/models/teacher_question_option_dto.dart' as _i637aucf;
 import 'auth/models/app_role.dart' as _iqmamw72;
 import 'auth/models/app_user.dart' as _im7oiih1;
+import 'auth/models/audit_log.dart' as _ikxs84tj;
+import 'auth/models/teacher_invite.dart' as _ibowb1g8;
+import 'auth/models/teacher_invite_acceptance_dto.dart' as _i5q9gf3p;
+import 'auth/models/teacher_invite_error_reason.dart' as _inv5u5ki;
+import 'auth/models/teacher_invite_exception.dart' as _io9k8gv3;
+import 'auth/models/teacher_invite_issue_result_dto.dart' as _ipjkiofy;
+import 'auth/models/teacher_invite_status.dart' as _iojn8553;
+import 'auth/models/teacher_invite_summary_dto.dart' as _i59dku0x;
 import 'concepts/models/ai_job.dart' as _itrsxcka;
 import 'concepts/models/ai_job_dto.dart' as _iqvs9cgv;
 import 'concepts/models/ai_job_status.dart' as _i81a1c5j;
@@ -241,6 +249,14 @@ export 'assessments/models/teacher_question_dto.dart';
 export 'assessments/models/teacher_question_option_dto.dart';
 export 'auth/models/app_role.dart';
 export 'auth/models/app_user.dart';
+export 'auth/models/audit_log.dart';
+export 'auth/models/teacher_invite.dart';
+export 'auth/models/teacher_invite_acceptance_dto.dart';
+export 'auth/models/teacher_invite_error_reason.dart';
+export 'auth/models/teacher_invite_exception.dart';
+export 'auth/models/teacher_invite_issue_result_dto.dart';
+export 'auth/models/teacher_invite_status.dart';
+export 'auth/models/teacher_invite_summary_dto.dart';
 export 'concepts/models/ai_job.dart';
 export 'concepts/models/ai_job_dto.dart';
 export 'concepts/models/ai_job_status.dart';
@@ -405,6 +421,14 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i637aucf.TeacherQuestionOptionDto>,
           _is.getType<_iqmamw72.AppRole>,
           _is.getType<_im7oiih1.AppUser>,
+          _is.getType<_ikxs84tj.AuditLog>,
+          _is.getType<_ibowb1g8.TeacherInvite>,
+          _is.getType<_i5q9gf3p.TeacherInviteAcceptanceDto>,
+          _is.getType<_inv5u5ki.TeacherInviteErrorReason>,
+          _is.getType<_io9k8gv3.TeacherInviteException>,
+          _is.getType<_ipjkiofy.TeacherInviteIssueResultDto>,
+          _is.getType<_iojn8553.TeacherInviteStatus>,
+          _is.getType<_i59dku0x.TeacherInviteSummaryDto>,
           _is.getType<_itrsxcka.AiJob>,
           _is.getType<_iqvs9cgv.AiJobDto>,
           _is.getType<_i81a1c5j.AiJobStatus>,
@@ -557,6 +581,14 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i637aucf.TeacherQuestionOptionDto?>,
           _is.getType<_iqmamw72.AppRole?>,
           _is.getType<_im7oiih1.AppUser?>,
+          _is.getType<_ikxs84tj.AuditLog?>,
+          _is.getType<_ibowb1g8.TeacherInvite?>,
+          _is.getType<_i5q9gf3p.TeacherInviteAcceptanceDto?>,
+          _is.getType<_inv5u5ki.TeacherInviteErrorReason?>,
+          _is.getType<_io9k8gv3.TeacherInviteException?>,
+          _is.getType<_ipjkiofy.TeacherInviteIssueResultDto?>,
+          _is.getType<_iojn8553.TeacherInviteStatus?>,
+          _is.getType<_i59dku0x.TeacherInviteSummaryDto?>,
           _is.getType<_itrsxcka.AiJob?>,
           _is.getType<_iqvs9cgv.AiJobDto?>,
           _is.getType<_i81a1c5j.AiJobStatus?>,
@@ -763,6 +795,14 @@ class Protocol extends _is.DatabaseSerializationManager
           'TeacherQuestionOptionDto',
           'AppRole',
           'AppUser',
+          'AuditLog',
+          'TeacherInvite',
+          'TeacherInviteAcceptanceDto',
+          'TeacherInviteErrorReason',
+          'TeacherInviteException',
+          'TeacherInviteIssueResultDto',
+          'TeacherInviteStatus',
+          'TeacherInviteSummaryDto',
           'AiJob',
           'AiJobDto',
           'AiJobStatus',
@@ -1726,6 +1766,108 @@ class Protocol extends _is.DatabaseSerializationManager
           ],
           type: 'btree',
           isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'audit_log',
+      dartName: 'AuditLog',
+      schema: 'public',
+      module: 'learnpulse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actorAuthUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actorSource',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'action',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'targetEntity',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'targetId',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'outcome',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reason',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'audit_log_target_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'targetEntity',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'targetId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'audit_log_action_created_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'action',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'createdAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
           isPrimary: false,
         ),
       ],
@@ -5218,6 +5360,136 @@ class Protocol extends _is.DatabaseSerializationManager
       ],
       managed: true,
     ),
+    _isp.TableDefinition(
+      name: 'teacher_invite',
+      dartName: 'TeacherInvite',
+      schema: 'public',
+      module: 'learnpulse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue?',
+          columnDefault: 'random_v7',
+        ),
+        _isp.ColumnDefinition(
+          name: 'email',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'tokenHash',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:TeacherInviteStatus',
+          columnDefault: '\'pending\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'expiresAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'issuedByAuthUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'issuedBySource',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'acceptedByAuthUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'acceptedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'revokedByAuthUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'revokedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'note',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'teacher_invite_token_hash_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'tokenHash',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'teacher_invite_email_status_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'email',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'status',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
   ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -5330,6 +5602,30 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _im7oiih1.AppUser) {
       return _im7oiih1.AppUser.fromJson(data) as T;
+    }
+    if (t == _ikxs84tj.AuditLog) {
+      return _ikxs84tj.AuditLog.fromJson(data) as T;
+    }
+    if (t == _ibowb1g8.TeacherInvite) {
+      return _ibowb1g8.TeacherInvite.fromJson(data) as T;
+    }
+    if (t == _i5q9gf3p.TeacherInviteAcceptanceDto) {
+      return _i5q9gf3p.TeacherInviteAcceptanceDto.fromJson(data) as T;
+    }
+    if (t == _inv5u5ki.TeacherInviteErrorReason) {
+      return _inv5u5ki.TeacherInviteErrorReason.fromJson(data) as T;
+    }
+    if (t == _io9k8gv3.TeacherInviteException) {
+      return _io9k8gv3.TeacherInviteException.fromJson(data) as T;
+    }
+    if (t == _ipjkiofy.TeacherInviteIssueResultDto) {
+      return _ipjkiofy.TeacherInviteIssueResultDto.fromJson(data) as T;
+    }
+    if (t == _iojn8553.TeacherInviteStatus) {
+      return _iojn8553.TeacherInviteStatus.fromJson(data) as T;
+    }
+    if (t == _i59dku0x.TeacherInviteSummaryDto) {
+      return _i59dku0x.TeacherInviteSummaryDto.fromJson(data) as T;
     }
     if (t == _itrsxcka.AiJob) {
       return _itrsxcka.AiJob.fromJson(data) as T;
@@ -5830,6 +6126,49 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_im7oiih1.AppUser?>()) {
       return (data != null ? _im7oiih1.AppUser.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikxs84tj.AuditLog?>()) {
+      return (data != null ? _ikxs84tj.AuditLog.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ibowb1g8.TeacherInvite?>()) {
+      return (data != null ? _ibowb1g8.TeacherInvite.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_i5q9gf3p.TeacherInviteAcceptanceDto?>()) {
+      return (data != null
+              ? _i5q9gf3p.TeacherInviteAcceptanceDto.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_inv5u5ki.TeacherInviteErrorReason?>()) {
+      return (data != null
+              ? _inv5u5ki.TeacherInviteErrorReason.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_io9k8gv3.TeacherInviteException?>()) {
+      return (data != null
+              ? _io9k8gv3.TeacherInviteException.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ipjkiofy.TeacherInviteIssueResultDto?>()) {
+      return (data != null
+              ? _ipjkiofy.TeacherInviteIssueResultDto.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iojn8553.TeacherInviteStatus?>()) {
+      return (data != null
+              ? _iojn8553.TeacherInviteStatus.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_i59dku0x.TeacherInviteSummaryDto?>()) {
+      return (data != null
+              ? _i59dku0x.TeacherInviteSummaryDto.fromJson(data)
+              : null)
+          as T;
     }
     if (t == _is.getType<_itrsxcka.AiJob?>()) {
       return (data != null ? _itrsxcka.AiJob.fromJson(data) : null) as T;
@@ -6791,6 +7130,14 @@ class Protocol extends _is.DatabaseSerializationManager
       _i637aucf.TeacherQuestionOptionDto => 'TeacherQuestionOptionDto',
       _iqmamw72.AppRole => 'AppRole',
       _im7oiih1.AppUser => 'AppUser',
+      _ikxs84tj.AuditLog => 'AuditLog',
+      _ibowb1g8.TeacherInvite => 'TeacherInvite',
+      _i5q9gf3p.TeacherInviteAcceptanceDto => 'TeacherInviteAcceptanceDto',
+      _inv5u5ki.TeacherInviteErrorReason => 'TeacherInviteErrorReason',
+      _io9k8gv3.TeacherInviteException => 'TeacherInviteException',
+      _ipjkiofy.TeacherInviteIssueResultDto => 'TeacherInviteIssueResultDto',
+      _iojn8553.TeacherInviteStatus => 'TeacherInviteStatus',
+      _i59dku0x.TeacherInviteSummaryDto => 'TeacherInviteSummaryDto',
       _itrsxcka.AiJob => 'AiJob',
       _iqvs9cgv.AiJobDto => 'AiJobDto',
       _i81a1c5j.AiJobStatus => 'AiJobStatus',
@@ -6993,6 +7340,22 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'AppRole';
       case _im7oiih1.AppUser():
         return 'AppUser';
+      case _ikxs84tj.AuditLog():
+        return 'AuditLog';
+      case _ibowb1g8.TeacherInvite():
+        return 'TeacherInvite';
+      case _i5q9gf3p.TeacherInviteAcceptanceDto():
+        return 'TeacherInviteAcceptanceDto';
+      case _inv5u5ki.TeacherInviteErrorReason():
+        return 'TeacherInviteErrorReason';
+      case _io9k8gv3.TeacherInviteException():
+        return 'TeacherInviteException';
+      case _ipjkiofy.TeacherInviteIssueResultDto():
+        return 'TeacherInviteIssueResultDto';
+      case _iojn8553.TeacherInviteStatus():
+        return 'TeacherInviteStatus';
+      case _i59dku0x.TeacherInviteSummaryDto():
+        return 'TeacherInviteSummaryDto';
       case _itrsxcka.AiJob():
         return 'AiJob';
       case _iqvs9cgv.AiJobDto():
@@ -7351,6 +7714,30 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'AppUser') {
       return deserialize<_im7oiih1.AppUser>(data['data']);
+    }
+    if (dataClassName == 'AuditLog') {
+      return deserialize<_ikxs84tj.AuditLog>(data['data']);
+    }
+    if (dataClassName == 'TeacherInvite') {
+      return deserialize<_ibowb1g8.TeacherInvite>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteAcceptanceDto') {
+      return deserialize<_i5q9gf3p.TeacherInviteAcceptanceDto>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteErrorReason') {
+      return deserialize<_inv5u5ki.TeacherInviteErrorReason>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteException') {
+      return deserialize<_io9k8gv3.TeacherInviteException>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteIssueResultDto') {
+      return deserialize<_ipjkiofy.TeacherInviteIssueResultDto>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteStatus') {
+      return deserialize<_iojn8553.TeacherInviteStatus>(data['data']);
+    }
+    if (dataClassName == 'TeacherInviteSummaryDto') {
+      return deserialize<_i59dku0x.TeacherInviteSummaryDto>(data['data']);
     }
     if (dataClassName == 'AiJob') {
       return deserialize<_itrsxcka.AiJob>(data['data']);
@@ -7794,6 +8181,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return _iumw7lsz.QuestionOption.t;
       case _im7oiih1.AppUser:
         return _im7oiih1.AppUser.t;
+      case _ikxs84tj.AuditLog:
+        return _ikxs84tj.AuditLog.t;
+      case _ibowb1g8.TeacherInvite:
+        return _ibowb1g8.TeacherInvite.t;
       case _itrsxcka.AiJob:
         return _itrsxcka.AiJob.t;
       case _i0a1zl0c.AiUsageLedger:

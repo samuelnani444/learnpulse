@@ -30,6 +30,8 @@ import 'package:learnpulse_client/src/protocol/assessments/models/student_assess
     as _i1vmb9cj;
 import 'package:learnpulse_client/src/protocol/assessments/models/teacher_assessment_detail_dto.dart'
     as _i2cmk9av;
+import 'package:learnpulse_client/src/protocol/auth/models/teacher_invite_acceptance_dto.dart'
+    as _i7zpfesx;
 import 'package:learnpulse_client/src/protocol/concepts/models/ai_job_dto.dart'
     as _i9ija4im;
 import 'package:learnpulse_client/src/protocol/concepts/models/concept_dto.dart'
@@ -595,6 +597,33 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
         {'refreshToken': refreshToken},
         authenticated: false,
       );
+}
+
+/// Authenticated endpoint allowing an OTP-verified user to redeem a single-use,
+/// email-bound teacher invitation issued by an authorized administrator or
+/// trusted server provisioning process.
+///
+/// Security notes:
+/// - Does NOT expose invitation issuance, revocation, listing, or any arbitrary
+///   role-assignment operation.
+/// - Does NOT expose the reserved `admin` role.
+/// - Caller identity is strictly derived from `session.authenticated.authUserId`.
+/// {@category Endpoint}
+class EndpointTeacherInvite extends _isc.EndpointRef {
+  EndpointTeacherInvite(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'teacherInvite';
+
+  /// Consumes a valid teacher invitation [token] bound to the caller's verified
+  /// email address and assigns [AppRole.teacher] via [RoleService.assignRole].
+  _ida.Future<_i7zpfesx.TeacherInviteAcceptanceDto> acceptInvite(
+    String token,
+  ) => caller.callServerEndpoint<_i7zpfesx.TeacherInviteAcceptanceDto>(
+    'teacherInvite',
+    'acceptInvite',
+    {'token': token},
+  );
 }
 
 /// Authenticated endpoint for AI concept extraction, teacher concept review,
@@ -1518,6 +1547,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointTeacherInvite teacherInvite = EndpointTeacherInvite(this);
+
   late final EndpointConcept concept = EndpointConcept(this);
 
   late final EndpointCourse course = EndpointCourse(this);
@@ -1558,6 +1589,7 @@ class Client extends _isc.ServerpodClientShared {
     'assessment': assessment,
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'teacherInvite': teacherInvite,
     'concept': concept,
     'course': course,
     'enrollment': enrollment,

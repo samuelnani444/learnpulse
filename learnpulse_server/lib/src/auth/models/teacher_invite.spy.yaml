@@ -1,0 +1,53 @@
+### Server-only single-use invitation allowing a verified email account to accept
+### [AppRole.teacher].
+###
+### Raw invitation tokens are never persisted; only the SHA-256 hex digest is
+### stored in [tokenHash].
+class: TeacherInvite
+serverOnly: true
+table: teacher_invite
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### Lower-case trimmed email address bound to this invitation.
+  email: String
+
+  ### Lower-case SHA-256 hex digest of the single-use invitation token.
+  tokenHash: String
+
+  ### Current lifecycle status.
+  status: TeacherInviteStatus, default=pending
+
+  ### UTC timestamp after which the invitation can no longer be accepted.
+  expiresAt: DateTime
+
+  ### Admin user who issued the invitation (null when issued by server CLI).
+  issuedByAuthUserId: UuidValue?
+
+  ### Trusted source that issued the invitation (`admin_endpoint` or `server_cli`).
+  issuedBySource: String
+
+  ### Authenticated user who consumed the invitation, if accepted.
+  acceptedByAuthUserId: UuidValue?
+
+  ### UTC timestamp when the invitation was accepted.
+  acceptedAt: DateTime?
+
+  ### Admin user who revoked the invitation, if revoked.
+  revokedByAuthUserId: UuidValue?
+
+  ### UTC timestamp when the invitation was revoked.
+  revokedAt: DateTime?
+
+  ### Optional non-secret administrative note (max 240 characters).
+  note: String?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  teacher_invite_token_hash_unique_idx:
+    fields: tokenHash
+    unique: true
+  teacher_invite_email_status_idx:
+    fields: email, status

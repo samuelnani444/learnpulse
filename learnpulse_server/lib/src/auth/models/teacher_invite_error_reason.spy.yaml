@@ -1,0 +1,14 @@
+### Safe, machine-readable error reasons for teacher invitation operations.
+enum: TeacherInviteErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - invalidToken
+  - notFound
+  - alreadyExists
+  - expired
+  - revoked
+  - alreadyAccepted
+  - emailMismatch
+  - forbidden
+  - invalidState

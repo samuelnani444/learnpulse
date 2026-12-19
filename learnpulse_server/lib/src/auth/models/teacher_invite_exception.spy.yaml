@@ -1,0 +1,5 @@
+### Typed exception returned for teacher invitation validation, state, or authorization errors.
+exception: TeacherInviteException
+fields:
+  reason: TeacherInviteErrorReason
+  message: String

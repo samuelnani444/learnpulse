@@ -31,6 +31,8 @@ import 'package:learnpulse_server/src/generated/assessments/models/student_asses
     as _ijuqgmc0;
 import 'package:learnpulse_server/src/generated/assessments/models/teacher_assessment_detail_dto.dart'
     as _iw8onlqt;
+import 'package:learnpulse_server/src/generated/auth/models/teacher_invite_acceptance_dto.dart'
+    as _iem7i4za;
 import 'package:learnpulse_server/src/generated/concepts/models/ai_job_dto.dart'
     as _ik92pdce;
 import 'package:learnpulse_server/src/generated/concepts/models/concept_dto.dart'
@@ -295,6 +297,8 @@ class TestEndpoints {
 
   late final _JwtRefreshEndpoint jwtRefresh;
 
+  late final _TeacherInviteEndpoint teacherInvite;
+
   late final _ConceptEndpoint concept;
 
   late final _CourseEndpoint course;
@@ -338,6 +342,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     jwtRefresh = _JwtRefreshEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    teacherInvite = _TeacherInviteEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1241,6 +1249,48 @@ class _JwtRefreshEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iacs.AuthSuccess>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _TeacherInviteEndpoint {
+  _TeacherInviteEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iem7i4za.TeacherInviteAcceptanceDto> acceptInvite(
+    _ist.TestSessionBuilder sessionBuilder,
+    String token,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherInvite',
+            method: 'acceptInvite',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherInvite',
+          methodName: 'acceptInvite',
+          parameters: _ist.testObjectToJson({'token': token}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iem7i4za.TeacherInviteAcceptanceDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
