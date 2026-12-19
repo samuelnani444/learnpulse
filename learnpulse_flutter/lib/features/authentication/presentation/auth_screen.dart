@@ -19,10 +19,12 @@ class AuthScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.themeController,
+    this.onPreviewWithoutBackend,
   });
 
   final AuthController controller;
   final ThemeController themeController;
+  final VoidCallback? onPreviewWithoutBackend;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -254,6 +256,25 @@ class _AuthScreenState extends State<AuthScreen> {
                 ? const _ButtonLoadingContent(label: 'Sending code...')
                 : const Text('Continue with Email'),
           ),
+          if (widget.onPreviewWithoutBackend != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            const Divider(),
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              key: const ValueKey('auth_demo_preview_button'),
+              onPressed: controller.isBusy
+                  ? null
+                  : widget.onPreviewWithoutBackend,
+              icon: const Icon(Icons.visibility_outlined, size: 18),
+              label: const Text('Preview Student & Teacher UI (Offline Demo)'),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Demo mode uses temporary mock fixtures only and does not authenticate against a backend.',
+              style: context.textStyles.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ],
       ),
     );

@@ -24,6 +24,8 @@ const bool _useServerpodStudentDashboard = bool.fromEnvironment(
   'USE_SERVERPOD_STUDENT_DASHBOARD',
 );
 
+const bool _allowDemoPreview = bool.fromEnvironment('ALLOW_DEMO_PREVIEW');
+
 /// Root LearnPulse Flutter Web application.
 class LearnPulseApp extends StatefulWidget {
   const LearnPulseApp({
@@ -33,6 +35,7 @@ class LearnPulseApp extends StatefulWidget {
     this.authController,
     this.studentDashboardRepository,
     this.studentDashboardController,
+    this.allowDemoPreview = _allowDemoPreview,
   });
 
   final AppRouter? router;
@@ -40,6 +43,7 @@ class LearnPulseApp extends StatefulWidget {
   final AuthController? authController;
   final StudentDashboardRepository? studentDashboardRepository;
   final StudentDashboardController? studentDashboardController;
+  final bool allowDemoPreview;
 
   @override
   State<LearnPulseApp> createState() => _LearnPulseAppState();
@@ -55,6 +59,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final bool _ownsThemeController;
   late final bool _ownsAuthController;
   late final bool _ownsDashboardController;
+
+  bool _isDemoPreviewActive = false;
 
   @override
   void initState() {
@@ -102,6 +108,15 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     super.dispose();
   }
 
+  void _enterDemoPreview() {
+    if (!widget.allowDemoPreview) return;
+    setState(() => _isDemoPreviewActive = true);
+  }
+
+  void _exitDemoPreview() {
+    setState(() => _isDemoPreviewActive = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -111,51 +126,75 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         _authController,
       ]),
       builder: (context, _) {
+        final isAuthenticated = _authController.isAuthenticated;
+        final showWorkspace = isAuthenticated || _isDemoPreviewActive;
+        final isOfflinePreview = !isAuthenticated && _isDemoPreviewActive;
+
         return MaterialApp(
           title: 'LearnPulse',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: _themeController.themeMode,
-          home: _authController.isAuthenticated
+          home: showWorkspace
               ? AppShell(
                   router: _router,
                   themeController: _themeController,
                   isAuthenticated: true,
-                  userLabel: _authController.accountDisplayLabel,
-                  onSignOut: _authController.isBusy
-                      ? null
-                      : _authController.signOut,
-                  body: _buildProtectedBody(context),
+                  userLabel: isOfflinePreview
+                      ? 'Offline Demo Preview'
+                      : _authController.accountDisplayLabel,
+                  signOutLabel: isOfflinePreview ? 'Exit Preview' : 'Sign out',
+                  onSignOut: isOfflinePreview
+                      ? _exitDemoPreview
+                      : (_authController.isBusy
+                            ? null
+                            : _authController.signOut),
+                  body: _buildProtectedBody(
+                    context,
+                    isOfflinePreview: isOfflinePreview,
+                  ),
                 )
               : AuthScreen(
                   controller: _authController,
                   themeController: _themeController,
+                  onPreviewWithoutBackend: widget.allowDemoPreview
+                      ? _enterDemoPreview
+                      : null,
                 ),
         );
       },
     );
   }
 
-  Widget _buildProtectedBody(BuildContext context) {
+  Widget _buildProtectedBody(
+    BuildContext context, {
+    required bool isOfflinePreview,
+  }) {
     if (_router.currentRoute == AppRoute.studentDashboard) {
       return StudentDashboardScreen(
         controller: _studentDashboardController,
         onNavigate: _router.goTo,
-        authenticatedEmail: _authController.signedInEmail,
+        authenticatedEmail: isOfflinePreview
+            ? 'Offline Demo Preview (No Auth)'
+            : _authController.signedInEmail,
         onToggleTheme: () => _themeController.setThemeMode(
           _themeController.themeMode == ThemeMode.dark
               ? ThemeMode.light
               : ThemeMode.dark,
         ),
-        onSignOut: _authController.isBusy ? null : _authController.signOut,
+        onSignOut: isOfflinePreview
+            ? _exitDemoPreview
+            : (_authController.isBusy ? null : _authController.signOut),
       );
     }
 
     return FoundationPlaceholderPage(
       route: _router.currentRoute,
       onSwitchWorkspace: _router.setRole,
-      accountLabel: _authController.accountDisplayLabel,
+      accountLabel: isOfflinePreview
+          ? 'Offline Demo Preview'
+          : _authController.accountDisplayLabel,
     );
   }
 }

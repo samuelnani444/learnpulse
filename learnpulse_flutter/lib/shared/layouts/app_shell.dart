@@ -20,6 +20,7 @@ class AppShell extends StatelessWidget {
     this.isAuthenticated = false,
     this.userLabel,
     this.onSignOut,
+    this.signOutLabel = 'Sign out',
   });
 
   final AppRouter router;
@@ -28,6 +29,7 @@ class AppShell extends StatelessWidget {
   final bool isAuthenticated;
   final String? userLabel;
   final VoidCallback? onSignOut;
+  final String signOutLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,7 @@ class AppShell extends StatelessWidget {
                     isAuthenticated: isAuthenticated,
                     userLabel: userLabel,
                     onSignOut: onSignOut,
+                    signOutLabel: signOutLabel,
                     showBrandInHeader: false,
                   ),
                   Expanded(child: body),
@@ -83,6 +86,7 @@ class AppShell extends StatelessWidget {
                     isAuthenticated: isAuthenticated,
                     userLabel: userLabel,
                     onSignOut: onSignOut,
+                    signOutLabel: signOutLabel,
                     showBrandInHeader: false,
                   ),
                   Expanded(child: body),
@@ -102,6 +106,7 @@ class AppShell extends StatelessWidget {
             isAuthenticated: isAuthenticated,
             userLabel: userLabel,
             onSignOut: onSignOut,
+            signOutLabel: signOutLabel,
             showBrandInHeader: true,
           ),
         ),
@@ -365,6 +370,7 @@ class _TopHeaderBar extends StatelessWidget {
     required this.isAuthenticated,
     required this.userLabel,
     required this.onSignOut,
+    required this.signOutLabel,
     required this.showBrandInHeader,
   });
 
@@ -373,6 +379,7 @@ class _TopHeaderBar extends StatelessWidget {
   final bool isAuthenticated;
   final String? userLabel;
   final VoidCallback? onSignOut;
+  final String signOutLabel;
   final bool showBrandInHeader;
 
   @override
@@ -434,8 +441,8 @@ class _TopHeaderBar extends StatelessWidget {
                   onPressed: onSignOut,
                   icon: const Icon(Icons.logout),
                   tooltip: userLabel != null
-                      ? 'Sign out ($userLabel)'
-                      : 'Sign out',
+                      ? '$signOutLabel ($userLabel)'
+                      : signOutLabel,
                 )
               else ...[
                 if (userLabel != null) ...[
@@ -467,7 +474,7 @@ class _TopHeaderBar extends StatelessWidget {
                   key: const ValueKey('shell_sign_out_button'),
                   onPressed: onSignOut,
                   icon: const Icon(Icons.logout, size: 16),
-                  label: const Text('Sign out'),
+                  label: Text(signOutLabel),
                 ),
               ],
             ],

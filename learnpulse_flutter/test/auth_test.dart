@@ -366,6 +366,52 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sign in to LearnPulse'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('auth_demo_preview_button')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('supports opt-in offline demo preview without bypassing auth', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final gateway = FakeAuthGateway();
+      final authController = AuthController(gateway: gateway);
+      addTearDown(() {
+        authController.dispose();
+        gateway.dispose();
+      });
+
+      await tester.pumpWidget(
+        LearnPulseApp(
+          authController: authController,
+          allowDemoPreview: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final previewBtn = find.byKey(
+        const ValueKey('auth_demo_preview_button'),
+      );
+      expect(previewBtn, findsOneWidget);
+
+      await tester.tap(previewBtn);
+      await tester.pumpAndSettle();
+
+      expect(authController.isAuthenticated, isFalse);
+      expect(find.text('Offline Demo Preview'), findsOneWidget);
+      expect(find.text('Exit Preview'), findsOneWidget);
+      expect(find.text('Welcome back, Maya Lin'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('shell_sign_out_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in to LearnPulse'), findsOneWidget);
     });
   });
 }
