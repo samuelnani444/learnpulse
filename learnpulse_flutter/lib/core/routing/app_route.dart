@@ -23,6 +23,15 @@ enum AppRoute {
     subtitle: 'Readiness, mastery overview, and upcoming work',
     targetMilestone: 'Milestone 3',
   ),
+  studentMaterials(
+    id: 'student_materials',
+    label: 'Materials',
+    icon: Icons.menu_book_outlined,
+    selectedIcon: Icons.menu_book,
+    role: AppWorkspaceRole.student,
+    subtitle: 'Published course PDFs, summaries, and approved concepts',
+    targetMilestone: 'Milestone 5',
+  ),
   studentAssessments(
     id: 'student_assessments',
     label: 'Assessments',

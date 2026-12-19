@@ -15,6 +15,13 @@ import 'features/authentication/presentation/auth_screen.dart';
 import 'features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
 import 'features/student_dashboard/data/repositories/serverpod_student_dashboard_repository.dart';
 import 'features/student_dashboard/domain/repositories/student_dashboard_repository.dart';
+import 'features/materials/data/repositories/mock_materials_repository.dart';
+import 'features/materials/data/repositories/serverpod_materials_repository.dart';
+import 'features/materials/domain/repositories/materials_repository.dart';
+import 'features/materials/presentation/controllers/student_materials_controller.dart';
+import 'features/materials/presentation/controllers/teacher_materials_controller.dart';
+import 'features/materials/presentation/screens/student_materials_screen.dart';
+import 'features/materials/presentation/screens/teacher_materials_screen.dart';
 import 'features/student_dashboard/presentation/controllers/student_dashboard_controller.dart';
 import 'features/student_dashboard/presentation/screens/student_dashboard_screen.dart';
 import 'features/teacher_dashboard/data/repositories/mock_teacher_dashboard_repository.dart';
@@ -33,6 +40,10 @@ const bool _useServerpodTeacherDashboard = bool.fromEnvironment(
   'USE_SERVERPOD_TEACHER_DASHBOARD',
 );
 
+const bool _useServerpodMaterials = bool.fromEnvironment(
+  'USE_SERVERPOD_MATERIALS',
+);
+
 const bool _allowDemoPreview = bool.fromEnvironment('ALLOW_DEMO_PREVIEW');
 
 /// Root LearnPulse Flutter Web application.
@@ -46,6 +57,9 @@ class LearnPulseApp extends StatefulWidget {
     this.studentDashboardController,
     this.teacherDashboardRepository,
     this.teacherDashboardController,
+    this.materialsRepository,
+    this.teacherMaterialsController,
+    this.studentMaterialsController,
     this.allowDemoPreview = _allowDemoPreview,
   });
 
@@ -56,6 +70,9 @@ class LearnPulseApp extends StatefulWidget {
   final StudentDashboardController? studentDashboardController;
   final TeacherDashboardRepository? teacherDashboardRepository;
   final TeacherDashboardController? teacherDashboardController;
+  final MaterialsRepository? materialsRepository;
+  final TeacherMaterialsController? teacherMaterialsController;
+  final StudentMaterialsController? studentMaterialsController;
   final bool allowDemoPreview;
 
   @override
@@ -68,12 +85,16 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final AuthController _authController;
   late final StudentDashboardController _studentDashboardController;
   late final TeacherDashboardController _teacherDashboardController;
+  late final TeacherMaterialsController _teacherMaterialsController;
+  late final StudentMaterialsController _studentMaterialsController;
 
   late final bool _ownsRouter;
   late final bool _ownsThemeController;
   late final bool _ownsAuthController;
   late final bool _ownsDashboardController;
   late final bool _ownsTeacherDashboardController;
+  late final bool _ownsTeacherMaterialsController;
+  late final bool _ownsStudentMaterialsController;
 
   bool _isDemoPreviewActive = false;
 
@@ -85,6 +106,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     _ownsAuthController = widget.authController == null;
     _ownsDashboardController = widget.studentDashboardController == null;
     _ownsTeacherDashboardController = widget.teacherDashboardController == null;
+    _ownsTeacherMaterialsController = widget.teacherMaterialsController == null;
+    _ownsStudentMaterialsController = widget.studentMaterialsController == null;
 
     _router = widget.router ?? AppRouter();
     _themeController = widget.themeController ?? ThemeController();
@@ -112,6 +135,20 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         widget.teacherDashboardController ??
         TeacherDashboardController(repository: teacherRepository);
 
+    final materialsRepository =
+        widget.materialsRepository ??
+        (_useServerpodMaterials
+            ? ServerpodMaterialsRepository(client)
+            : MockMaterialsRepository());
+
+    _teacherMaterialsController =
+        widget.teacherMaterialsController ??
+        TeacherMaterialsController(repository: materialsRepository);
+
+    _studentMaterialsController =
+        widget.studentMaterialsController ??
+        StudentMaterialsController(repository: materialsRepository);
+
     if (!_authController.isInitialized) {
       unawaited(_authController.initialize());
     }
@@ -133,6 +170,12 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
     if (_ownsTeacherDashboardController) {
       _teacherDashboardController.dispose();
+    }
+    if (_ownsTeacherMaterialsController) {
+      _teacherMaterialsController.dispose();
+    }
+    if (_ownsStudentMaterialsController) {
+      _studentMaterialsController.dispose();
     }
     super.dispose();
   }
@@ -218,6 +261,10 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       );
     }
 
+    if (_router.currentRoute == AppRoute.studentMaterials) {
+      return StudentMaterialsScreen(controller: _studentMaterialsController);
+    }
+
     if (_router.currentRoute == AppRoute.teacherDashboard) {
       return TeacherDashboardScreen(
         controller: _teacherDashboardController,
@@ -234,6 +281,10 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
             ? _exitDemoPreview
             : (_authController.isBusy ? null : _authController.signOut),
       );
+    }
+
+    if (_router.currentRoute == AppRoute.teacherMaterials) {
+      return TeacherMaterialsScreen(controller: _teacherMaterialsController);
     }
 
     return FoundationPlaceholderPage(
