@@ -33,6 +33,7 @@ class TeacherDashboardScreen extends StatefulWidget {
     this.authenticatedEmail,
     this.onToggleTheme,
     this.onSignOut,
+    this.onManageCourses,
   });
 
   final TeacherDashboardController controller;
@@ -40,6 +41,7 @@ class TeacherDashboardScreen extends StatefulWidget {
   final String? authenticatedEmail;
   final VoidCallback? onToggleTheme;
   final VoidCallback? onSignOut;
+  final VoidCallback? onManageCourses;
 
   @override
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
@@ -122,8 +124,10 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
             title: 'No courses assigned yet',
             message:
                 'Courses you instruct or manage will populate class analytics and roster details here.',
-            actionLabel: 'Refresh overview',
-            onAction: controller.load,
+            actionLabel: widget.onManageCourses != null
+                ? 'Manage Courses'
+                : 'Refresh overview',
+            onAction: widget.onManageCourses ?? controller.load,
           ),
           TeacherDashboardStatus.loaded => _buildLoadedContent(context),
         };
@@ -231,6 +235,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               selectedCourseId: controller.selectedCourseId,
               onInspectCourse: _openCourseOverview,
               onFilterCourse: controller.selectCourse,
+              onManageCourses: widget.onManageCourses,
             ),
             const SizedBox(height: AppSpacing.lg),
             mainColumns,

@@ -25,6 +25,13 @@ import 'features/authentication/data/auth_gateway.dart';
 import 'features/authentication/presentation/auth_controller.dart';
 import 'features/authentication/presentation/auth_screen.dart';
 import 'features/authentication/presentation/onboarding_screen.dart';
+import 'features/courses/data/repositories/mock_courses_repository.dart';
+import 'features/courses/data/repositories/serverpod_courses_repository.dart';
+import 'features/courses/domain/repositories/courses_repository.dart';
+import 'features/courses/presentation/controllers/student_courses_controller.dart';
+import 'features/courses/presentation/controllers/teacher_courses_controller.dart';
+import 'features/courses/presentation/screens/student_courses_screen.dart';
+import 'features/courses/presentation/screens/teacher_courses_screen.dart';
 import 'features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
 import 'features/student_dashboard/data/repositories/serverpod_student_dashboard_repository.dart';
 import 'features/student_dashboard/domain/repositories/student_dashboard_repository.dart';
@@ -98,6 +105,9 @@ class LearnPulseApp extends StatefulWidget {
     this.recoveryRepository,
     this.studentRecoveryController,
     this.teacherRecoveryController,
+    this.coursesRepository,
+    this.studentCoursesController,
+    this.teacherCoursesController,
     this.allowDemoPreview = _allowDemoPreview,
   });
 
@@ -117,6 +127,9 @@ class LearnPulseApp extends StatefulWidget {
   final RecoveryRepository? recoveryRepository;
   final StudentRecoveryController? studentRecoveryController;
   final TeacherRecoveryController? teacherRecoveryController;
+  final CoursesRepository? coursesRepository;
+  final StudentCoursesController? studentCoursesController;
+  final TeacherCoursesController? teacherCoursesController;
   final bool allowDemoPreview;
 
   @override
@@ -135,6 +148,16 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final StudentAssessmentsController _studentAssessmentsController;
   late final StudentRecoveryController _studentRecoveryController;
   late final TeacherRecoveryController _teacherRecoveryController;
+  StudentCoursesController? _prodStudentCoursesController;
+  TeacherCoursesController? _prodTeacherCoursesController;
+  StudentCoursesController? _demoStudentCoursesController;
+  TeacherCoursesController? _demoTeacherCoursesController;
+  final List<ChangeNotifier> _retiredControllers = [];
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  bool _wasInWorkspace = false;
+  bool _wasOfflinePreview = false;
+  String? _activeAuthUserId;
+  AppRole? _activeVerifiedRole;
 
   late final bool _ownsRouter;
   late final bool _ownsThemeController;
@@ -147,6 +170,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final bool _ownsStudentAssessmentsController;
   late final bool _ownsStudentRecoveryController;
   late final bool _ownsTeacherRecoveryController;
+  late final bool _ownsStudentCoursesController;
+  late final bool _ownsTeacherCoursesController;
 
   bool _isDemoPreviewActive = false;
 
@@ -166,6 +191,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         widget.studentAssessmentsController == null;
     _ownsStudentRecoveryController = widget.studentRecoveryController == null;
     _ownsTeacherRecoveryController = widget.teacherRecoveryController == null;
+    _ownsStudentCoursesController = widget.studentCoursesController == null;
+    _ownsTeacherCoursesController = widget.teacherCoursesController == null;
 
     _router = widget.router ?? AppRouter();
     _themeController = widget.themeController ?? ThemeController();
@@ -251,11 +278,108 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   void _syncRouterWithAuth({bool notify = true}) {
     final isAuthenticated = _authController.isAuthenticated;
     final isOfflinePreview = !isAuthenticated && _isDemoPreviewActive;
+    final currentUserId = isAuthenticated
+        ? _authController.currentAuthInfo?.authUserId.toString()
+        : null;
+    final verifiedRole = _authController.verifiedRole;
+    final nowInWorkspace = isAuthenticated || isOfflinePreview;
+
+    final leftWorkspace = _wasInWorkspace && !nowInWorkspace;
+    final switchedDemoMode = _wasOfflinePreview != isOfflinePreview;
+    final userChanged =
+        _activeAuthUserId != null &&
+        currentUserId != null &&
+        _activeAuthUserId != currentUserId;
+    final roleChanged =
+        _activeVerifiedRole != null &&
+        verifiedRole != null &&
+        _activeVerifiedRole != verifiedRole;
+
+    if (leftWorkspace || switchedDemoMode || userChanged || roleChanged) {
+      _popProtectedRoutesToRoot();
+      _invalidateCoursesControllers(
+        clearProd:
+            leftWorkspace || switchedDemoMode || userChanged || roleChanged,
+        clearDemo: leftWorkspace || switchedDemoMode,
+      );
+    }
+
+    _wasInWorkspace = nowInWorkspace;
+    _wasOfflinePreview = isOfflinePreview;
+    _activeAuthUserId = currentUserId;
+    _activeVerifiedRole = isAuthenticated ? verifiedRole : null;
+
     _router.syncForAuthState(
       isOfflinePreview: isOfflinePreview,
-      verifiedRole: _authController.verifiedRole,
+      verifiedRole: verifiedRole,
       notify: notify,
     );
+  }
+
+  void _popProtectedRoutesToRoot() {
+    final nav = _navigatorKey.currentState;
+    if (nav != null && nav.canPop()) {
+      nav.popUntil((route) => route.isFirst);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final postFrameNav = _navigatorKey.currentState;
+      if (postFrameNav != null && postFrameNav.canPop()) {
+        postFrameNav.popUntil((route) => route.isFirst);
+      }
+      _flushRetiredControllers();
+    });
+  }
+
+  void _invalidateCoursesControllers({
+    required bool clearProd,
+    required bool clearDemo,
+  }) {
+    if (clearProd) {
+      if (_ownsStudentCoursesController &&
+          _prodStudentCoursesController != null) {
+        _retiredControllers.add(_prodStudentCoursesController!);
+      }
+      _prodStudentCoursesController = null;
+
+      if (_ownsTeacherCoursesController &&
+          _prodTeacherCoursesController != null) {
+        _retiredControllers.add(_prodTeacherCoursesController!);
+      }
+      _prodTeacherCoursesController = null;
+    }
+
+    if (clearDemo) {
+      if (_ownsStudentCoursesController &&
+          _demoStudentCoursesController != null) {
+        _retiredControllers.add(_demoStudentCoursesController!);
+      }
+      _demoStudentCoursesController = null;
+
+      if (_ownsTeacherCoursesController &&
+          _demoTeacherCoursesController != null) {
+        _retiredControllers.add(_demoTeacherCoursesController!);
+      }
+      _demoTeacherCoursesController = null;
+    }
+
+    _flushRetiredControllers();
+  }
+
+  void _flushRetiredControllers() {
+    if (_retiredControllers.isEmpty) return;
+    _retiredControllers.removeWhere((controller) {
+      final isAttached = switch (controller) {
+        StudentCoursesController c => c.hasActiveListeners,
+        TeacherCoursesController c => c.hasActiveListeners,
+        _ => false,
+      };
+      if (isAttached) {
+        return false;
+      }
+      controller.dispose();
+      return true;
+    });
   }
 
   @override
@@ -294,6 +418,18 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     if (_ownsTeacherRecoveryController) {
       _teacherRecoveryController.dispose();
     }
+    if (_ownsStudentCoursesController) {
+      _prodStudentCoursesController?.dispose();
+      _demoStudentCoursesController?.dispose();
+    }
+    if (_ownsTeacherCoursesController) {
+      _prodTeacherCoursesController?.dispose();
+      _demoTeacherCoursesController?.dispose();
+    }
+    for (final controller in _retiredControllers) {
+      controller.dispose();
+    }
+    _retiredControllers.clear();
     super.dispose();
   }
 
@@ -378,6 +514,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         }
 
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           title: 'LearnPulse',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
@@ -409,20 +546,26 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
 
     if (currentRoute == AppRoute.studentDashboard) {
-      return StudentDashboardScreen(
-        controller: _studentDashboardController,
-        onNavigate: _router.goTo,
-        authenticatedEmail: isOfflinePreview
-            ? 'Offline Demo Preview (No Auth)'
-            : _authController.signedInEmail,
-        onToggleTheme: () => _themeController.setThemeMode(
-          _themeController.themeMode == ThemeMode.dark
-              ? ThemeMode.light
-              : ThemeMode.dark,
+      return Builder(
+        builder: (navContext) => StudentDashboardScreen(
+          controller: _studentDashboardController,
+          onNavigate: _router.goTo,
+          authenticatedEmail: isOfflinePreview
+              ? 'Offline Demo Preview (No Auth)'
+              : _authController.signedInEmail,
+          onToggleTheme: () => _themeController.setThemeMode(
+            _themeController.themeMode == ThemeMode.dark
+                ? ThemeMode.light
+                : ThemeMode.dark,
+          ),
+          onSignOut: isOfflinePreview
+              ? _exitDemoPreview
+              : (_authController.isBusy ? null : _authController.signOut),
+          onOpenCourseCatalog: () => _openStudentCoursesCatalog(
+            navContext,
+            isOfflinePreview: isOfflinePreview,
+          ),
         ),
-        onSignOut: isOfflinePreview
-            ? _exitDemoPreview
-            : (_authController.isBusy ? null : _authController.signOut),
       );
     }
 
@@ -444,20 +587,26 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
 
     if (_router.currentRoute == AppRoute.teacherDashboard) {
-      return TeacherDashboardScreen(
-        controller: _teacherDashboardController,
-        onNavigate: _router.goTo,
-        authenticatedEmail: isOfflinePreview
-            ? 'Offline Demo Preview (No Auth)'
-            : _authController.signedInEmail,
-        onToggleTheme: () => _themeController.setThemeMode(
-          _themeController.themeMode == ThemeMode.dark
-              ? ThemeMode.light
-              : ThemeMode.dark,
+      return Builder(
+        builder: (navContext) => TeacherDashboardScreen(
+          controller: _teacherDashboardController,
+          onNavigate: _router.goTo,
+          authenticatedEmail: isOfflinePreview
+              ? 'Offline Demo Preview (No Auth)'
+              : _authController.signedInEmail,
+          onToggleTheme: () => _themeController.setThemeMode(
+            _themeController.themeMode == ThemeMode.dark
+                ? ThemeMode.light
+                : ThemeMode.dark,
+          ),
+          onSignOut: isOfflinePreview
+              ? _exitDemoPreview
+              : (_authController.isBusy ? null : _authController.signOut),
+          onManageCourses: () => _openTeacherCourseManagement(
+            navContext,
+            isOfflinePreview: isOfflinePreview,
+          ),
         ),
-        onSignOut: isOfflinePreview
-            ? _exitDemoPreview
-            : (_authController.isBusy ? null : _authController.signOut),
       );
     }
 
@@ -482,6 +631,96 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
           ? 'Offline Demo Preview'
           : _authController.accountDisplayLabel,
     );
+  }
+
+  StudentCoursesController _resolveStudentCoursesController({
+    required bool isOfflinePreview,
+  }) {
+    final override = widget.studentCoursesController;
+    if (override != null) return override;
+
+    if (isOfflinePreview) {
+      return _demoStudentCoursesController ??= StudentCoursesController(
+        repository: MockCoursesRepository(),
+      );
+    }
+
+    return _prodStudentCoursesController ??= StudentCoursesController(
+      repository:
+          widget.coursesRepository ??
+          ServerpodCoursesRepository(
+            client,
+            onUnauthorized: _authController.handleSessionExpired,
+          ),
+    );
+  }
+
+  TeacherCoursesController _resolveTeacherCoursesController({
+    required bool isOfflinePreview,
+  }) {
+    final override = widget.teacherCoursesController;
+    if (override != null) return override;
+
+    if (isOfflinePreview) {
+      return _demoTeacherCoursesController ??= TeacherCoursesController(
+        repository: MockCoursesRepository(),
+      );
+    }
+
+    return _prodTeacherCoursesController ??= TeacherCoursesController(
+      repository:
+          widget.coursesRepository ??
+          ServerpodCoursesRepository(
+            client,
+            onUnauthorized: _authController.handleSessionExpired,
+          ),
+    );
+  }
+
+  void _scheduleFlushRetiredControllers() {
+    if (!mounted) return;
+    _flushRetiredControllers();
+    if (_retiredControllers.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _flushRetiredControllers();
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
+  }
+
+  void _openStudentCoursesCatalog(
+    BuildContext navContext, {
+    required bool isOfflinePreview,
+  }) {
+    if (!isOfflinePreview && _authController.verifiedRole != AppRole.student) {
+      return;
+    }
+    final controller = _resolveStudentCoursesController(
+      isOfflinePreview: isOfflinePreview,
+    );
+    final route = MaterialPageRoute<void>(
+      builder: (_) => StudentCoursesScreen(controller: controller),
+    );
+    Navigator.of(navContext).push(route);
+    route.completed.whenComplete(_scheduleFlushRetiredControllers);
+  }
+
+  void _openTeacherCourseManagement(
+    BuildContext navContext, {
+    required bool isOfflinePreview,
+  }) {
+    if (!isOfflinePreview && _authController.verifiedRole != AppRole.teacher) {
+      return;
+    }
+    final controller = _resolveTeacherCoursesController(
+      isOfflinePreview: isOfflinePreview,
+    );
+    final route = MaterialPageRoute<void>(
+      builder: (_) => TeacherCoursesScreen(controller: controller),
+    );
+    Navigator.of(navContext).push(route);
+    route.completed.whenComplete(_scheduleFlushRetiredControllers);
   }
 }
 

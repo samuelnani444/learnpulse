@@ -35,6 +35,7 @@ class StudentDashboardScreen extends StatefulWidget {
     this.authenticatedEmail,
     this.onToggleTheme,
     this.onSignOut,
+    this.onOpenCourseCatalog,
   });
 
   final StudentDashboardController controller;
@@ -42,6 +43,7 @@ class StudentDashboardScreen extends StatefulWidget {
   final String? authenticatedEmail;
   final VoidCallback? onToggleTheme;
   final VoidCallback? onSignOut;
+  final VoidCallback? onOpenCourseCatalog;
 
   @override
   State<StudentDashboardScreen> createState() => _StudentDashboardScreenState();
@@ -103,10 +105,12 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             icon: Icons.school_outlined,
             title: 'Your dashboard is ready for your first course',
             message:
-                'Join a course or complete an initial diagnostic to unlock '
+                'Enroll in a published course or complete an initial diagnostic to unlock '
                 'mastery insights and recovery plans.',
-            actionLabel: 'Refresh dashboard',
-            onAction: controller.load,
+            actionLabel: widget.onOpenCourseCatalog != null
+                ? 'Browse Course Catalog'
+                : 'Refresh dashboard',
+            onAction: widget.onOpenCourseCatalog ?? controller.load,
           ),
           StudentDashboardStatus.loaded => _buildLoadedContent(context),
         };
@@ -246,6 +250,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             EnrolledCoursesSection(
               courses: data.enrolledCourses,
               onInspectCourse: _openCourseDetail,
+              onOpenCatalog: widget.onOpenCourseCatalog,
             ),
             const SizedBox(height: AppSpacing.lg),
             primaryColumns,

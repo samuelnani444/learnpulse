@@ -20,12 +20,14 @@ class TeacherCoursesSection extends StatelessWidget {
     required this.selectedCourseId,
     required this.onInspectCourse,
     required this.onFilterCourse,
+    this.onManageCourses,
   });
 
   final List<TeacherCourseSummary> courses;
   final String? selectedCourseId;
   final ValueChanged<TeacherCourseSummary> onInspectCourse;
   final ValueChanged<String?> onFilterCourse;
+  final VoidCallback? onManageCourses;
 
   @override
   Widget build(BuildContext context) {
@@ -34,22 +36,36 @@ class TeacherCoursesSection extends StatelessWidget {
       children: [
         SectionHeader(
           title: 'Course Overview',
-          subtitle: 'Managed courses, invite codes, and cohort progress',
-          trailing: selectedCourseId != null
-              ? TextButton(
+          subtitle: 'Managed courses, cohort progress, and syllabus controls',
+          trailing: Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (selectedCourseId != null)
+                TextButton(
                   onPressed: () => onFilterCourse(null),
                   child: const Text('Show all courses'),
-                )
-              : null,
+                ),
+              if (onManageCourses != null)
+                OutlinedButton.icon(
+                  key: const ValueKey('teacher_manage_courses_button'),
+                  onPressed: onManageCourses,
+                  icon: const Icon(Icons.tune_outlined, size: 17),
+                  label: const Text('Manage Courses'),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (courses.isEmpty)
-          const AppCard(
+          AppCard(
             child: EmptyStateView(
               icon: Icons.library_add_outlined,
               title: 'No managed courses',
-              message:
-                  'Courses assigned to or created by you will appear here.',
+              message: 'Courses created or managed by you will appear here.',
+              actionLabel: onManageCourses != null ? 'Manage Courses' : null,
+              onAction: onManageCourses,
             ),
           )
         else

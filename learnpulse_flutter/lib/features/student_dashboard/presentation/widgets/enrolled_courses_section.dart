@@ -17,10 +17,12 @@ class EnrolledCoursesSection extends StatelessWidget {
     super.key,
     required this.courses,
     required this.onInspectCourse,
+    this.onOpenCatalog,
   });
 
   final List<EnrolledCourseSummary> courses;
   final ValueChanged<EnrolledCourseSummary> onInspectCourse;
+  final VoidCallback? onOpenCatalog;
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +32,25 @@ class EnrolledCoursesSection extends StatelessWidget {
         SectionHeader(
           title: 'Enrolled Courses',
           subtitle: 'Select a course to inspect concept milestones and details',
+          trailing: onOpenCatalog != null
+              ? OutlinedButton.icon(
+                  key: const ValueKey('student_open_course_catalog_button'),
+                  onPressed: onOpenCatalog,
+                  icon: const Icon(Icons.explore_outlined, size: 17),
+                  label: const Text('Browse Course Catalog'),
+                )
+              : null,
         ),
         const SizedBox(height: AppSpacing.md),
         if (courses.isEmpty)
-          const AppCard(
+          AppCard(
             child: EmptyStateView(
               icon: Icons.school_outlined,
               title: 'No enrolled courses',
               message:
-                  'Join a course with an instructor invite code to begin tracking mastery.',
+                  'Browse the published course catalog to enroll and start tracking mastery.',
+              actionLabel: onOpenCatalog != null ? 'Browse Catalog' : null,
+              onAction: onOpenCatalog,
             ),
           )
         else

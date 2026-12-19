@@ -191,6 +191,15 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Clears local session state and moves back to login when a feature RPC
+  /// receives an HTTP 401 unauthorized response.
+  Future<void> handleSessionExpired() async {
+    if (_isDisposed) return;
+    await gateway.updateSignedInUser(null);
+    if (_isDisposed) return;
+    _transitionToExpiredSession();
+  }
+
   /// Fetches the authoritative [CurrentUserState] from `studentProfile.getCurrentUser()`.
   Future<bool> refreshCurrentUserState() async {
     if (!gateway.isAuthenticated || _isLoadingUserState) return false;
