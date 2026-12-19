@@ -1,0 +1,13 @@
+### Client-facing representation of a course learning concept.
+class: ConceptDto
+fields:
+  conceptId: String
+  courseId: String
+  title: String
+  slug: String
+  description: String
+  difficulty: DifficultyLevel
+  status: ConceptStatus
+  sourceReferences: List<ConceptSourceRefDto>
+  createdAt: DateTime
+  updatedAt: DateTime

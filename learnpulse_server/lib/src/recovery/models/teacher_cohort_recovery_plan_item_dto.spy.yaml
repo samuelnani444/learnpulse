@@ -1,0 +1,16 @@
+### Cohort row summarizing a student's recovery plan using opaque
+### `studentEnrollmentId` (never exposes raw `authUserId`).
+class: TeacherCohortRecoveryPlanItemDto
+fields:
+  planId: String
+  studentEnrollmentId: String
+  studentDisplayName: String
+  status: RecoveryPlanStatus
+  totalActivityCount: int
+  completedActivityCount: int
+  progressPercent: double
+  estimatedTotalMinutes: int
+  pinnedCount: int
+  teacherAssignedCount: int
+  hasTeacherNote: bool
+  updatedAt: DateTime

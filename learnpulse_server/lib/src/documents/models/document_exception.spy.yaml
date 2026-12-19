@@ -1,0 +1,5 @@
+### Typed exception returned for document upload, validation, and access errors.
+exception: DocumentException
+fields:
+  reason: DocumentErrorReason
+  message: String

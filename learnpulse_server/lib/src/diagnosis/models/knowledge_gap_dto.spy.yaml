@@ -1,0 +1,24 @@
+### Client-safe representation of a diagnosed concept knowledge gap.
+###
+### Intentionally omits `studentAuthUserId`.
+class: KnowledgeGapDto
+fields:
+  gapId: String?
+  courseId: String
+  courseCode: String
+  conceptId: String
+  conceptName: String
+  masteryPercent: double
+  confidencePercent: double
+  band: MasteryBand
+  severity: GapSeverity
+  diagnosisReason: String
+  isPrerequisiteRelated: bool
+  isUnassessed: bool
+  status: GapStatus
+  evidenceCount: int
+  algorithmVersion: String
+  prerequisiteLinks: List<PrerequisiteGapLinkDto>
+  evidences: List<KnowledgeGapEvidenceDto>
+  updatedAt: DateTime
+  resolvedAt: DateTime?

@@ -1,0 +1,8 @@
+### Lifecycle state of a backend AI job (e.g. concept extraction).
+enum: AiJobStatus
+serialized: byName
+values:
+  - pending
+  - running
+  - completed
+  - failed

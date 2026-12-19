@@ -1,0 +1,9 @@
+### Client-facing representation of the authenticated student's own profile.
+class: StudentProfileDto
+fields:
+  displayName: String
+  institution: String?
+  program: String?
+  yearOfStudy: int?
+  createdAt: DateTime
+  updatedAt: DateTime

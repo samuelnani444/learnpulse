@@ -1,0 +1,22 @@
+### Server-only link recording a verified weak prerequisite relationship that
+### may affect a dependent concept's [KnowledgeGap].
+class: KnowledgeGapRelationship
+serverOnly: true
+table: knowledge_gap_relationship
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  knowledgeGap: KnowledgeGap?, relation(onDelete=Cascade)
+  prerequisiteConcept: Concept?, relation(onDelete=Cascade)
+  dependentConcept: Concept?, relation(onDelete=Cascade)
+  prerequisiteEdge: ConceptPrerequisite?, relation(optional, onDelete=SetNull)
+
+  prerequisiteBand: MasteryBand
+  isDirect: bool, default=true
+  reason: String
+  createdAt: DateTime, default=now
+
+indexes:
+  knowledge_gap_rel_unique_idx:
+    fields: knowledgeGapId, prerequisiteConceptId, dependentConceptId
+    unique: true

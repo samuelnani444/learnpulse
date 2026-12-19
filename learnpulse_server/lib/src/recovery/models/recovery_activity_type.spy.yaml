@@ -1,0 +1,9 @@
+### Category of action inside a personalized recovery plan.
+enum: RecoveryActivityType
+serialized: byName
+values:
+  - conceptReview
+  - prerequisiteRecovery
+  - documentReading
+  - practiceQuiz
+  - assessmentPreparation

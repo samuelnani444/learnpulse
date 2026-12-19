@@ -1,0 +1,6 @@
+### Server-side grading state for a submitted assessment attempt.
+enum: GradingStatus
+serialized: byName
+values:
+  - pending
+  - graded

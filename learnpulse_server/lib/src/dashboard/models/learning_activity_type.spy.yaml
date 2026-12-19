@@ -1,0 +1,8 @@
+### Category of student learning activity displayed in the timeline.
+enum: LearningActivityType
+serialized: byName
+values:
+  - assessmentCompleted
+  - lessonReviewed
+  - masteryImproved
+  - recoveryTaskCompleted

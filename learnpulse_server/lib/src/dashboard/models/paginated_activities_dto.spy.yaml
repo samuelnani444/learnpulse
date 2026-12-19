@@ -1,0 +1,8 @@
+### Paginated response for student learning activity history.
+class: PaginatedActivitiesDto
+fields:
+  items: List<LearningActivityDto>
+  limit: int
+  offset: int
+  totalCount: int
+  hasMore: bool

@@ -1,0 +1,19 @@
+### Server-only join table linking reusable [Question] rows to an [Assessment].
+class: AssessmentQuestion
+serverOnly: true
+table: assessment_question
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  assessment: Assessment?, relation(onDelete=Cascade)
+  question: Question?, relation(onDelete=Cascade)
+  questionOrder: int
+  marks: double, default=1.0
+
+indexes:
+  assessment_question_unique_idx:
+    fields: assessmentId, questionId
+    unique: true
+  assessment_question_order_unique_idx:
+    fields: assessmentId, questionOrder
+    unique: true

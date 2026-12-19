@@ -1,0 +1,10 @@
+### Application-level roles assigned strictly by the server.
+###
+### `admin` is reserved for future administrative workflows and has no exposed
+### endpoints in Milestone 3.1.
+enum: AppRole
+serialized: byName
+values:
+  - student
+  - teacher
+  - admin

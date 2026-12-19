@@ -1,0 +1,29 @@
+### Server-only personalized reassessment session linking a student's recovery
+### plan, fresh reassessment assessment, attempt, and evaluation timestamps.
+class: ReassessmentSession
+serverOnly: true
+table: reassessment_session
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  course: Course?, relation(onDelete=Cascade)
+  recoveryPlan: RecoveryPlan?, relation(optional, onDelete=SetNull)
+  assessment: Assessment?, relation(optional, onDelete=SetNull)
+  attempt: AssessmentAttempt?, relation(optional, onDelete=SetNull)
+
+  title: String
+  status: ReassessmentStatus, default=available
+  conceptSetFingerprint: String
+  planningVersion: String
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  submittedAt: DateTime?
+  evaluatedAt: DateTime?
+
+indexes:
+  reassessment_session_student_course_status_idx:
+    fields: studentAuthUserId, courseId, status
+  reassessment_session_student_fp_idx:
+    fields: studentAuthUserId, courseId, conceptSetFingerprint

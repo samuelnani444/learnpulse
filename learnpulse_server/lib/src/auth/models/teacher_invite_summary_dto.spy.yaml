@@ -1,0 +1,13 @@
+### Server-only safe summary of a teacher invitation (never exposes tokens or hashes).
+class: TeacherInviteSummaryDto
+serverOnly: true
+fields:
+  inviteId: String
+  email: String
+  status: TeacherInviteStatus
+  expiresAt: DateTime
+  issuedBySource: String
+  acceptedAt: DateTime?
+  revokedAt: DateTime?
+  createdAt: DateTime
+  note: String?

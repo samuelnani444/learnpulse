@@ -1,0 +1,7 @@
+### Input payload for creating or updating a subject within a course.
+class: SubjectRequest
+fields:
+  code: String
+  title: String
+  description: String?
+  sortOrder: int, default=0

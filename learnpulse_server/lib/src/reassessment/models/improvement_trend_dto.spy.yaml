@@ -1,0 +1,9 @@
+### Chronological data point showing average improvement delta over time.
+class: ImprovementTrendDto
+fields:
+  label: String
+  recordedAt: DateTime
+  averageBaselineMastery: double
+  averageReassessmentMastery: double
+  averageDelta: double
+  measuredConceptCount: int

@@ -1,0 +1,12 @@
+### Safe error reasons returned by document upload and processing endpoints.
+enum: DocumentErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - notFound
+  - alreadyExists
+  - forbidden
+  - invalidFile
+  - invalidState
+  - storageError
+  - extractionFailed

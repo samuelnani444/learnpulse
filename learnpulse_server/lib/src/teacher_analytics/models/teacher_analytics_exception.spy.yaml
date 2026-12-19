@@ -1,0 +1,5 @@
+### Typed exception raised by teacher dashboard and analytics endpoints.
+exception: TeacherAnalyticsException
+fields:
+  reason: TeacherAnalyticsErrorReason
+  message: String

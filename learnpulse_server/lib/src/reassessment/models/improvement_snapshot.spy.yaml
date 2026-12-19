@@ -1,0 +1,32 @@
+### Server-only auditable improvement record comparing real baseline and
+### reassessment [MasterySnapshot] evidence for the same student and concept.
+class: ImprovementSnapshot
+serverOnly: true
+table: improvement_snapshot
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  course: Course?, relation(onDelete=Cascade)
+  concept: Concept?, relation(onDelete=Cascade)
+  reassessmentSession: ReassessmentSession?, relation(optional, onDelete=SetNull)
+  baselineSnapshot: MasterySnapshot?, relation(optional, onDelete=SetNull)
+  reassessmentSnapshot: MasterySnapshot?, relation(optional, onDelete=SetNull)
+
+  baselineMasteryPercent: double?
+  reassessmentMasteryPercent: double?
+  improvementDelta: double?
+  baselineBand: MasteryBand
+  reassessmentBand: MasteryBand
+  category: ImprovementCategory
+  algorithmVersion: String
+  computedAt: DateTime, default=now
+
+indexes:
+  improvement_snapshot_session_concept_unique_idx:
+    fields: reassessmentSessionId, conceptId
+    unique: true
+  improvement_snapshot_student_course_time_idx:
+    fields: studentAuthUserId, courseId, computedAt
+  improvement_snapshot_student_concept_idx:
+    fields: studentAuthUserId, conceptId

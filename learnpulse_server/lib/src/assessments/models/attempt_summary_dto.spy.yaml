@@ -1,0 +1,15 @@
+### Summary of a student's assessment attempt omitting internal auth IDs.
+class: AttemptSummaryDto
+fields:
+  attemptId: String
+  assessmentId: String
+  assessmentTitle: String
+  assessmentType: AssessmentType
+  courseId: String
+  status: AttemptStatus
+  gradingStatus: GradingStatus
+  startedAt: DateTime
+  submittedAt: DateTime?
+  totalEarnedMarks: double?
+  totalMaxMarks: double?
+  percentageScore: double?

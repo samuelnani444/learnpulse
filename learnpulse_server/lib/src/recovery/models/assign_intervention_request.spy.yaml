@@ -1,0 +1,15 @@
+### Request for an owning teacher to assign an intervention task onto a
+### student's active recovery plan.
+class: AssignInterventionRequest
+fields:
+  conceptId: String
+  activityType: RecoveryActivityType
+  title: String
+  description: String
+  instructions: String
+  priority: RecommendationPriority
+  estimatedMinutes: int
+  isPinned: bool, default=true
+  teacherNote: String?
+  relatedDocumentId: String?
+  relatedAssessmentId: String?

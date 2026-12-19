@@ -1,0 +1,9 @@
+### Single student learning activity event for the dashboard timeline.
+class: LearningActivityDto
+fields:
+  id: String
+  type: LearningActivityType
+  title: String
+  courseCode: String
+  occurredAt: DateTime
+  outcomeSummary: String

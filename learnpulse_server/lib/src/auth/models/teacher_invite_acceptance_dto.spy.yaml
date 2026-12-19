@@ -1,0 +1,7 @@
+### Client-safe confirmation returned after accepting a valid teacher invitation.
+class: TeacherInviteAcceptanceDto
+fields:
+  inviteId: String
+  role: AppRole
+  acceptedAt: DateTime
+  reauthenticationRequired: bool

@@ -1,0 +1,10 @@
+### Server-only one-time result returned when a trusted mechanism issues a
+### teacher invitation.
+###
+### Callers must deliver [rawToken] securely out-of-band and must never log or
+### persist it in plaintext.
+class: TeacherInviteIssueResultDto
+serverOnly: true
+fields:
+  invite: TeacherInviteSummaryDto
+  rawToken: String

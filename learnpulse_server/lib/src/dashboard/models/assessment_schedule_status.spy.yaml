@@ -1,0 +1,8 @@
+### Schedule status of an assessment from the student's perspective.
+enum: AssessmentScheduleStatus
+serialized: byName
+values:
+  - scheduled
+  - dueSoon
+  - inProgress
+  - completed

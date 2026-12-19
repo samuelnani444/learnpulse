@@ -1,0 +1,50 @@
+### Server-only ordered learning activity inside a [RecoveryPlan].
+class: RecoveryActivity
+serverOnly: true
+table: recovery_activity
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  recoveryPlan: RecoveryPlan?, relation(onDelete=Cascade)
+  knowledgeGap: KnowledgeGap?, relation(optional, onDelete=SetNull)
+  concept: Concept?, relation(onDelete=Cascade)
+
+  activityType: RecoveryActivityType
+  title: String
+  description: String
+  instructions: String
+  rationale: String
+  activityOrder: int
+  estimatedMinutes: int
+  priority: RecommendationPriority
+  status: RecoveryActivityStatus, default=pending
+
+  relatedDocument: CourseDocument?, relation(optional, onDelete=SetNull)
+  relatedDocumentChunk: DocumentChunk?, relation(optional, onDelete=SetNull)
+  relatedAssessment: Assessment?, relation(optional, onDelete=SetNull)
+  pageReference: int?
+  aiGeneratedGuidance: bool, default=false
+
+  isPinned: bool, default=false
+  isTeacherAssigned: bool, default=false
+  assignedByTeacherAuthUser: module:serverpod_auth_core:AuthUser?, relation(optional, onDelete=SetNull)
+  carriedFromActivity: RecoveryActivity?, relation(optional, onDelete=SetNull)
+  teacherNote: String?
+  teacherNoteUpdatedAt: DateTime?
+  preservationKey: String?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  completedAt: DateTime?
+
+indexes:
+  recovery_activity_plan_order_unique_idx:
+    fields: recoveryPlanId, activityOrder
+    unique: true
+  recovery_activity_plan_status_idx:
+    fields: recoveryPlanId, status
+  recovery_activity_plan_pinned_idx:
+    fields: recoveryPlanId, isPinned
+  recovery_activity_plan_preservation_unique_idx:
+    fields: recoveryPlanId, preservationKey
+    unique: true

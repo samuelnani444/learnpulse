@@ -1,0 +1,10 @@
+### Client-safe description of a weak prerequisite linked to a dependent gap.
+class: PrerequisiteGapLinkDto
+fields:
+  prerequisiteConceptId: String
+  prerequisiteConceptName: String
+  dependentConceptId: String
+  dependentConceptName: String
+  prerequisiteBand: MasteryBand
+  isDirect: bool
+  reason: String

@@ -1,0 +1,29 @@
+### Server-only learning concept belonging to a course.
+class: Concept
+serverOnly: true
+table: concept
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  sourceDocument: CourseDocument?, relation(optional, onDelete=SetNull)
+
+  normalizedName: String
+  slug: String
+  description: String
+  difficulty: DifficultyLevel, default=medium
+  status: ConceptStatus, default=draft
+
+  createdByAi: bool, default=false
+  modelName: String?
+  promptVersion: String?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  concept_course_slug_unique_idx:
+    fields: courseId, slug
+    unique: true
+  concept_course_status_idx:
+    fields: courseId, status

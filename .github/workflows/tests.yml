@@ -2,17 +2,22 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, backend-development]
   pull_request:
-    branches: [main]
+    branches: [main, backend-development]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     env:
       VERSION: '4.2.0'
+      # Dummy CI-only test credentials matching keys in config/passwords.yaml (never real secrets).
       SERVERPOD_PASSWORD_database: 'LearnPulseTest2026_New_Local_Only'
       SERVERPOD_PASSWORD_redis: 'learnpulse-ci-redis-test-only'
+      SERVERPOD_PASSWORD_serviceSecret: 'learnpulse-ci-service-secret-test-only-2026'
+      SERVERPOD_PASSWORD_emailSecretHashPepper: 'learnpulse-ci-email-pepper-test-only-2026'
+      SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: 'learnpulse-ci-jwt-refresh-pepper-test-only-2026'
 
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +50,27 @@ jobs:
         working-directory: learnpulse_server
         run: serverpod generate
 
-      - name: Run tests
+      - name: Run server unit tests
         working-directory: learnpulse_server
-        run: dart test
+        run: dart test test/unit --reporter expanded
+
+      - name: Run server integration tests
+        working-directory: learnpulse_server
+        run: dart test test/integration -j 1 --reporter expanded
+
+  flutter-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Flutter tests
+        working-directory: learnpulse_flutter
+        run: flutter test

@@ -1,0 +1,7 @@
+### Priority level for recommended recovery or practice actions.
+enum: RecommendationPriority
+serialized: byName
+values:
+  - high
+  - medium
+  - routine

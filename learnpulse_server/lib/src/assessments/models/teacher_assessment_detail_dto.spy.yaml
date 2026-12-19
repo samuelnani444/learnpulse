@@ -1,0 +1,5 @@
+### Teacher-only assessment view including answer keys for draft review.
+class: TeacherAssessmentDetailDto
+fields:
+  summary: AssessmentSummaryDto
+  questions: List<TeacherQuestionDto>

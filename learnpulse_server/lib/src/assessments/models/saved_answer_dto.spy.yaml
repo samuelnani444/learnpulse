@@ -1,0 +1,7 @@
+### Previously saved answer returned when resuming an in-progress attempt.
+class: SavedAnswerDto
+fields:
+  questionId: String
+  selectedOptionId: String?
+  selectedBoolean: bool?
+  answeredAt: DateTime?

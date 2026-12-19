@@ -1,0 +1,5 @@
+### Typed exception raised by reassessment and improvement endpoints.
+exception: ReassessmentException
+fields:
+  reason: ReassessmentErrorReason
+  message: String

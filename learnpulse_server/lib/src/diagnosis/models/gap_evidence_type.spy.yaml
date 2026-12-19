@@ -1,0 +1,9 @@
+### Category of persisted evidence supporting a knowledge gap diagnosis.
+enum: GapEvidenceType
+serialized: byName
+values:
+  - masterySnapshot
+  - prerequisiteWeakness
+  - unassessedConcept
+  - assessmentAttempt
+  - resolvedByMastery

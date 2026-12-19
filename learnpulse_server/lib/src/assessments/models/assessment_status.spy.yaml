@@ -1,0 +1,7 @@
+### Lifecycle state of an assessment.
+enum: AssessmentStatus
+serialized: byName
+values:
+  - draft
+  - published
+  - archived

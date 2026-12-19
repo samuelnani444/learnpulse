@@ -1,0 +1,7 @@
+### Detailed view of a reassessment session with target concepts and any
+### recorded post-reassessment improvement results.
+class: ReassessmentDetailDto
+fields:
+  summary: ReassessmentSummaryDto
+  targetConceptNames: List<String>
+  improvements: List<ConceptImprovementDto>

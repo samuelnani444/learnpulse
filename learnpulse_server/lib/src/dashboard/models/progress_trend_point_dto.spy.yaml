@@ -1,0 +1,7 @@
+### Single longitudinal mastery and completion snapshot.
+class: ProgressTrendPointDto
+fields:
+  label: String
+  recordedAt: DateTime
+  masteryPercent: double
+  completionPercent: double

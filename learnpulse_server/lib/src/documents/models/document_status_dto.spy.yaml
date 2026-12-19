@@ -1,0 +1,10 @@
+### Lightweight processing status DTO for polling PDF ingestion progress.
+class: DocumentStatusDto
+fields:
+  documentId: String
+  status: DocumentStatus
+  pageCount: int?
+  chunkCount: int
+  errorCode: String?
+  errorMessage: String?
+  updatedAt: DateTime

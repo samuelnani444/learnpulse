@@ -1,0 +1,8 @@
+### Safe, machine-readable error reasons for profile operations.
+enum: ProfileErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - alreadyExists
+  - notFound
+  - forbidden

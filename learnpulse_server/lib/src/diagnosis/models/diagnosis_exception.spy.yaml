@@ -1,0 +1,5 @@
+### Typed exception raised by knowledge gap diagnosis endpoints.
+exception: DiagnosisException
+fields:
+  reason: DiagnosisErrorReason
+  message: String

@@ -1,0 +1,11 @@
+### Safe error reasons for concept extraction and prerequisite graph endpoints.
+enum: ConceptErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - notFound
+  - alreadyExists
+  - forbidden
+  - invalidState
+  - cycleDetected
+  - llmError

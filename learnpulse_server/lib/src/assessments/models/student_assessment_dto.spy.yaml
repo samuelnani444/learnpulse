@@ -1,0 +1,5 @@
+### Student-safe assessment view containing no answer keys or explanations.
+class: StudentAssessmentDto
+fields:
+  summary: AssessmentSummaryDto
+  questions: List<StudentQuestionDto>

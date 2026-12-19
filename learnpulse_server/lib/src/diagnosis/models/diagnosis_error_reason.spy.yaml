@@ -1,0 +1,8 @@
+### Machine-readable error reasons for knowledge gap diagnosis endpoints.
+enum: DiagnosisErrorReason
+serialized: byName
+values:
+  - forbidden
+  - notFound
+  - notEnrolled
+  - invalidInput

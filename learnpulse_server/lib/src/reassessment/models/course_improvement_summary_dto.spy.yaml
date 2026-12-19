@@ -1,0 +1,15 @@
+### Client-safe summary of reassessment improvement for a student in a course.
+class: CourseImprovementSummaryDto
+fields:
+  courseId: String
+  courseCode: String
+  algorithmVersion: String
+  totalReassessmentSessions: int
+  completedReassessments: int
+  measuredConceptCount: int
+  improvedCount: int
+  unchangedCount: int
+  declinedCount: int
+  insufficientEvidenceCount: int
+  averageImprovementDelta: double?
+  lastEvaluatedAt: DateTime?

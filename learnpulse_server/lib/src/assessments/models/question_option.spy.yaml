@@ -1,0 +1,16 @@
+### Server-only multiple-choice option. `isCorrect` is never exposed before submission.
+class: QuestionOption
+serverOnly: true
+table: question_option
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  question: Question?, relation(onDelete=Cascade)
+  optionText: String
+  optionOrder: int
+  isCorrect: bool, default=false
+
+indexes:
+  question_option_order_unique_idx:
+    fields: questionId, optionOrder
+    unique: true

@@ -1,0 +1,10 @@
+### Processing lifecycle states for an uploaded course PDF document.
+enum: DocumentStatus
+serialized: byName
+values:
+  - pendingUpload
+  - uploaded
+  - processing
+  - completed
+  - failed
+  - deleted

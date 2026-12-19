@@ -1,0 +1,38 @@
+### Server-only personalized recovery plan derived deterministically from active
+### [KnowledgeGap] records and the verified prerequisite concept DAG.
+class: RecoveryPlan
+serverOnly: true
+table: recovery_plan
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  course: Course?, relation(onDelete=Cascade)
+
+  title: String
+  description: String
+  status: RecoveryPlanStatus, default=active
+  diagnosisVersion: String
+  diagnosisFingerprint: String
+  planGenerationVersion: String
+
+  aiEnriched: bool, default=false
+  aiModelName: String?
+  aiPromptVersion: String?
+
+  totalActivityCount: int, default=0
+  completedActivityCount: int, default=0
+
+  teacherNote: String?
+  teacherNoteUpdatedAt: DateTime?
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  startedAt: DateTime?
+  completedAt: DateTime?
+
+indexes:
+  recovery_plan_student_course_status_idx:
+    fields: studentAuthUserId, courseId, status
+  recovery_plan_student_course_fp_idx:
+    fields: studentAuthUserId, courseId, diagnosisFingerprint

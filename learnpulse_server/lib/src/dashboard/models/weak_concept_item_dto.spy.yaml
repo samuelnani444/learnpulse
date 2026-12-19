@@ -1,0 +1,12 @@
+### Concept-level weak mastery item ordered by recovery priority.
+class: WeakConceptItemDto
+fields:
+  conceptId: String
+  title: String
+  courseId: String
+  courseCode: String
+  masteryPercent: double
+  confidencePercent: double
+  band: MasteryBand
+  suggestedAction: String
+  targetRouteHint: String

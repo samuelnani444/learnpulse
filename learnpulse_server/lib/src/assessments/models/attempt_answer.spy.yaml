@@ -1,0 +1,21 @@
+### Server-only student answer and server-computed evaluation for one question.
+class: AttemptAnswer
+serverOnly: true
+table: attempt_answer
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  attempt: AssessmentAttempt?, relation(onDelete=Cascade)
+  question: Question?, relation(onDelete=Cascade)
+  selectedOption: QuestionOption?, relation(optional, onDelete=SetNull)
+  selectedBoolean: bool?
+  answeredAt: DateTime?
+
+  isCorrect: bool?
+  awardedMarks: double?
+  evaluatedAt: DateTime?
+
+indexes:
+  attempt_answer_unique_idx:
+    fields: attemptId, questionId
+    unique: true

@@ -1,0 +1,5 @@
+### Typed exception returned for course and enrollment validation or auth errors.
+exception: CourseException
+fields:
+  reason: CourseErrorReason
+  message: String

@@ -1,0 +1,21 @@
+### Server-only audit ledger tracking AI provider usage without storing secrets or PII.
+class: AiUsageLedger
+serverOnly: true
+table: ai_usage_ledger
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  provider: String
+  modelName: String
+  operationType: String
+  promptVersion: String
+  inputTokens: int?
+  outputTokens: int?
+  latencyMs: int
+  succeeded: bool
+  errorCode: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  ai_usage_ledger_created_idx:
+    fields: createdAt

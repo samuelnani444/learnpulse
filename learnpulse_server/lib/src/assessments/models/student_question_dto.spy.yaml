@@ -1,0 +1,11 @@
+### Student-safe question DTO omitting answer keys and explanations before submit.
+class: StudentQuestionDto
+fields:
+  questionId: String
+  conceptId: String?
+  type: QuestionType
+  questionText: String
+  difficulty: DifficultyLevel
+  marks: double
+  questionOrder: int
+  options: List<StudentQuestionOptionDto>

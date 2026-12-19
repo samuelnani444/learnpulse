@@ -1,0 +1,8 @@
+### Lifecycle status of a single-use, email-bound teacher invitation.
+enum: TeacherInviteStatus
+serialized: byName
+values:
+  - pending
+  - accepted
+  - revoked
+  - expired

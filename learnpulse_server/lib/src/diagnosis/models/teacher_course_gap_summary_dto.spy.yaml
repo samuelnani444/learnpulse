@@ -1,0 +1,10 @@
+### Anonymized course-wide knowledge gap summary for the owning teacher.
+class: TeacherCourseGapSummaryDto
+fields:
+  courseId: String
+  courseCode: String
+  enrolledStudentCount: int
+  diagnosedStudentCount: int
+  totalActiveGaps: int
+  conceptStats: List<TeacherConceptGapStatDto>
+  lastUpdatedAt: DateTime?

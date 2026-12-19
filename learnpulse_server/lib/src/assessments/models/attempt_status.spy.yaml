@@ -1,0 +1,6 @@
+### Lifecycle state of a student's assessment attempt.
+enum: AttemptStatus
+serialized: byName
+values:
+  - inProgress
+  - submitted

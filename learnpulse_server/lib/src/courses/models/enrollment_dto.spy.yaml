@@ -1,0 +1,12 @@
+### Client-facing representation of the authenticated student's enrollment.
+###
+### Intentionally omits `studentAuthUserId`.
+class: EnrollmentDto
+fields:
+  courseId: String
+  courseCode: String
+  courseTitle: String
+  instructorName: String
+  status: EnrollmentStatus
+  enrolledAt: DateTime
+  updatedAt: DateTime

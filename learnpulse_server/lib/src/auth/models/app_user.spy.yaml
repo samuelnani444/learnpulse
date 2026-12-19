@@ -1,0 +1,23 @@
+### Server-only role record linked 1:1 to a Serverpod [AuthUser].
+###
+### Kept separate from user-editable profile tables so profile mutations can
+### never alter role or authorization state.
+class: AppUser
+serverOnly: true
+table: app_user
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### The [AuthUser] this role record belongs to.
+  authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+
+  ### Server-controlled application role. Defaults to least-privileged student.
+  role: AppRole, default=student
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  app_user_auth_user_id_unique_idx:
+    fields: authUserId
+    unique: true

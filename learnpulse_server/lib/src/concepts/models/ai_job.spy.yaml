@@ -1,0 +1,28 @@
+### Server-only tracking record for asynchronous AI extraction jobs.
+class: AiJob
+serverOnly: true
+table: ai_job
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  document: CourseDocument?, relation(optional, onDelete=Cascade)
+
+  jobType: String
+  idempotencyKey: String
+  status: AiJobStatus, default=pending
+  attemptCount: int, default=0
+  errorCode: String?
+  errorMessage: String?
+
+  startedAt: DateTime?
+  completedAt: DateTime?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  ai_job_idempotency_unique_idx:
+    fields: idempotencyKey
+    unique: true
+  ai_job_course_status_idx:
+    fields: courseId, status

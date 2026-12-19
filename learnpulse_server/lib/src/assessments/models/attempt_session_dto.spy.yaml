@@ -1,0 +1,6 @@
+### Active student attempt session with safe questions and saved answers.
+class: AttemptSessionDto
+fields:
+  attempt: AttemptSummaryDto
+  assessment: StudentAssessmentDto
+  savedAnswers: List<SavedAnswerDto>

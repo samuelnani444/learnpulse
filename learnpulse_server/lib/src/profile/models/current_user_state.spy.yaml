@@ -1,0 +1,8 @@
+### Authenticated caller's role and onboarding status.
+###
+### Intentionally omits `authUserId` to minimize client-exposed identifiers.
+class: CurrentUserState
+fields:
+  role: AppRole
+  studentProfile: StudentProfileDto?
+  onboardingComplete: bool

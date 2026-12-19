@@ -1,0 +1,10 @@
+### Input payload for creating or updating the authenticated student's profile.
+###
+### Intentionally omits `id`, `authUserId`, `role`, and timestamps to prevent
+### mass-assignment and privilege escalation.
+class: StudentProfileRequest
+fields:
+  displayName: String
+  institution: String?
+  program: String?
+  yearOfStudy: int?

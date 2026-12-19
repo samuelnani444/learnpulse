@@ -1,0 +1,18 @@
+### High-level teacher dashboard summary aggregated strictly across courses
+### owned by the authenticated teacher.
+class: TeacherDashboardDto
+fields:
+  totalOwnedCourses: int
+  publishedCourses: int
+  totalActiveEnrollments: int
+  totalAssessments: int
+  studentsWithEvidenceCount: int
+  averageCourseMasteryPercent: double?
+  bandDistribution: Map<String, int>
+  totalActiveKnowledgeGaps: int
+  totalCompletedRecoveryActivities: int
+  totalRecoveryActivities: int
+  completedReassessments: int
+  averageImprovementDelta: double?
+  courses: List<TeacherCourseSummaryDto>
+  lastUpdatedAt: DateTime?

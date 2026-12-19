@@ -1,0 +1,30 @@
+### Client-safe representation of a single personalized recovery activity.
+###
+### Intentionally omits internal storage paths, raw chunk payloads, and auth IDs.
+class: RecoveryActivityDto
+fields:
+  activityId: String
+  recoveryPlanId: String
+  knowledgeGapId: String?
+  conceptId: String
+  conceptName: String
+  activityType: RecoveryActivityType
+  title: String
+  description: String
+  instructions: String
+  rationale: String
+  activityOrder: int
+  estimatedMinutes: int
+  priority: RecommendationPriority
+  status: RecoveryActivityStatus
+  relatedDocumentId: String?
+  relatedDocumentName: String?
+  pageReference: int?
+  relatedAssessmentId: String?
+  relatedAssessmentTitle: String?
+  aiGeneratedGuidance: bool
+  isPinned: bool, default=false
+  isTeacherAssigned: bool, default=false
+  teacherNote: String?
+  teacherNoteUpdatedAt: DateTime?
+  completedAt: DateTime?

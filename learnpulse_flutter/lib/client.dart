@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:learnpulse_client/learnpulse_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
@@ -20,13 +21,16 @@ final serverUrl = getServerUrl();
 /// and is set up to connect to a Serverpod running on a local server on
 /// the default port. You will need to modify this to connect to staging or
 /// production servers.
-/// In a larger app, you may want to use the dependency injection of your choice
-/// instead of using a global client object. This is just a simple example.
 late final Client client;
 
 Future<void> initializeClient() async {
   client = Client(await serverUrl)
-    ..connectivityMonitor = FlutterConnectivityMonitor()
-    ..authSessionManager = FlutterAuthSessionManager();
+    ..connectivityMonitor = FlutterConnectivityMonitor();
+  // HttpOnly cookie auth is only supported by browser clients; setting it on
+  // dart:io platforms throws UnsupportedError. Must be set before auth calls.
+  if (kIsWeb) {
+    client.cookieAuth = true;
+  }
+  client.authSessionManager = FlutterAuthSessionManager();
   unawaited(client.auth.initialize());
 }

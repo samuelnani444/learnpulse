@@ -1,0 +1,8 @@
+### Request for an owning teacher to override priority, pinning, or guidance
+### note on a student's recovery activity. Never modifies status or mastery.
+class: TeacherActivityOverrideRequest
+fields:
+  priority: RecommendationPriority?
+  isPinned: bool?
+  teacherNote: String?
+  clearTeacherNote: bool, default=false

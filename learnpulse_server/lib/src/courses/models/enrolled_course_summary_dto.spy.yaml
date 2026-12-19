@@ -1,0 +1,16 @@
+### Enrolled course summary aligned with the Student Dashboard frontend contract.
+###
+### Progress and concept fields return truthful zero / `unassessed` defaults
+### until later milestones populate real assessment and mastery evidence.
+class: EnrolledCourseSummaryDto
+fields:
+  courseId: String
+  code: String
+  title: String
+  instructorName: String
+  completionPercent: double
+  averageMasteryPercent: double
+  masteryBand: MasteryBand
+  totalConcepts: int
+  masteredConcepts: int
+  upcomingAssessmentCount: int

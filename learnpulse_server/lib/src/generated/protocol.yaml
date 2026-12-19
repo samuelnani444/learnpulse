@@ -1,3 +1,16 @@
+assessment:
+  - createDiagnosticAssessment:
+  - createPracticeAssessment:
+  - getTeacherAssessmentDetail:
+  - publishAssessment:
+  - archiveAssessment:
+  - getCourseAssessments:
+  - getAssessment:
+  - startAttempt:
+  - saveAnswer:
+  - submitAssessment:
+  - getMyAttempts:
+  - getAttemptResult:
 emailIdp:
   - startOtpLogin:
   - verifyOtpLoginCode:
@@ -13,5 +26,98 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+teacherInvite:
+  - acceptInvite:
+concept:
+  - triggerExtraction:
+  - getCourseConcepts:
+  - getConceptGraph:
+  - reviewConcept:
+  - addPrerequisite:
+  - removePrerequisite:
+course:
+  - createCourse:
+  - updateCourse:
+  - publishCourse:
+  - createSubject:
+  - updateSubject:
+  - listAvailableCourses:
+  - getMyCourses:
+  - getTeacherCourses:
+  - getCourseDetails:
+  - getCourseSubjects:
+enrollment:
+  - enrollInCourse:
+  - withdrawFromCourse:
+  - getMyEnrollments:
+learningProgress:
+  - getMyMastery:
+  - getProgressTrends:
+  - getWeakConcepts:
+studentDashboard:
+  - getDashboard:
+  - getRecentActivities:
+  - getUpcomingAssessments:
+  - getLearningSummary:
+knowledgeGap:
+  - diagnoseMyCourse:
+  - refreshDiagnosis:
+  - getMyKnowledgeGaps:
+  - getMyConceptDiagnosis:
+  - getMyDiagnosisSummary:
+  - getTeacherCourseGapSummary:
+  - getTeacherStudentGaps:
+document:
+  - requestUpload:
+  - finalizeUpload:
+  - getCourseDocuments:
+  - getDocumentStatus:
+  - getDownloadUrl:
+  - deleteDocument:
 greeting:
   - hello:
+studentProfile:
+  - getCurrentUser:
+  - getMyProfile:
+  - completeProfile:
+  - updateMyProfile:
+reassessment:
+  - createMyReassessment:
+  - getMyReassessments:
+  - getMyReassessmentDetails:
+  - startReassessment:
+  - submitReassessment:
+  - getMyImprovementSummary:
+  - getMyConceptImprovement:
+  - getMyImprovementHistory:
+  - getMyImprovementTrends:
+recoveryPlan:
+  - generateMyRecoveryPlan:
+  - getMyActiveRecoveryPlan:
+  - getMyRecoveryPlans:
+  - getRecoveryPlanDetails:
+  - completeRecoveryActivity:
+  - getRecoveryProgress:
+  - cancelRecoveryPlan:
+  - getMyStudyBudget:
+  - updateMyStudyBudget:
+  - updateRecoveryActivityStatus:
+  - getTeacherRecoverySummary:
+teacherRecovery:
+  - getCourseRecoverySummary:
+  - getCohortRecoveryPlans:
+  - getStudentRecoveryPlan:
+  - assignIntervention:
+  - updateActivityOverride:
+  - updatePlanNote:
+teacherDashboard:
+  - getDashboardSummary:
+  - getMyCoursesOverview:
+  - getCourseAnalytics:
+  - getCourseConceptAnalytics:
+  - getCourseStudentProgress:
+  - getStudentCourseProgress:
+  - getCourseImprovementAnalytics:
+  - getCourseRecoveryAnalytics:
+  - getCourseAssessmentAnalytics:
+  - getRecentCourseActivities:

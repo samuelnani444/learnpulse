@@ -1,0 +1,5 @@
+### Typed exception raised by recovery planning endpoints.
+exception: RecoveryException
+fields:
+  reason: RecoveryErrorReason
+  message: String

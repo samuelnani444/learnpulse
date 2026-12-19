@@ -1,0 +1,4 @@
+### Request to transition a student's recovery activity status.
+class: UpdateRecoveryTaskRequest
+fields:
+  status: RecoveryActivityStatus

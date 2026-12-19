@@ -1,0 +1,34 @@
+### Server-only persisted knowledge gap record derived deterministically from
+### real mastery snapshots and the approved prerequisite concept DAG.
+class: KnowledgeGap
+serverOnly: true
+table: knowledge_gap
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  course: Course?, relation(onDelete=Cascade)
+  concept: Concept?, relation(onDelete=Cascade)
+
+  masteryPercent: double
+  confidence: double
+  band: MasteryBand
+  severity: GapSeverity
+  diagnosisReason: String
+  isPrerequisiteRelated: bool, default=false
+  isUnassessed: bool, default=false
+  status: GapStatus, default=active
+  evidenceCount: int, default=0
+  algorithmVersion: String
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  resolvedAt: DateTime?
+
+indexes:
+  knowledge_gap_student_course_status_idx:
+    fields: studentAuthUserId, courseId, status
+  knowledge_gap_student_concept_status_idx:
+    fields: studentAuthUserId, conceptId, status
+  knowledge_gap_course_concept_idx:
+    fields: courseId, conceptId

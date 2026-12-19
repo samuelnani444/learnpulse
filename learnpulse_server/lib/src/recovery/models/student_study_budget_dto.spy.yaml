@@ -1,0 +1,5 @@
+### Client-safe view of a student's daily recovery study budget preference.
+class: StudentStudyBudgetDto
+fields:
+  dailyStudyBudgetMinutes: int
+  updatedAt: DateTime?

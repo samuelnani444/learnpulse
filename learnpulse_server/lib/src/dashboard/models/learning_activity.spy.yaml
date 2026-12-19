@@ -1,0 +1,24 @@
+### Server-only chronological log of real student learning events.
+class: LearningActivity
+serverOnly: true
+table: learning_activity
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  course: Course?, relation(optional, onDelete=SetNull)
+
+  type: LearningActivityType
+  title: String
+  courseCode: String
+  outcomeSummary: String
+  occurredAt: DateTime, default=now
+
+  sourceEntityType: String?
+  sourceEntityId: String?
+
+indexes:
+  learning_activity_student_occurred_idx:
+    fields: studentAuthUserId, occurredAt
+  learning_activity_student_course_idx:
+    fields: studentAuthUserId, courseId

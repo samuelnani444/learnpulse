@@ -1,0 +1,9 @@
+### Concept mastery classification bands aligned with the frontend dashboard.
+enum: MasteryBand
+serialized: byName
+values:
+  - mastered
+  - proficient
+  - developing
+  - critical
+  - unassessed

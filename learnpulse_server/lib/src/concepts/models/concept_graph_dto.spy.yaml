@@ -1,0 +1,6 @@
+### Consistent DAG view of concepts and prerequisite edges for a course.
+class: ConceptGraphDto
+fields:
+  courseId: String
+  concepts: List<ConceptDto>
+  edges: List<ConceptPrerequisiteEdgeDto>

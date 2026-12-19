@@ -1,0 +1,9 @@
+### Aggregated learning overview metrics aligned with the Student Dashboard contract.
+class: LearningOverviewMetricsDto
+fields:
+  enrolledCoursesCount: int
+  overallProgressPercent: double
+  averageMasteryPercent: double
+  overallBand: MasteryBand
+  masteryDeltaPercent: double
+  bandDistribution: Map<String, int>
