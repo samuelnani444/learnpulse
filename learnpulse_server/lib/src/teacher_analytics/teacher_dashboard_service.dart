@@ -496,6 +496,19 @@ abstract final class TeacherDashboardService {
       orderBy: (t) => t.createdAt.desc(),
       limit: 5,
     );
+    final recoveryPlanIds = recoveryPlans.map((p) => p.id!).toSet();
+    final recoveryActivities = recoveryPlanIds.isEmpty
+        ? const <RecoveryActivity>[]
+        : await RecoveryActivity.db.find(
+            session,
+            where: (t) => t.recoveryPlanId.inSet(recoveryPlanIds),
+          );
+    final estimatedMinutesByPlan = <UuidValue, int>{};
+    for (final act in recoveryActivities) {
+      estimatedMinutesByPlan[act.recoveryPlanId] =
+          (estimatedMinutesByPlan[act.recoveryPlanId] ?? 0) +
+          act.estimatedMinutes;
+    }
     final reassessments = await ReassessmentSession.db.find(
       session,
       where: (t) =>
@@ -570,7 +583,9 @@ abstract final class TeacherDashboardService {
                 p.completedActivityCount,
                 p.totalActivityCount,
               ),
-              estimatedTotalMinutes: p.totalActivityCount * 12,
+              estimatedTotalMinutes: estimatedMinutesByPlan[p.id!] ?? 0,
+              teacherNote: p.teacherNote,
+              teacherNoteUpdatedAt: p.teacherNoteUpdatedAt,
               createdAt: p.createdAt,
               updatedAt: p.updatedAt,
               startedAt: p.startedAt,

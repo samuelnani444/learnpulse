@@ -15,6 +15,7 @@ fields:
   institution: String?
   program: String?
   yearOfStudy: int?
+  dailyStudyBudgetMinutes: int, default=60, defaultPersist=60
 
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now

@@ -31,9 +31,11 @@ abstract class StudentProfile
     this.institution,
     this.program,
     this.yearOfStudy,
+    int? dailyStudyBudgetMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : dailyStudyBudgetMinutes = dailyStudyBudgetMinutes ?? 60,
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
   factory StudentProfile({
@@ -44,6 +46,7 @@ abstract class StudentProfile
     String? institution,
     String? program,
     int? yearOfStudy,
+    int? dailyStudyBudgetMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _StudentProfileImpl;
@@ -65,6 +68,8 @@ abstract class StudentProfile
       institution: jsonSerialization['institution'] as String?,
       program: jsonSerialization['program'] as String?,
       yearOfStudy: jsonSerialization['yearOfStudy'] as int?,
+      dailyStudyBudgetMinutes:
+          jsonSerialization['dailyStudyBudgetMinutes'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -94,6 +99,8 @@ abstract class StudentProfile
 
   int? yearOfStudy;
 
+  int dailyStudyBudgetMinutes;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -112,6 +119,7 @@ abstract class StudentProfile
     String? institution,
     String? program,
     int? yearOfStudy,
+    int? dailyStudyBudgetMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
   });
@@ -126,6 +134,7 @@ abstract class StudentProfile
       if (institution != null) 'institution': institution,
       if (program != null) 'program': program,
       if (yearOfStudy != null) 'yearOfStudy': yearOfStudy,
+      'dailyStudyBudgetMinutes': dailyStudyBudgetMinutes,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
     };
@@ -180,6 +189,7 @@ class _StudentProfileImpl extends StudentProfile {
     String? institution,
     String? program,
     int? yearOfStudy,
+    int? dailyStudyBudgetMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : super._(
@@ -190,6 +200,7 @@ class _StudentProfileImpl extends StudentProfile {
          institution: institution,
          program: program,
          yearOfStudy: yearOfStudy,
+         dailyStudyBudgetMinutes: dailyStudyBudgetMinutes,
          createdAt: createdAt,
          updatedAt: updatedAt,
        );
@@ -206,6 +217,7 @@ class _StudentProfileImpl extends StudentProfile {
     Object? institution = _Undefined,
     Object? program = _Undefined,
     Object? yearOfStudy = _Undefined,
+    int? dailyStudyBudgetMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -219,6 +231,8 @@ class _StudentProfileImpl extends StudentProfile {
       institution: institution is String? ? institution : this.institution,
       program: program is String? ? program : this.program,
       yearOfStudy: yearOfStudy is int? ? yearOfStudy : this.yearOfStudy,
+      dailyStudyBudgetMinutes:
+          dailyStudyBudgetMinutes ?? this.dailyStudyBudgetMinutes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -254,6 +268,12 @@ class StudentProfileUpdateTable extends _is.UpdateTable<StudentProfileTable> {
     table.yearOfStudy,
     value,
   );
+
+  _is.ColumnValue<int, int> dailyStudyBudgetMinutes(int value) =>
+      _is.ColumnValue(
+        table.dailyStudyBudgetMinutes,
+        value,
+      );
 
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
@@ -292,6 +312,11 @@ class StudentProfileTable extends _is.Table<_is.UuidValue?> {
       'yearOfStudy',
       this,
     );
+    dailyStudyBudgetMinutes = _is.ColumnInt(
+      'dailyStudyBudgetMinutes',
+      this,
+      hasDefault: true,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -319,6 +344,8 @@ class StudentProfileTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnInt yearOfStudy;
 
+  late final _is.ColumnInt dailyStudyBudgetMinutes;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime updatedAt;
@@ -344,6 +371,7 @@ class StudentProfileTable extends _is.Table<_is.UuidValue?> {
     institution,
     program,
     yearOfStudy,
+    dailyStudyBudgetMinutes,
     createdAt,
     updatedAt,
   ];

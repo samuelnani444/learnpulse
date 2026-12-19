@@ -14,12 +14,15 @@
 import 'dart:async' as _ida;
 import 'package:learnpulse_server/src/generated/protocol.dart' as _i8cyh6qv;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+    as _iacs;
 import '../../assessments/models/assessment.dart' as _i746uw25;
 import '../../concepts/models/concept.dart' as _iirfap5y;
 import '../../dashboard/models/recommendation_priority.dart' as _ihapmond;
 import '../../diagnosis/models/knowledge_gap.dart' as _iaxj0p9i;
 import '../../documents/models/course_document.dart' as _i9xh86za;
 import '../../documents/models/document_chunk.dart' as _iomkjcbc;
+import '../../recovery/models/recovery_activity.dart' as _irxv285i;
 import '../../recovery/models/recovery_activity_status.dart' as _irv1ez14;
 import '../../recovery/models/recovery_activity_type.dart' as _izo3pbwb;
 import '../../recovery/models/recovery_plan.dart' as _i8am23na;
@@ -52,11 +55,22 @@ abstract class RecoveryActivity
     this.relatedAssessment,
     this.pageReference,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    this.assignedByTeacherAuthUserId,
+    this.assignedByTeacherAuthUser,
+    this.carriedFromActivityId,
+    this.carriedFromActivity,
+    this.teacherNote,
+    this.teacherNoteUpdatedAt,
+    this.preservationKey,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.completedAt,
   }) : status = status ?? _irv1ez14.RecoveryActivityStatus.pending,
        aiGeneratedGuidance = aiGeneratedGuidance ?? false,
+       isPinned = isPinned ?? false,
+       isTeacherAssigned = isTeacherAssigned ?? false,
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -85,6 +99,15 @@ abstract class RecoveryActivity
     _i746uw25.Assessment? relatedAssessment,
     int? pageReference,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    _is.UuidValue? assignedByTeacherAuthUserId,
+    _iacs.AuthUser? assignedByTeacherAuthUser,
+    _is.UuidValue? carriedFromActivityId,
+    _irxv285i.RecoveryActivity? carriedFromActivity,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
+    String? preservationKey,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? completedAt,
@@ -175,6 +198,43 @@ abstract class RecoveryActivity
           : _is.BoolJsonExtension.fromJson(
               jsonSerialization['aiGeneratedGuidance'],
             ),
+      isPinned: jsonSerialization['isPinned'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isPinned']),
+      isTeacherAssigned: jsonSerialization['isTeacherAssigned'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['isTeacherAssigned'],
+            ),
+      assignedByTeacherAuthUserId:
+          jsonSerialization['assignedByTeacherAuthUserId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['assignedByTeacherAuthUserId'],
+            ),
+      assignedByTeacherAuthUser:
+          jsonSerialization['assignedByTeacherAuthUser'] == null
+          ? null
+          : _i8cyh6qv.Protocol().deserialize<_iacs.AuthUser>(
+              jsonSerialization['assignedByTeacherAuthUser'],
+            ),
+      carriedFromActivityId: jsonSerialization['carriedFromActivityId'] == null
+          ? null
+          : _is.UuidValueJsonExtension.fromJson(
+              jsonSerialization['carriedFromActivityId'],
+            ),
+      carriedFromActivity: jsonSerialization['carriedFromActivity'] == null
+          ? null
+          : _i8cyh6qv.Protocol().deserialize<_irxv285i.RecoveryActivity>(
+              jsonSerialization['carriedFromActivity'],
+            ),
+      teacherNote: jsonSerialization['teacherNote'] as String?,
+      teacherNoteUpdatedAt: jsonSerialization['teacherNoteUpdatedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['teacherNoteUpdatedAt'],
+            ),
+      preservationKey: jsonSerialization['preservationKey'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -242,6 +302,24 @@ abstract class RecoveryActivity
 
   bool aiGeneratedGuidance;
 
+  bool isPinned;
+
+  bool isTeacherAssigned;
+
+  _is.UuidValue? assignedByTeacherAuthUserId;
+
+  _iacs.AuthUser? assignedByTeacherAuthUser;
+
+  _is.UuidValue? carriedFromActivityId;
+
+  _irxv285i.RecoveryActivity? carriedFromActivity;
+
+  String? teacherNote;
+
+  DateTime? teacherNoteUpdatedAt;
+
+  String? preservationKey;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -284,6 +362,18 @@ abstract class RecoveryActivity
         const _UndefinedRecoveryActivity$relatedAssessment(),
     int? pageReference,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    _is.UuidValue? assignedByTeacherAuthUserId =
+        const _is.$UndefinedUuidValue(),
+    _iacs.AuthUser? assignedByTeacherAuthUser =
+        const _UndefinedRecoveryActivity$assignedByTeacherAuthUser(),
+    _is.UuidValue? carriedFromActivityId = const _is.$UndefinedUuidValue(),
+    _irxv285i.RecoveryActivity? carriedFromActivity =
+        const _UndefinedRecoveryActivity$carriedFromActivity(),
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt = const _is.$UndefinedDateTime(),
+    String? preservationKey,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? completedAt = const _is.$UndefinedDateTime(),
@@ -321,6 +411,20 @@ abstract class RecoveryActivity
         'relatedAssessment': relatedAssessment?.toJson(),
       if (pageReference != null) 'pageReference': pageReference,
       'aiGeneratedGuidance': aiGeneratedGuidance,
+      'isPinned': isPinned,
+      'isTeacherAssigned': isTeacherAssigned,
+      if (assignedByTeacherAuthUserId != null)
+        'assignedByTeacherAuthUserId': assignedByTeacherAuthUserId?.toJson(),
+      if (assignedByTeacherAuthUser != null)
+        'assignedByTeacherAuthUser': assignedByTeacherAuthUser?.toJson(),
+      if (carriedFromActivityId != null)
+        'carriedFromActivityId': carriedFromActivityId?.toJson(),
+      if (carriedFromActivity != null)
+        'carriedFromActivity': carriedFromActivity?.toJson(),
+      if (teacherNote != null) 'teacherNote': teacherNote,
+      if (teacherNoteUpdatedAt != null)
+        'teacherNoteUpdatedAt': teacherNoteUpdatedAt?.toJson(),
+      if (preservationKey != null) 'preservationKey': preservationKey,
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
       if (completedAt != null) 'completedAt': completedAt?.toJson(),
@@ -339,6 +443,8 @@ abstract class RecoveryActivity
     _i9xh86za.CourseDocumentInclude? relatedDocument,
     _iomkjcbc.DocumentChunkInclude? relatedDocumentChunk,
     _i746uw25.AssessmentInclude? relatedAssessment,
+    _iacs.AuthUserInclude? assignedByTeacherAuthUser,
+    _irxv285i.RecoveryActivityInclude? carriedFromActivity,
   }) {
     return RecoveryActivityInclude._(
       recoveryPlan: recoveryPlan,
@@ -347,6 +453,8 @@ abstract class RecoveryActivity
       relatedDocument: relatedDocument,
       relatedDocumentChunk: relatedDocumentChunk,
       relatedAssessment: relatedAssessment,
+      assignedByTeacherAuthUser: assignedByTeacherAuthUser,
+      carriedFromActivity: carriedFromActivity,
     );
   }
 
@@ -407,6 +515,18 @@ class _UndefinedRecoveryActivity$relatedAssessment extends _is.UndefinedSentinel
   const _UndefinedRecoveryActivity$relatedAssessment();
 }
 
+class _UndefinedRecoveryActivity$assignedByTeacherAuthUser
+    extends _is.UndefinedSentinel
+    implements _iacs.AuthUser {
+  const _UndefinedRecoveryActivity$assignedByTeacherAuthUser();
+}
+
+class _UndefinedRecoveryActivity$carriedFromActivity
+    extends _is.UndefinedSentinel
+    implements _irxv285i.RecoveryActivity {
+  const _UndefinedRecoveryActivity$carriedFromActivity();
+}
+
 class _RecoveryActivityImpl extends RecoveryActivity {
   _RecoveryActivityImpl({
     _is.UuidValue? id,
@@ -433,6 +553,15 @@ class _RecoveryActivityImpl extends RecoveryActivity {
     _i746uw25.Assessment? relatedAssessment,
     int? pageReference,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    _is.UuidValue? assignedByTeacherAuthUserId,
+    _iacs.AuthUser? assignedByTeacherAuthUser,
+    _is.UuidValue? carriedFromActivityId,
+    _irxv285i.RecoveryActivity? carriedFromActivity,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
+    String? preservationKey,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? completedAt,
@@ -461,6 +590,15 @@ class _RecoveryActivityImpl extends RecoveryActivity {
          relatedAssessment: relatedAssessment,
          pageReference: pageReference,
          aiGeneratedGuidance: aiGeneratedGuidance,
+         isPinned: isPinned,
+         isTeacherAssigned: isTeacherAssigned,
+         assignedByTeacherAuthUserId: assignedByTeacherAuthUserId,
+         assignedByTeacherAuthUser: assignedByTeacherAuthUser,
+         carriedFromActivityId: carriedFromActivityId,
+         carriedFromActivity: carriedFromActivity,
+         teacherNote: teacherNote,
+         teacherNoteUpdatedAt: teacherNoteUpdatedAt,
+         preservationKey: preservationKey,
          createdAt: createdAt,
          updatedAt: updatedAt,
          completedAt: completedAt,
@@ -500,6 +638,18 @@ class _RecoveryActivityImpl extends RecoveryActivity {
         const _UndefinedRecoveryActivity$relatedAssessment(),
     Object? pageReference = _Undefined,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    _is.UuidValue? assignedByTeacherAuthUserId =
+        const _is.$UndefinedUuidValue(),
+    _iacs.AuthUser? assignedByTeacherAuthUser =
+        const _UndefinedRecoveryActivity$assignedByTeacherAuthUser(),
+    _is.UuidValue? carriedFromActivityId = const _is.$UndefinedUuidValue(),
+    _irxv285i.RecoveryActivity? carriedFromActivity =
+        const _UndefinedRecoveryActivity$carriedFromActivity(),
+    Object? teacherNote = _Undefined,
+    DateTime? teacherNoteUpdatedAt = const _is.$UndefinedDateTime(),
+    Object? preservationKey = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? completedAt = const _is.$UndefinedDateTime(),
@@ -549,6 +699,29 @@ class _RecoveryActivityImpl extends RecoveryActivity {
           : relatedAssessment,
       pageReference: pageReference is int? ? pageReference : this.pageReference,
       aiGeneratedGuidance: aiGeneratedGuidance ?? this.aiGeneratedGuidance,
+      isPinned: isPinned ?? this.isPinned,
+      isTeacherAssigned: isTeacherAssigned ?? this.isTeacherAssigned,
+      assignedByTeacherAuthUserId:
+          assignedByTeacherAuthUserId is _is.UndefinedSentinel
+          ? this.assignedByTeacherAuthUserId
+          : assignedByTeacherAuthUserId,
+      assignedByTeacherAuthUser:
+          assignedByTeacherAuthUser is _is.UndefinedSentinel
+          ? this.assignedByTeacherAuthUser?.copyWith()
+          : assignedByTeacherAuthUser,
+      carriedFromActivityId: carriedFromActivityId is _is.UndefinedSentinel
+          ? this.carriedFromActivityId
+          : carriedFromActivityId,
+      carriedFromActivity: carriedFromActivity is _is.UndefinedSentinel
+          ? this.carriedFromActivity?.copyWith()
+          : carriedFromActivity,
+      teacherNote: teacherNote is String? ? teacherNote : this.teacherNote,
+      teacherNoteUpdatedAt: teacherNoteUpdatedAt is _is.UndefinedSentinel
+          ? this.teacherNoteUpdatedAt
+          : teacherNoteUpdatedAt,
+      preservationKey: preservationKey is String?
+          ? preservationKey
+          : this.preservationKey,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       completedAt: completedAt is _is.UndefinedSentinel
@@ -672,6 +845,47 @@ class RecoveryActivityUpdateTable
         value,
       );
 
+  _is.ColumnValue<bool, bool> isPinned(bool value) => _is.ColumnValue(
+    table.isPinned,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> isTeacherAssigned(bool value) => _is.ColumnValue(
+    table.isTeacherAssigned,
+    value,
+  );
+
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> assignedByTeacherAuthUserId(
+    _is.UuidValue? value,
+  ) => _is.ColumnValue(
+    table.assignedByTeacherAuthUserId,
+    value,
+  );
+
+  _is.ColumnValue<_is.UuidValue, _is.UuidValue> carriedFromActivityId(
+    _is.UuidValue? value,
+  ) => _is.ColumnValue(
+    table.carriedFromActivityId,
+    value,
+  );
+
+  _is.ColumnValue<String, String> teacherNote(String? value) => _is.ColumnValue(
+    table.teacherNote,
+    value,
+  );
+
+  _is.ColumnValue<DateTime, DateTime> teacherNoteUpdatedAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.teacherNoteUpdatedAt,
+        value,
+      );
+
+  _is.ColumnValue<String, String> preservationKey(String? value) =>
+      _is.ColumnValue(
+        table.preservationKey,
+        value,
+      );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -768,6 +982,36 @@ class RecoveryActivityTable extends _is.Table<_is.UuidValue?> {
       this,
       hasDefault: true,
     );
+    isPinned = _is.ColumnBool(
+      'isPinned',
+      this,
+      hasDefault: true,
+    );
+    isTeacherAssigned = _is.ColumnBool(
+      'isTeacherAssigned',
+      this,
+      hasDefault: true,
+    );
+    assignedByTeacherAuthUserId = _is.ColumnUuid(
+      'assignedByTeacherAuthUserId',
+      this,
+    );
+    carriedFromActivityId = _is.ColumnUuid(
+      'carriedFromActivityId',
+      this,
+    );
+    teacherNote = _is.ColumnString(
+      'teacherNote',
+      this,
+    );
+    teacherNoteUpdatedAt = _is.ColumnDateTime(
+      'teacherNoteUpdatedAt',
+      this,
+    );
+    preservationKey = _is.ColumnString(
+      'preservationKey',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -831,6 +1075,24 @@ class RecoveryActivityTable extends _is.Table<_is.UuidValue?> {
   late final _is.ColumnInt pageReference;
 
   late final _is.ColumnBool aiGeneratedGuidance;
+
+  late final _is.ColumnBool isPinned;
+
+  late final _is.ColumnBool isTeacherAssigned;
+
+  late final _is.ColumnUuid assignedByTeacherAuthUserId;
+
+  _iacs.AuthUserTable? _assignedByTeacherAuthUser;
+
+  late final _is.ColumnUuid carriedFromActivityId;
+
+  _irxv285i.RecoveryActivityTable? _carriedFromActivity;
+
+  late final _is.ColumnString teacherNote;
+
+  late final _is.ColumnDateTime teacherNoteUpdatedAt;
+
+  late final _is.ColumnString preservationKey;
 
   late final _is.ColumnDateTime createdAt;
 
@@ -916,6 +1178,32 @@ class RecoveryActivityTable extends _is.Table<_is.UuidValue?> {
     return _relatedAssessment!;
   }
 
+  _iacs.AuthUserTable get assignedByTeacherAuthUser {
+    if (_assignedByTeacherAuthUser != null) return _assignedByTeacherAuthUser!;
+    _assignedByTeacherAuthUser = _is.createRelationTable(
+      relationFieldName: 'assignedByTeacherAuthUser',
+      field: RecoveryActivity.t.assignedByTeacherAuthUserId,
+      foreignField: _iacs.AuthUser.t.id,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _iacs.AuthUserTable(tableRelation: foreignTableRelation),
+    );
+    return _assignedByTeacherAuthUser!;
+  }
+
+  _irxv285i.RecoveryActivityTable get carriedFromActivity {
+    if (_carriedFromActivity != null) return _carriedFromActivity!;
+    _carriedFromActivity = _is.createRelationTable(
+      relationFieldName: 'carriedFromActivity',
+      field: RecoveryActivity.t.carriedFromActivityId,
+      foreignField: _irxv285i.RecoveryActivity.t.id,
+      tableRelation: tableRelation,
+      createTable: (foreignTableRelation) =>
+          _irxv285i.RecoveryActivityTable(tableRelation: foreignTableRelation),
+    );
+    return _carriedFromActivity!;
+  }
+
   @override
   List<_is.Column> get columns => [
     id,
@@ -936,6 +1224,13 @@ class RecoveryActivityTable extends _is.Table<_is.UuidValue?> {
     relatedAssessmentId,
     pageReference,
     aiGeneratedGuidance,
+    isPinned,
+    isTeacherAssigned,
+    assignedByTeacherAuthUserId,
+    carriedFromActivityId,
+    teacherNote,
+    teacherNoteUpdatedAt,
+    preservationKey,
     createdAt,
     updatedAt,
     completedAt,
@@ -961,6 +1256,12 @@ class RecoveryActivityTable extends _is.Table<_is.UuidValue?> {
     if (relationField == 'relatedAssessment') {
       return relatedAssessment;
     }
+    if (relationField == 'assignedByTeacherAuthUser') {
+      return assignedByTeacherAuthUser;
+    }
+    if (relationField == 'carriedFromActivity') {
+      return carriedFromActivity;
+    }
     return null;
   }
 }
@@ -973,6 +1274,8 @@ class RecoveryActivityInclude extends _is.IncludeObject {
     _i9xh86za.CourseDocumentInclude? relatedDocument,
     _iomkjcbc.DocumentChunkInclude? relatedDocumentChunk,
     _i746uw25.AssessmentInclude? relatedAssessment,
+    _iacs.AuthUserInclude? assignedByTeacherAuthUser,
+    _irxv285i.RecoveryActivityInclude? carriedFromActivity,
   }) {
     _recoveryPlan = recoveryPlan;
     _knowledgeGap = knowledgeGap;
@@ -980,6 +1283,8 @@ class RecoveryActivityInclude extends _is.IncludeObject {
     _relatedDocument = relatedDocument;
     _relatedDocumentChunk = relatedDocumentChunk;
     _relatedAssessment = relatedAssessment;
+    _assignedByTeacherAuthUser = assignedByTeacherAuthUser;
+    _carriedFromActivity = carriedFromActivity;
   }
 
   _i8am23na.RecoveryPlanInclude? _recoveryPlan;
@@ -994,6 +1299,10 @@ class RecoveryActivityInclude extends _is.IncludeObject {
 
   _i746uw25.AssessmentInclude? _relatedAssessment;
 
+  _iacs.AuthUserInclude? _assignedByTeacherAuthUser;
+
+  _irxv285i.RecoveryActivityInclude? _carriedFromActivity;
+
   @override
   Map<String, _is.Include?> get includes => {
     'recoveryPlan': _recoveryPlan,
@@ -1002,6 +1311,8 @@ class RecoveryActivityInclude extends _is.IncludeObject {
     'relatedDocument': _relatedDocument,
     'relatedDocumentChunk': _relatedDocumentChunk,
     'relatedAssessment': _relatedAssessment,
+    'assignedByTeacherAuthUser': _assignedByTeacherAuthUser,
+    'carriedFromActivity': _carriedFromActivity,
   };
 
   @override
@@ -1649,6 +1960,56 @@ class RecoveryActivityAttachRowRepository {
       transaction: transaction,
     );
   }
+
+  /// Creates a relation between the given [RecoveryActivity] and [AuthUser]
+  /// by setting the [RecoveryActivity]'s foreign key `assignedByTeacherAuthUserId` to refer to the [AuthUser].
+  Future<void> assignedByTeacherAuthUser(
+    _is.DatabaseSession session,
+    RecoveryActivity recoveryActivity,
+    _iacs.AuthUser assignedByTeacherAuthUser, {
+    _is.Transaction? transaction,
+  }) async {
+    if (recoveryActivity.id == null) {
+      throw ArgumentError.notNull('recoveryActivity.id');
+    }
+    if (assignedByTeacherAuthUser.id == null) {
+      throw ArgumentError.notNull('assignedByTeacherAuthUser.id');
+    }
+
+    var $recoveryActivity = recoveryActivity.copyWith(
+      assignedByTeacherAuthUserId: assignedByTeacherAuthUser.id,
+    );
+    await session.db.updateRow<RecoveryActivity>(
+      $recoveryActivity,
+      columns: [RecoveryActivity.t.assignedByTeacherAuthUserId],
+      transaction: transaction,
+    );
+  }
+
+  /// Creates a relation between the given [RecoveryActivity] and [RecoveryActivity]
+  /// by setting the [RecoveryActivity]'s foreign key `carriedFromActivityId` to refer to the [RecoveryActivity].
+  Future<void> carriedFromActivity(
+    _is.DatabaseSession session,
+    RecoveryActivity recoveryActivity,
+    _irxv285i.RecoveryActivity carriedFromActivity, {
+    _is.Transaction? transaction,
+  }) async {
+    if (recoveryActivity.id == null) {
+      throw ArgumentError.notNull('recoveryActivity.id');
+    }
+    if (carriedFromActivity.id == null) {
+      throw ArgumentError.notNull('carriedFromActivity.id');
+    }
+
+    var $recoveryActivity = recoveryActivity.copyWith(
+      carriedFromActivityId: carriedFromActivity.id,
+    );
+    await session.db.updateRow<RecoveryActivity>(
+      $recoveryActivity,
+      columns: [RecoveryActivity.t.carriedFromActivityId],
+      transaction: transaction,
+    );
+  }
 }
 
 class RecoveryActivityDetachRowRepository {
@@ -1742,6 +2103,54 @@ class RecoveryActivityDetachRowRepository {
     await session.db.updateRow<RecoveryActivity>(
       $recoveryActivity,
       columns: [RecoveryActivity.t.relatedAssessmentId],
+      transaction: transaction,
+    );
+  }
+
+  /// Detaches the relation between this [RecoveryActivity] and the [AuthUser] set in `assignedByTeacherAuthUser`
+  /// by setting the [RecoveryActivity]'s foreign key `assignedByTeacherAuthUserId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> assignedByTeacherAuthUser(
+    _is.DatabaseSession session,
+    RecoveryActivity recoveryActivity, {
+    _is.Transaction? transaction,
+  }) async {
+    if (recoveryActivity.id == null) {
+      throw ArgumentError.notNull('recoveryActivity.id');
+    }
+
+    var $recoveryActivity = recoveryActivity.copyWith(
+      assignedByTeacherAuthUserId: null,
+    );
+    await session.db.updateRow<RecoveryActivity>(
+      $recoveryActivity,
+      columns: [RecoveryActivity.t.assignedByTeacherAuthUserId],
+      transaction: transaction,
+    );
+  }
+
+  /// Detaches the relation between this [RecoveryActivity] and the [RecoveryActivity] set in `carriedFromActivity`
+  /// by setting the [RecoveryActivity]'s foreign key `carriedFromActivityId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> carriedFromActivity(
+    _is.DatabaseSession session,
+    RecoveryActivity recoveryActivity, {
+    _is.Transaction? transaction,
+  }) async {
+    if (recoveryActivity.id == null) {
+      throw ArgumentError.notNull('recoveryActivity.id');
+    }
+
+    var $recoveryActivity = recoveryActivity.copyWith(
+      carriedFromActivityId: null,
+    );
+    await session.db.updateRow<RecoveryActivity>(
+      $recoveryActivity,
+      columns: [RecoveryActivity.t.carriedFromActivityId],
       transaction: transaction,
     );
   }

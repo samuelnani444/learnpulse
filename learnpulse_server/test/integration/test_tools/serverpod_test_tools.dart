@@ -110,14 +110,30 @@ import 'package:learnpulse_server/src/generated/reassessment/models/reassessment
     as _irq9h1aq;
 import 'package:learnpulse_server/src/generated/reassessment/models/student_improvement_history_dto.dart'
     as _ig5om9f8;
+import 'package:learnpulse_server/src/generated/recovery/models/assign_intervention_request.dart'
+    as _iibjgjh0;
+import 'package:learnpulse_server/src/generated/recovery/models/paginated_teacher_recovery_plans_dto.dart'
+    as _ig6wbzac;
+import 'package:learnpulse_server/src/generated/recovery/models/recovery_activity_dto.dart'
+    as _iwy4jgji;
 import 'package:learnpulse_server/src/generated/recovery/models/recovery_plan_detail_dto.dart'
     as _iep6wjhr;
+import 'package:learnpulse_server/src/generated/recovery/models/recovery_plan_status.dart'
+    as _ielpr4lx;
 import 'package:learnpulse_server/src/generated/recovery/models/recovery_plan_summary_dto.dart'
     as _iaf1pw9b;
 import 'package:learnpulse_server/src/generated/recovery/models/recovery_progress_dto.dart'
     as _imzdl6vd;
+import 'package:learnpulse_server/src/generated/recovery/models/student_study_budget_dto.dart'
+    as _i68usbr8;
+import 'package:learnpulse_server/src/generated/recovery/models/teacher_activity_override_request.dart'
+    as _izxbu82v;
+import 'package:learnpulse_server/src/generated/recovery/models/teacher_plan_note_request.dart'
+    as _i2p0pr9j;
 import 'package:learnpulse_server/src/generated/recovery/models/teacher_recovery_summary_dto.dart'
     as _iwtaws6b;
+import 'package:learnpulse_server/src/generated/recovery/models/update_recovery_task_request.dart'
+    as _iwxjc5eu;
 import 'package:learnpulse_server/src/generated/teacher_analytics/models/paginated_teacher_students_dto.dart'
     as _i11c1t61;
 import 'package:learnpulse_server/src/generated/teacher_analytics/models/teacher_assessment_analytics_dto.dart'
@@ -301,6 +317,8 @@ class TestEndpoints {
 
   late final _RecoveryPlanEndpoint recoveryPlan;
 
+  late final _TeacherRecoveryEndpoint teacherRecovery;
+
   late final _TeacherDashboardEndpoint teacherDashboard;
 }
 
@@ -364,6 +382,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     recoveryPlan = _RecoveryPlanEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    teacherRecovery = _TeacherRecoveryEndpoint(
       endpoints,
       serializationManager,
     );
@@ -3253,6 +3275,104 @@ class _RecoveryPlanEndpoint {
     });
   }
 
+  _ida.Future<_i68usbr8.StudentStudyBudgetDto> getMyStudyBudget(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'recoveryPlan',
+            method: 'getMyStudyBudget',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'recoveryPlan',
+          methodName: 'getMyStudyBudget',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i68usbr8.StudentStudyBudgetDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i68usbr8.StudentStudyBudgetDto> updateMyStudyBudget(
+    _ist.TestSessionBuilder sessionBuilder,
+    int dailyStudyBudgetMinutes,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'recoveryPlan',
+            method: 'updateMyStudyBudget',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'recoveryPlan',
+          methodName: 'updateMyStudyBudget',
+          parameters: _ist.testObjectToJson({
+            'dailyStudyBudgetMinutes': dailyStudyBudgetMinutes,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i68usbr8.StudentStudyBudgetDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_imzdl6vd.RecoveryProgressDto> updateRecoveryActivityStatus(
+    _ist.TestSessionBuilder sessionBuilder,
+    String activityId,
+    _iwxjc5eu.UpdateRecoveryTaskRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'recoveryPlan',
+            method: 'updateRecoveryActivityStatus',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'recoveryPlan',
+          methodName: 'updateRecoveryActivityStatus',
+          parameters: _ist.testObjectToJson({
+            'activityId': activityId,
+            'request': request,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_imzdl6vd.RecoveryProgressDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_iwtaws6b.TeacherRecoverySummaryDto> getTeacherRecoverySummary(
     _ist.TestSessionBuilder sessionBuilder,
     String courseId,
@@ -3277,6 +3397,234 @@ class _RecoveryPlanEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iwtaws6b.TeacherRecoverySummaryDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _TeacherRecoveryEndpoint {
+  _TeacherRecoveryEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iwtaws6b.TeacherRecoverySummaryDto> getCourseRecoverySummary(
+    _ist.TestSessionBuilder sessionBuilder,
+    String courseId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherRecovery',
+            method: 'getCourseRecoverySummary',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherRecovery',
+          methodName: 'getCourseRecoverySummary',
+          parameters: _ist.testObjectToJson({'courseId': courseId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwtaws6b.TeacherRecoverySummaryDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ig6wbzac.PaginatedTeacherRecoveryPlansDto>
+  getCohortRecoveryPlans(
+    _ist.TestSessionBuilder sessionBuilder,
+    String courseId, {
+    required int page,
+    required int pageSize,
+    _ielpr4lx.RecoveryPlanStatus? status,
+    bool? hasPinnedOrAssigned,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherRecovery',
+            method: 'getCohortRecoveryPlans',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherRecovery',
+          methodName: 'getCohortRecoveryPlans',
+          parameters: _ist.testObjectToJson({
+            'courseId': courseId,
+            'page': page,
+            'pageSize': pageSize,
+            'status': status,
+            'hasPinnedOrAssigned': hasPinnedOrAssigned,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ig6wbzac.PaginatedTeacherRecoveryPlansDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iep6wjhr.RecoveryPlanDetailDto?> getStudentRecoveryPlan(
+    _ist.TestSessionBuilder sessionBuilder,
+    String courseId,
+    String studentEnrollmentId, {
+    String? planId,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherRecovery',
+            method: 'getStudentRecoveryPlan',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherRecovery',
+          methodName: 'getStudentRecoveryPlan',
+          parameters: _ist.testObjectToJson({
+            'courseId': courseId,
+            'studentEnrollmentId': studentEnrollmentId,
+            'planId': planId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iep6wjhr.RecoveryPlanDetailDto?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwy4jgji.RecoveryActivityDto> assignIntervention(
+    _ist.TestSessionBuilder sessionBuilder,
+    String courseId,
+    String studentEnrollmentId,
+    _iibjgjh0.AssignInterventionRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherRecovery',
+            method: 'assignIntervention',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherRecovery',
+          methodName: 'assignIntervention',
+          parameters: _ist.testObjectToJson({
+            'courseId': courseId,
+            'studentEnrollmentId': studentEnrollmentId,
+            'request': request,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwy4jgji.RecoveryActivityDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwy4jgji.RecoveryActivityDto> updateActivityOverride(
+    _ist.TestSessionBuilder sessionBuilder,
+    String activityId,
+    _izxbu82v.TeacherActivityOverrideRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherRecovery',
+            method: 'updateActivityOverride',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherRecovery',
+          methodName: 'updateActivityOverride',
+          parameters: _ist.testObjectToJson({
+            'activityId': activityId,
+            'request': request,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwy4jgji.RecoveryActivityDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iaf1pw9b.RecoveryPlanSummaryDto> updatePlanNote(
+    _ist.TestSessionBuilder sessionBuilder,
+    String planId,
+    _i2p0pr9j.TeacherPlanNoteRequest request,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'teacherRecovery',
+            method: 'updatePlanNote',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'teacherRecovery',
+          methodName: 'updatePlanNote',
+          parameters: _ist.testObjectToJson({
+            'planId': planId,
+            'request': request,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iaf1pw9b.RecoveryPlanSummaryDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

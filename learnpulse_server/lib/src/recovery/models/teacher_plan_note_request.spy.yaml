@@ -1,0 +1,5 @@
+### Request for an owning teacher to set or clear a guidance note on a
+### student's recovery plan.
+class: TeacherPlanNoteRequest
+fields:
+  teacherNote: String?

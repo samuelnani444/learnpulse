@@ -23,6 +23,9 @@ fields:
   totalActivityCount: int, default=0
   completedActivityCount: int, default=0
 
+  teacherNote: String?
+  teacherNoteUpdatedAt: DateTime?
+
   createdAt: DateTime, default=now
   updatedAt: DateTime, default=now
   startedAt: DateTime?

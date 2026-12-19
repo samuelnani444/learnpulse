@@ -32,6 +32,8 @@ abstract class RecoveryPlanSummaryDto
     required this.completedActivityCount,
     required this.progressPercent,
     required this.estimatedTotalMinutes,
+    this.teacherNote,
+    this.teacherNoteUpdatedAt,
     required this.createdAt,
     required this.updatedAt,
     this.startedAt,
@@ -52,6 +54,8 @@ abstract class RecoveryPlanSummaryDto
     required int completedActivityCount,
     required double progressPercent,
     required int estimatedTotalMinutes,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
     required DateTime createdAt,
     required DateTime updatedAt,
     DateTime? startedAt,
@@ -81,6 +85,12 @@ abstract class RecoveryPlanSummaryDto
           jsonSerialization['completedActivityCount'] as int,
       progressPercent: (jsonSerialization['progressPercent'] as num).toDouble(),
       estimatedTotalMinutes: jsonSerialization['estimatedTotalMinutes'] as int,
+      teacherNote: jsonSerialization['teacherNote'] as String?,
+      teacherNoteUpdatedAt: jsonSerialization['teacherNoteUpdatedAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(
+              jsonSerialization['teacherNoteUpdatedAt'],
+            ),
       createdAt: _isc.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
@@ -124,6 +134,10 @@ abstract class RecoveryPlanSummaryDto
 
   int estimatedTotalMinutes;
 
+  String? teacherNote;
+
+  DateTime? teacherNoteUpdatedAt;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -149,6 +163,8 @@ abstract class RecoveryPlanSummaryDto
     int? completedActivityCount,
     double? progressPercent,
     int? estimatedTotalMinutes,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt = const _isc.$UndefinedDateTime(),
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? startedAt = const _isc.$UndefinedDateTime(),
@@ -171,6 +187,9 @@ abstract class RecoveryPlanSummaryDto
       'completedActivityCount': completedActivityCount,
       'progressPercent': progressPercent,
       'estimatedTotalMinutes': estimatedTotalMinutes,
+      if (teacherNote != null) 'teacherNote': teacherNote,
+      if (teacherNoteUpdatedAt != null)
+        'teacherNoteUpdatedAt': teacherNoteUpdatedAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
       if (startedAt != null) 'startedAt': startedAt?.toJson(),
@@ -195,6 +214,9 @@ abstract class RecoveryPlanSummaryDto
       'completedActivityCount': completedActivityCount,
       'progressPercent': progressPercent,
       'estimatedTotalMinutes': estimatedTotalMinutes,
+      if (teacherNote != null) 'teacherNote': teacherNote,
+      if (teacherNoteUpdatedAt != null)
+        'teacherNoteUpdatedAt': teacherNoteUpdatedAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
       if (startedAt != null) 'startedAt': startedAt?.toJson(),
@@ -207,6 +229,8 @@ abstract class RecoveryPlanSummaryDto
     return _isc.SerializationManager.encode(this);
   }
 }
+
+class _Undefined {}
 
 class _RecoveryPlanSummaryDtoImpl extends RecoveryPlanSummaryDto {
   _RecoveryPlanSummaryDtoImpl({
@@ -223,6 +247,8 @@ class _RecoveryPlanSummaryDtoImpl extends RecoveryPlanSummaryDto {
     required int completedActivityCount,
     required double progressPercent,
     required int estimatedTotalMinutes,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
     required DateTime createdAt,
     required DateTime updatedAt,
     DateTime? startedAt,
@@ -241,6 +267,8 @@ class _RecoveryPlanSummaryDtoImpl extends RecoveryPlanSummaryDto {
          completedActivityCount: completedActivityCount,
          progressPercent: progressPercent,
          estimatedTotalMinutes: estimatedTotalMinutes,
+         teacherNote: teacherNote,
+         teacherNoteUpdatedAt: teacherNoteUpdatedAt,
          createdAt: createdAt,
          updatedAt: updatedAt,
          startedAt: startedAt,
@@ -265,6 +293,8 @@ class _RecoveryPlanSummaryDtoImpl extends RecoveryPlanSummaryDto {
     int? completedActivityCount,
     double? progressPercent,
     int? estimatedTotalMinutes,
+    Object? teacherNote = _Undefined,
+    DateTime? teacherNoteUpdatedAt = const _isc.$UndefinedDateTime(),
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? startedAt = const _isc.$UndefinedDateTime(),
@@ -287,6 +317,10 @@ class _RecoveryPlanSummaryDtoImpl extends RecoveryPlanSummaryDto {
       progressPercent: progressPercent ?? this.progressPercent,
       estimatedTotalMinutes:
           estimatedTotalMinutes ?? this.estimatedTotalMinutes,
+      teacherNote: teacherNote is String? ? teacherNote : this.teacherNote,
+      teacherNoteUpdatedAt: teacherNoteUpdatedAt is _isc.UndefinedSentinel
+          ? this.teacherNoteUpdatedAt
+          : teacherNoteUpdatedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       startedAt: startedAt is _isc.UndefinedSentinel

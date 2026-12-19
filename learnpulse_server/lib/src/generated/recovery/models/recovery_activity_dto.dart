@@ -41,8 +41,13 @@ abstract class RecoveryActivityDto
     this.relatedAssessmentId,
     this.relatedAssessmentTitle,
     required this.aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    this.teacherNote,
+    this.teacherNoteUpdatedAt,
     this.completedAt,
-  });
+  }) : isPinned = isPinned ?? false,
+       isTeacherAssigned = isTeacherAssigned ?? false;
 
   factory RecoveryActivityDto({
     required String activityId,
@@ -65,6 +70,10 @@ abstract class RecoveryActivityDto
     String? relatedAssessmentId,
     String? relatedAssessmentTitle,
     required bool aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
     DateTime? completedAt,
   }) = _RecoveryActivityDtoImpl;
 
@@ -99,6 +108,20 @@ abstract class RecoveryActivityDto
       aiGeneratedGuidance: _is.BoolJsonExtension.fromJson(
         jsonSerialization['aiGeneratedGuidance'],
       ),
+      isPinned: jsonSerialization['isPinned'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isPinned']),
+      isTeacherAssigned: jsonSerialization['isTeacherAssigned'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['isTeacherAssigned'],
+            ),
+      teacherNote: jsonSerialization['teacherNote'] as String?,
+      teacherNoteUpdatedAt: jsonSerialization['teacherNoteUpdatedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['teacherNoteUpdatedAt'],
+            ),
       completedAt: jsonSerialization['completedAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(
@@ -147,6 +170,14 @@ abstract class RecoveryActivityDto
 
   bool aiGeneratedGuidance;
 
+  bool isPinned;
+
+  bool isTeacherAssigned;
+
+  String? teacherNote;
+
+  DateTime? teacherNoteUpdatedAt;
+
   DateTime? completedAt;
 
   /// Returns a shallow copy of this [RecoveryActivityDto]
@@ -173,6 +204,10 @@ abstract class RecoveryActivityDto
     String? relatedAssessmentId,
     String? relatedAssessmentTitle,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt = const _is.$UndefinedDateTime(),
     DateTime? completedAt = const _is.$UndefinedDateTime(),
   });
   @override
@@ -202,6 +237,11 @@ abstract class RecoveryActivityDto
       if (relatedAssessmentTitle != null)
         'relatedAssessmentTitle': relatedAssessmentTitle,
       'aiGeneratedGuidance': aiGeneratedGuidance,
+      'isPinned': isPinned,
+      'isTeacherAssigned': isTeacherAssigned,
+      if (teacherNote != null) 'teacherNote': teacherNote,
+      if (teacherNoteUpdatedAt != null)
+        'teacherNoteUpdatedAt': teacherNoteUpdatedAt?.toJson(),
       if (completedAt != null) 'completedAt': completedAt?.toJson(),
     };
   }
@@ -233,6 +273,11 @@ abstract class RecoveryActivityDto
       if (relatedAssessmentTitle != null)
         'relatedAssessmentTitle': relatedAssessmentTitle,
       'aiGeneratedGuidance': aiGeneratedGuidance,
+      'isPinned': isPinned,
+      'isTeacherAssigned': isTeacherAssigned,
+      if (teacherNote != null) 'teacherNote': teacherNote,
+      if (teacherNoteUpdatedAt != null)
+        'teacherNoteUpdatedAt': teacherNoteUpdatedAt?.toJson(),
       if (completedAt != null) 'completedAt': completedAt?.toJson(),
     };
   }
@@ -267,6 +312,10 @@ class _RecoveryActivityDtoImpl extends RecoveryActivityDto {
     String? relatedAssessmentId,
     String? relatedAssessmentTitle,
     required bool aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
     DateTime? completedAt,
   }) : super._(
          activityId: activityId,
@@ -289,6 +338,10 @@ class _RecoveryActivityDtoImpl extends RecoveryActivityDto {
          relatedAssessmentId: relatedAssessmentId,
          relatedAssessmentTitle: relatedAssessmentTitle,
          aiGeneratedGuidance: aiGeneratedGuidance,
+         isPinned: isPinned,
+         isTeacherAssigned: isTeacherAssigned,
+         teacherNote: teacherNote,
+         teacherNoteUpdatedAt: teacherNoteUpdatedAt,
          completedAt: completedAt,
        );
 
@@ -317,6 +370,10 @@ class _RecoveryActivityDtoImpl extends RecoveryActivityDto {
     Object? relatedAssessmentId = _Undefined,
     Object? relatedAssessmentTitle = _Undefined,
     bool? aiGeneratedGuidance,
+    bool? isPinned,
+    bool? isTeacherAssigned,
+    Object? teacherNote = _Undefined,
+    DateTime? teacherNoteUpdatedAt = const _is.$UndefinedDateTime(),
     DateTime? completedAt = const _is.$UndefinedDateTime(),
   }) {
     return RecoveryActivityDto(
@@ -350,6 +407,12 @@ class _RecoveryActivityDtoImpl extends RecoveryActivityDto {
           ? relatedAssessmentTitle
           : this.relatedAssessmentTitle,
       aiGeneratedGuidance: aiGeneratedGuidance ?? this.aiGeneratedGuidance,
+      isPinned: isPinned ?? this.isPinned,
+      isTeacherAssigned: isTeacherAssigned ?? this.isTeacherAssigned,
+      teacherNote: teacherNote is String? ? teacherNote : this.teacherNote,
+      teacherNoteUpdatedAt: teacherNoteUpdatedAt is _is.UndefinedSentinel
+          ? this.teacherNoteUpdatedAt
+          : teacherNoteUpdatedAt,
       completedAt: completedAt is _is.UndefinedSentinel
           ? this.completedAt
           : completedAt,

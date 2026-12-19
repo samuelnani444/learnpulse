@@ -87,6 +87,37 @@ class RecoveryPlanEndpoint extends Endpoint {
     );
   }
 
+  Future<StudentStudyBudgetDto> getMyStudyBudget(Session session) async {
+    return RecoveryPlanService.getMyStudyBudget(
+      session,
+      studentAuthUserId: _requireAuthUserId(session),
+    );
+  }
+
+  Future<StudentStudyBudgetDto> updateMyStudyBudget(
+    Session session,
+    int dailyStudyBudgetMinutes,
+  ) async {
+    return RecoveryPlanService.updateMyStudyBudget(
+      session,
+      studentAuthUserId: _requireAuthUserId(session),
+      dailyStudyBudgetMinutes: dailyStudyBudgetMinutes,
+    );
+  }
+
+  Future<RecoveryProgressDto> updateRecoveryActivityStatus(
+    Session session,
+    String activityId,
+    UpdateRecoveryTaskRequest request,
+  ) async {
+    return RecoveryPlanService.updateRecoveryActivityStatus(
+      session,
+      studentAuthUserId: _requireAuthUserId(session),
+      activityId: _parseUuid(activityId, fieldName: 'Activity ID'),
+      targetStatus: request.status,
+    );
+  }
+
   Future<TeacherRecoverySummaryDto> getTeacherRecoverySummary(
     Session session,
     String courseId,

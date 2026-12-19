@@ -8,3 +8,4 @@ values:
   - invalidInput
   - invalidState
   - missingPrerequisiteEvidence
+  - alreadyExists

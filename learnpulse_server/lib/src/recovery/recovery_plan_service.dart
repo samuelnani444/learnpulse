@@ -6,6 +6,8 @@ import '../diagnosis/knowledge_gap_service.dart';
 import '../generated/protocol.dart';
 import '../mastery/mastery_calculation_engine.dart';
 import 'recovery_guidance_service.dart';
+import 'recovery_lock_helper.dart';
+import 'recovery_milestone7_rules.dart';
 import 'recovery_planning_engine.dart';
 
 /// Persists, retrieves, updates, and supersedes personalized recovery plans
@@ -226,20 +228,42 @@ abstract final class RecoveryPlanService {
             );
 
     final persistedPlan = await session.db.transaction((tx) async {
+      // Global lock order: 1) course_enrollment -> 2) recovery_plan(s) by id ASC.
+      final lockedEnrollment = await RecoveryLockHelper.lockActiveEnrollment(
+        session,
+        transaction: tx,
+        courseId: courseId,
+        studentAuthUserId: studentAuthUserId,
+      );
+      if (lockedEnrollment == null) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.notEnrolled,
+          message: 'You are not actively enrolled in this course.',
+        );
+      }
+
       // Preserve historical active plan and its completed activities by
       // marking it superseded instead of deleting it.
-      final currentActivePlans = await RecoveryPlan.db.find(
+      final currentActivePlans = await RecoveryLockHelper.lockActivePlans(
         session,
-        where: (t) =>
-            t.studentAuthUserId.equals(studentAuthUserId) &
-            t.courseId.equals(courseId) &
-            t.status.equals(RecoveryPlanStatus.active),
         transaction: tx,
+        courseId: courseId,
+        studentAuthUserId: studentAuthUserId,
       );
+      final preservedCandidates = <RecoveryActivity>[];
       for (final oldPlan in currentActivePlans) {
         if (oldPlan.diagnosisFingerprint == draft.diagnosisFingerprint) {
           return oldPlan;
         }
+        final oldActivities = await RecoveryActivity.db.find(
+          session,
+          where: (t) => t.recoveryPlanId.equals(oldPlan.id!),
+          orderBy: (t) => t.activityOrder,
+          transaction: tx,
+        );
+        preservedCandidates.addAll(
+          oldActivities.where((a) => a.isPinned || a.isTeacherAssigned),
+        );
         await RecoveryPlan.db.updateRow(
           session,
           oldPlan.copyWith(
@@ -249,6 +273,41 @@ abstract final class RecoveryPlanService {
           transaction: tx,
         );
       }
+
+      // Build ordered activity list:
+      // 1. Carried-forward pinned / teacher-assigned items matched strictly by
+      //    exact semantic identity (`preservationKey` + field equality).
+      // 2. Remaining newly generated DAG-ordered items.
+      // Never duplicate `RecoveryActivityEvidence` rows: completed status is
+      // inherited ONLY when persisted valid origin evidence exists via
+      // `carriedFromActivityId`.
+      final rowsToInsert = <RecoveryActivity>[];
+      final usedKeys = <String>{};
+      final draftEntries = draft.activities.map((a) {
+        final ai = guidance.byConceptId[a.conceptId];
+        final useAi =
+            ai != null &&
+            (a.activityType == PlannedActivityType.conceptReview ||
+                a.activityType == PlannedActivityType.documentReading ||
+                a.activityType == PlannedActivityType.prerequisiteRecovery);
+        final identity = ActivitySemanticIdentity(
+          conceptId: a.conceptId,
+          activityType: _toActivityType(a.activityType).name,
+          relatedDocumentId: a.relatedDocumentId,
+          relatedDocumentChunkId: a.relatedDocumentChunkId,
+          relatedAssessmentId: a.relatedAssessmentId,
+          title: a.title,
+        );
+        return (
+          draft: a,
+          useAi: useAi,
+          ai: ai,
+          identity: identity,
+          key: RecoveryMilestone7Rules.computePreservationKey(identity),
+        );
+      }).toList();
+      final matchedDraftIndices = <int>{};
+      var order = 1;
 
       final aiEnriched = guidance.byConceptId.isNotEmpty;
       final plan = await RecoveryPlan.db.insertRow(
@@ -265,7 +324,7 @@ abstract final class RecoveryPlanService {
           aiEnriched: aiEnriched,
           aiModelName: aiEnriched ? guidance.modelName : null,
           aiPromptVersion: aiEnriched ? guidance.promptVersion : null,
-          totalActivityCount: draft.activities.length,
+          totalActivityCount: 0,
           completedActivityCount: 0,
           createdAt: now,
           updatedAt: now,
@@ -273,49 +332,150 @@ abstract final class RecoveryPlanService {
         transaction: tx,
       );
 
-      if (draft.activities.isNotEmpty) {
+      for (final oldAct in preservedCandidates) {
+        final oldIdentity = ActivitySemanticIdentity(
+          conceptId: oldAct.conceptId.toString(),
+          activityType: oldAct.activityType.name,
+          relatedDocumentId: oldAct.relatedDocumentId?.toString(),
+          relatedDocumentChunkId: oldAct.relatedDocumentChunkId?.toString(),
+          relatedAssessmentId: oldAct.relatedAssessmentId?.toString(),
+          title: oldAct.title,
+        );
+        final key =
+            oldAct.preservationKey ??
+            RecoveryMilestone7Rules.computePreservationKey(oldIdentity);
+        if (!usedKeys.add(key)) continue;
+
+        // Match generated draft strictly on exact semantic identity.
+        for (var i = 0; i < draftEntries.length; i++) {
+          if (matchedDraftIndices.contains(i)) continue;
+          final cand = draftEntries[i];
+          if (RecoveryMilestone7Rules.matchesPreservedIdentity(
+            existingKey: key,
+            existingIdentity: oldIdentity,
+            candidateKey: cand.key,
+            candidateIdentity: cand.identity,
+          )) {
+            matchedDraftIndices.add(i);
+            break;
+          }
+        }
+
+        // Validate origin completion evidence along `carriedFromActivityId`
+        // before carrying forward `completed` status.
+        var nextStatus = oldAct.status;
+        var nextCompletedAt = oldAct.completedAt;
+        if (oldAct.status == RecoveryActivityStatus.completed) {
+          final hasValidEvidence = await _hasValidCompletionEvidence(
+            session,
+            oldAct,
+            transaction: tx,
+          );
+          if (!hasValidEvidence) {
+            nextStatus = RecoveryActivityStatus.pending;
+            nextCompletedAt = null;
+          }
+        }
+
+        rowsToInsert.add(
+          RecoveryActivity(
+            recoveryPlanId: plan.id!,
+            knowledgeGapId: oldAct.knowledgeGapId,
+            conceptId: oldAct.conceptId,
+            activityType: oldAct.activityType,
+            title: oldAct.title,
+            description: oldAct.description,
+            instructions: oldAct.instructions,
+            rationale: oldAct.rationale,
+            activityOrder: order++,
+            estimatedMinutes: oldAct.estimatedMinutes,
+            priority: oldAct.priority,
+            status: nextStatus,
+            relatedDocumentId: oldAct.relatedDocumentId,
+            relatedDocumentChunkId: oldAct.relatedDocumentChunkId,
+            relatedAssessmentId: oldAct.relatedAssessmentId,
+            pageReference: oldAct.pageReference,
+            aiGeneratedGuidance: oldAct.aiGeneratedGuidance,
+            isPinned: oldAct.isPinned,
+            isTeacherAssigned: oldAct.isTeacherAssigned,
+            assignedByTeacherAuthUserId: oldAct.assignedByTeacherAuthUserId,
+            carriedFromActivityId: oldAct.id,
+            teacherNote: oldAct.teacherNote,
+            teacherNoteUpdatedAt: oldAct.teacherNoteUpdatedAt,
+            preservationKey: key,
+            createdAt: now,
+            updatedAt: now,
+            completedAt: nextCompletedAt,
+          ),
+        );
+      }
+
+      for (var i = 0; i < draftEntries.length; i++) {
+        if (matchedDraftIndices.contains(i)) continue;
+        final entry = draftEntries[i];
+        if (!usedKeys.add(entry.key)) continue;
+        final a = entry.draft;
+        rowsToInsert.add(
+          RecoveryActivity(
+            recoveryPlanId: plan.id!,
+            knowledgeGapId: UuidValue.fromString(a.knowledgeGapId),
+            conceptId: UuidValue.fromString(a.conceptId),
+            activityType: _toActivityType(a.activityType),
+            title: a.title,
+            description: entry.useAi ? entry.ai!.explanation : a.description,
+            instructions: entry.useAi ? entry.ai!.instructions : a.instructions,
+            rationale: a.rationale,
+            activityOrder: order++,
+            estimatedMinutes: a.estimatedMinutes,
+            priority: _toPriority(a.priority),
+            status: RecoveryActivityStatus.pending,
+            relatedDocumentId: a.relatedDocumentId == null
+                ? null
+                : UuidValue.fromString(a.relatedDocumentId!),
+            relatedDocumentChunkId: a.relatedDocumentChunkId == null
+                ? null
+                : UuidValue.fromString(a.relatedDocumentChunkId!),
+            relatedAssessmentId: a.relatedAssessmentId == null
+                ? null
+                : UuidValue.fromString(a.relatedAssessmentId!),
+            pageReference: a.pageReference,
+            aiGeneratedGuidance: entry.useAi,
+            isPinned: false,
+            isTeacherAssigned: false,
+            preservationKey: entry.key,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+      }
+
+      if (rowsToInsert.isNotEmpty) {
         await RecoveryActivity.db.insert(
           session,
-          draft.activities.map((a) {
-            final ai = guidance.byConceptId[a.conceptId];
-            final useAi =
-                ai != null &&
-                (a.activityType == PlannedActivityType.conceptReview ||
-                    a.activityType == PlannedActivityType.documentReading ||
-                    a.activityType == PlannedActivityType.prerequisiteRecovery);
-            return RecoveryActivity(
-              recoveryPlanId: plan.id!,
-              knowledgeGapId: UuidValue.fromString(a.knowledgeGapId),
-              conceptId: UuidValue.fromString(a.conceptId),
-              activityType: _toActivityType(a.activityType),
-              title: a.title,
-              description: useAi ? ai.explanation : a.description,
-              instructions: useAi ? ai.instructions : a.instructions,
-              rationale: a.rationale,
-              activityOrder: a.activityOrder,
-              estimatedMinutes: a.estimatedMinutes,
-              priority: _toPriority(a.priority),
-              status: RecoveryActivityStatus.pending,
-              relatedDocumentId: a.relatedDocumentId == null
-                  ? null
-                  : UuidValue.fromString(a.relatedDocumentId!),
-              relatedDocumentChunkId: a.relatedDocumentChunkId == null
-                  ? null
-                  : UuidValue.fromString(a.relatedDocumentChunkId!),
-              relatedAssessmentId: a.relatedAssessmentId == null
-                  ? null
-                  : UuidValue.fromString(a.relatedAssessmentId!),
-              pageReference: a.pageReference,
-              aiGeneratedGuidance: useAi,
-              createdAt: now,
-              updatedAt: now,
-            );
-          }).toList(),
+          rowsToInsert,
           transaction: tx,
         );
       }
 
-      return plan;
+      final completedCount = rowsToInsert
+          .where((r) => r.status == RecoveryActivityStatus.completed)
+          .length;
+      final isFullyDone =
+          rowsToInsert.isNotEmpty && completedCount >= rowsToInsert.length;
+
+      return await RecoveryPlan.db.updateRow(
+        session,
+        plan.copyWith(
+          totalActivityCount: rowsToInsert.length,
+          completedActivityCount: completedCount,
+          status: isFullyDone
+              ? RecoveryPlanStatus.completed
+              : RecoveryPlanStatus.active,
+          completedAt: isFullyDone ? now : null,
+          updatedAt: now,
+        ),
+        transaction: tx,
+      );
     });
 
     return _buildPlanDetail(session, persistedPlan, course);
@@ -423,24 +583,54 @@ abstract final class RecoveryPlanService {
   }) async {
     await _requireStudent(session, studentAuthUserId);
 
+    // Resolve owning plan/course outside transaction to preserve global lock order.
+    final lookupActivity = await RecoveryActivity.db.findById(
+      session,
+      activityId,
+    );
+    if (lookupActivity == null) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.notFound,
+        message: 'Recovery activity not found.',
+      );
+    }
+    final lookupPlan = await RecoveryPlan.db.findById(
+      session,
+      lookupActivity.recoveryPlanId,
+    );
+    if (lookupPlan == null) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.notFound,
+        message: 'Recovery plan not found.',
+      );
+    }
+    if (lookupPlan.studentAuthUserId != studentAuthUserId) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.forbidden,
+        message: 'You are not authorized to update this activity.',
+      );
+    }
+
     final now = DateTime.now().toUtc();
     final updatedPlan = await session.db.transaction((tx) async {
-      final activity = await RecoveryActivity.db.findById(
+      // Global lock order: 1) course_enrollment -> 2) recovery_plan.
+      final enrollment = await RecoveryLockHelper.lockActiveEnrollment(
         session,
-        activityId,
         transaction: tx,
+        courseId: lookupPlan.courseId,
+        studentAuthUserId: studentAuthUserId,
       );
-      if (activity == null) {
+      if (enrollment == null) {
         throw RecoveryException(
-          reason: RecoveryErrorReason.notFound,
-          message: 'Recovery activity not found.',
+          reason: RecoveryErrorReason.notEnrolled,
+          message: 'You are not actively enrolled in this course.',
         );
       }
 
-      final plan = await RecoveryPlan.db.findById(
+      final plan = await RecoveryLockHelper.lockPlanById(
         session,
-        activity.recoveryPlanId,
         transaction: tx,
+        planId: lookupPlan.id!,
       );
       if (plan == null) {
         throw RecoveryException(
@@ -455,18 +645,15 @@ abstract final class RecoveryPlanService {
         );
       }
 
-      final enrollment = await CourseEnrollment.db.findFirstRow(
+      final activity = await RecoveryActivity.db.findById(
         session,
-        where: (t) =>
-            t.courseId.equals(plan.courseId) &
-            t.studentAuthUserId.equals(studentAuthUserId) &
-            t.status.equals(EnrollmentStatus.active),
+        activityId,
         transaction: tx,
       );
-      if (enrollment == null) {
+      if (activity == null) {
         throw RecoveryException(
-          reason: RecoveryErrorReason.notEnrolled,
-          message: 'You are not actively enrolled in this course.',
+          reason: RecoveryErrorReason.notFound,
+          message: 'Recovery activity not found.',
         );
       }
 
@@ -614,34 +801,62 @@ abstract final class RecoveryPlanService {
     required UuidValue planId,
   }) async {
     await _requireStudent(session, studentAuthUserId);
-    final plan = await RecoveryPlan.db.findById(session, planId);
-    if (plan == null) {
+    final lookupPlan = await RecoveryPlan.db.findById(session, planId);
+    if (lookupPlan == null) {
       throw RecoveryException(
         reason: RecoveryErrorReason.notFound,
         message: 'Recovery plan not found.',
       );
     }
-    if (plan.studentAuthUserId != studentAuthUserId) {
+    if (lookupPlan.studentAuthUserId != studentAuthUserId) {
       throw RecoveryException(
         reason: RecoveryErrorReason.forbidden,
         message: 'You are not authorized to cancel this recovery plan.',
       );
     }
-    if (plan.status != RecoveryPlanStatus.active &&
-        plan.status != RecoveryPlanStatus.draft) {
-      throw RecoveryException(
-        reason: RecoveryErrorReason.invalidState,
-        message: 'Only active or draft plans can be cancelled.',
-      );
-    }
 
-    final updated = await RecoveryPlan.db.updateRow(
-      session,
-      plan.copyWith(
-        status: RecoveryPlanStatus.cancelled,
-        updatedAt: DateTime.now().toUtc(),
-      ),
-    );
+    final updated = await session.db.transaction((tx) async {
+      // Global lock order: 1) course_enrollment -> 2) recovery_plan.
+      await RecoveryLockHelper.lockActiveEnrollment(
+        session,
+        transaction: tx,
+        courseId: lookupPlan.courseId,
+        studentAuthUserId: studentAuthUserId,
+      );
+      final plan = await RecoveryLockHelper.lockPlanById(
+        session,
+        transaction: tx,
+        planId: planId,
+      );
+      if (plan == null) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.notFound,
+          message: 'Recovery plan not found.',
+        );
+      }
+      if (plan.studentAuthUserId != studentAuthUserId) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.forbidden,
+          message: 'You are not authorized to cancel this recovery plan.',
+        );
+      }
+      if (plan.status != RecoveryPlanStatus.active &&
+          plan.status != RecoveryPlanStatus.draft) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.invalidState,
+          message: 'Only active or draft plans can be cancelled.',
+        );
+      }
+
+      return await RecoveryPlan.db.updateRow(
+        session,
+        plan.copyWith(
+          status: RecoveryPlanStatus.cancelled,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+        transaction: tx,
+      );
+    });
     final course = await Course.db.findById(session, updated.courseId);
     final activities = await RecoveryActivity.db.find(
       session,
@@ -657,6 +872,314 @@ abstract final class RecoveryPlanService {
       estimatedTotalMinutes: totalMinutes,
     );
   }
+
+  /// Returns the authenticated student's daily study budget preference
+  /// (defaults to 60 minutes).
+  static Future<StudentStudyBudgetDto> getMyStudyBudget(
+    Session session, {
+    required UuidValue studentAuthUserId,
+  }) async {
+    await _requireStudent(session, studentAuthUserId);
+    final profile = await StudentProfile.db.findFirstRow(
+      session,
+      where: (t) => t.authUserId.equals(studentAuthUserId),
+    );
+    return StudentStudyBudgetDto(
+      dailyStudyBudgetMinutes:
+          profile?.dailyStudyBudgetMinutes ??
+          RecoveryMilestone7Rules.defaultStudyBudgetMinutes,
+      updatedAt: profile?.updatedAt,
+    );
+  }
+
+  /// Updates the authenticated student's daily study budget (`10..240` min).
+  static Future<StudentStudyBudgetDto> updateMyStudyBudget(
+    Session session, {
+    required UuidValue studentAuthUserId,
+    required int dailyStudyBudgetMinutes,
+  }) async {
+    await _requireStudent(session, studentAuthUserId);
+    final int validated;
+    try {
+      validated = RecoveryMilestone7Rules.validateStudyBudget(
+        dailyStudyBudgetMinutes,
+      );
+    } on FormatException catch (e) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.invalidInput,
+        message: e.message,
+      );
+    }
+
+    final profile = await StudentProfile.db.findFirstRow(
+      session,
+      where: (t) => t.authUserId.equals(studentAuthUserId),
+    );
+    if (profile == null) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.notFound,
+        message: 'Complete your student profile before setting a study budget.',
+      );
+    }
+
+    final updated = await StudentProfile.db.updateRow(
+      session,
+      profile.copyWith(
+        dailyStudyBudgetMinutes: validated,
+        updatedAt: DateTime.now().toUtc(),
+      ),
+    );
+    return StudentStudyBudgetDto(
+      dailyStudyBudgetMinutes: updated.dailyStudyBudgetMinutes,
+      updatedAt: updated.updatedAt,
+    );
+  }
+
+  /// Transitions a student's recovery activity status using the strict
+  /// transition table. Transitioning to `completed` always delegates to
+  /// [completeRecoveryActivity] so assessment verification cannot be bypassed.
+  static Future<RecoveryProgressDto> updateRecoveryActivityStatus(
+    Session session, {
+    required UuidValue studentAuthUserId,
+    required UuidValue activityId,
+    required RecoveryActivityStatus targetStatus,
+  }) async {
+    if (targetStatus == RecoveryActivityStatus.completed) {
+      return completeRecoveryActivity(
+        session,
+        studentAuthUserId: studentAuthUserId,
+        activityId: activityId,
+      );
+    }
+
+    await _requireStudent(session, studentAuthUserId);
+    final lookupActivity = await RecoveryActivity.db.findById(
+      session,
+      activityId,
+    );
+    if (lookupActivity == null) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.notFound,
+        message: 'Recovery activity not found.',
+      );
+    }
+    final lookupPlan = await RecoveryPlan.db.findById(
+      session,
+      lookupActivity.recoveryPlanId,
+    );
+    if (lookupPlan == null) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.notFound,
+        message: 'Recovery plan not found.',
+      );
+    }
+    if (lookupPlan.studentAuthUserId != studentAuthUserId) {
+      throw RecoveryException(
+        reason: RecoveryErrorReason.forbidden,
+        message: 'You are not authorized to update this activity.',
+      );
+    }
+
+    final now = DateTime.now().toUtc();
+    final updatedPlan = await session.db.transaction((tx) async {
+      // Global lock order: 1) course_enrollment -> 2) recovery_plan.
+      final enrollment = await RecoveryLockHelper.lockActiveEnrollment(
+        session,
+        transaction: tx,
+        courseId: lookupPlan.courseId,
+        studentAuthUserId: studentAuthUserId,
+      );
+      if (enrollment == null) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.notEnrolled,
+          message: 'You are not actively enrolled in this course.',
+        );
+      }
+
+      final plan = await RecoveryLockHelper.lockPlanById(
+        session,
+        transaction: tx,
+        planId: lookupPlan.id!,
+      );
+      if (plan == null) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.notFound,
+          message: 'Recovery plan not found.',
+        );
+      }
+      if (plan.studentAuthUserId != studentAuthUserId) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.forbidden,
+          message: 'You are not authorized to update this activity.',
+        );
+      }
+      if (plan.status != RecoveryPlanStatus.active) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.invalidState,
+          message: 'Cannot update activities on a ${plan.status.name} plan.',
+        );
+      }
+
+      final activity = await RecoveryActivity.db.findById(
+        session,
+        activityId,
+        transaction: tx,
+      );
+      if (activity == null) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.notFound,
+          message: 'Recovery activity not found.',
+        );
+      }
+
+      final allowed = RecoveryMilestone7Rules.canTransitionStatus(
+        from: _toLifecycleStatus(activity.status),
+        to: _toLifecycleStatus(targetStatus),
+      );
+      if (!allowed) {
+        throw RecoveryException(
+          reason: RecoveryErrorReason.invalidState,
+          message:
+              'Cannot transition activity from ${activity.status.name} to ${targetStatus.name}.',
+        );
+      }
+      if (activity.status == targetStatus) {
+        return plan;
+      }
+
+      await RecoveryActivity.db.updateRow(
+        session,
+        activity.copyWith(status: targetStatus, updatedAt: now),
+        transaction: tx,
+      );
+      return await RecoveryPlan.db.updateRow(
+        session,
+        plan.copyWith(startedAt: plan.startedAt ?? now, updatedAt: now),
+        transaction: tx,
+      );
+    });
+
+    return _buildProgressDto(session, updatedPlan);
+  }
+
+  /// Resolves persisted completion evidence for [activity] by walking
+  /// `carriedFromActivityId` (cycle-guarded, max depth 20) without duplicating
+  /// historical `RecoveryActivityEvidence` rows.
+  static Future<List<RecoveryActivityEvidence>> resolveActivityEvidence(
+    Session session,
+    RecoveryActivity activity, {
+    Transaction? transaction,
+  }) async {
+    const maxDepth = 20;
+    final visited = <UuidValue>{};
+    RecoveryActivity? current = activity;
+    var depth = 0;
+
+    while (current != null && depth <= maxDepth) {
+      final currentId = current.id;
+      if (currentId == null || !visited.add(currentId)) break;
+
+      final direct = await RecoveryActivityEvidence.db.find(
+        session,
+        where: (t) => t.recoveryActivityId.equals(currentId),
+        transaction: transaction,
+      );
+      if (direct.isNotEmpty) return direct;
+
+      final originId = current.carriedFromActivityId;
+      if (originId == null) break;
+      current = await RecoveryActivity.db.findById(
+        session,
+        originId,
+        transaction: transaction,
+      );
+      depth++;
+    }
+    return const [];
+  }
+
+  static Future<bool> _hasValidCompletionEvidence(
+    Session session,
+    RecoveryActivity activity, {
+    required Transaction transaction,
+  }) async {
+    final evidences = await resolveActivityEvidence(
+      session,
+      activity,
+      transaction: transaction,
+    );
+    if (evidences.isEmpty) return false;
+
+    if (activity.activityType == RecoveryActivityType.practiceQuiz &&
+        activity.relatedAssessmentId != null) {
+      for (final ev in evidences) {
+        final attemptId = ev.relatedAttemptId;
+        if (attemptId == null) continue;
+        final attempt = await AssessmentAttempt.db.findById(
+          session,
+          attemptId,
+          transaction: transaction,
+        );
+        if (attempt != null &&
+            attempt.status == AttemptStatus.submitted &&
+            attempt.gradingStatus == GradingStatus.graded) {
+          return true;
+        }
+      }
+      return false;
+    }
+    return true;
+  }
+
+  /// Public helper reused by [TeacherRecoveryService].
+  static Future<RecoveryPlanDetailDto> buildPlanDetail(
+    Session session,
+    RecoveryPlan plan,
+    Course course,
+  ) => _buildPlanDetail(session, plan, course);
+
+  /// Public helper reused by [TeacherRecoveryService].
+  static Future<RecoveryActivityDto> buildSingleActivityDto(
+    Session session,
+    RecoveryActivity activity,
+  ) async {
+    final concept = await Concept.db.findById(session, activity.conceptId);
+    final doc = activity.relatedDocumentId == null
+        ? null
+        : await CourseDocument.db.findById(
+            session,
+            activity.relatedDocumentId!,
+          );
+    final assessment = activity.relatedAssessmentId == null
+        ? null
+        : await Assessment.db.findById(session, activity.relatedAssessmentId!);
+    return _toActivityDto(
+      activity,
+      conceptName: concept?.normalizedName ?? 'Concept',
+      documentName: doc?.originalFileName,
+      assessmentTitle: assessment?.title,
+    );
+  }
+
+  /// Public helper reused by [TeacherRecoveryService].
+  static RecoveryPlanSummaryDto toSummaryDto(
+    RecoveryPlan plan, {
+    required String courseCode,
+    required int estimatedTotalMinutes,
+  }) => _toSummaryDto(
+    plan,
+    courseCode: courseCode,
+    estimatedTotalMinutes: estimatedTotalMinutes,
+  );
+
+  static RecoveryTaskLifecycleStatus _toLifecycleStatus(
+    RecoveryActivityStatus status,
+  ) => switch (status) {
+    RecoveryActivityStatus.pending => RecoveryTaskLifecycleStatus.pending,
+    RecoveryActivityStatus.inProgress => RecoveryTaskLifecycleStatus.inProgress,
+    RecoveryActivityStatus.completed => RecoveryTaskLifecycleStatus.completed,
+    RecoveryActivityStatus.skipped => RecoveryTaskLifecycleStatus.skipped,
+  };
 
   /// Anonymized recovery analytics strictly for the owning teacher.
   static Future<TeacherRecoverySummaryDto> getTeacherRecoverySummary(
@@ -969,36 +1492,54 @@ abstract final class RecoveryPlanService {
       ),
       activities: activities
           .map(
-            (a) => RecoveryActivityDto(
-              activityId: a.id!.toString(),
-              recoveryPlanId: a.recoveryPlanId.toString(),
-              knowledgeGapId: a.knowledgeGapId?.toString(),
-              conceptId: a.conceptId.toString(),
+            (a) => _toActivityDto(
+              a,
               conceptName:
                   conceptById[a.conceptId]?.normalizedName ?? 'Concept',
-              activityType: a.activityType,
-              title: a.title,
-              description: a.description,
-              instructions: a.instructions,
-              rationale: a.rationale,
-              activityOrder: a.activityOrder,
-              estimatedMinutes: a.estimatedMinutes,
-              priority: a.priority,
-              status: a.status,
-              relatedDocumentId: a.relatedDocumentId?.toString(),
-              relatedDocumentName: a.relatedDocumentId == null
+              documentName: a.relatedDocumentId == null
                   ? null
                   : docById[a.relatedDocumentId!]?.originalFileName,
-              pageReference: a.pageReference,
-              relatedAssessmentId: a.relatedAssessmentId?.toString(),
-              relatedAssessmentTitle: a.relatedAssessmentId == null
+              assessmentTitle: a.relatedAssessmentId == null
                   ? null
                   : assessmentById[a.relatedAssessmentId!]?.title,
-              aiGeneratedGuidance: a.aiGeneratedGuidance,
-              completedAt: a.completedAt,
             ),
           )
           .toList(),
+    );
+  }
+
+  static RecoveryActivityDto _toActivityDto(
+    RecoveryActivity a, {
+    required String conceptName,
+    String? documentName,
+    String? assessmentTitle,
+  }) {
+    return RecoveryActivityDto(
+      activityId: a.id!.toString(),
+      recoveryPlanId: a.recoveryPlanId.toString(),
+      knowledgeGapId: a.knowledgeGapId?.toString(),
+      conceptId: a.conceptId.toString(),
+      conceptName: conceptName,
+      activityType: a.activityType,
+      title: a.title,
+      description: a.description,
+      instructions: a.instructions,
+      rationale: a.rationale,
+      activityOrder: a.activityOrder,
+      estimatedMinutes: a.estimatedMinutes,
+      priority: a.priority,
+      status: a.status,
+      relatedDocumentId: a.relatedDocumentId?.toString(),
+      relatedDocumentName: documentName,
+      pageReference: a.pageReference,
+      relatedAssessmentId: a.relatedAssessmentId?.toString(),
+      relatedAssessmentTitle: assessmentTitle,
+      aiGeneratedGuidance: a.aiGeneratedGuidance,
+      isPinned: a.isPinned,
+      isTeacherAssigned: a.isTeacherAssigned,
+      teacherNote: a.teacherNote,
+      teacherNoteUpdatedAt: a.teacherNoteUpdatedAt,
+      completedAt: a.completedAt,
     );
   }
 
@@ -1066,6 +1607,8 @@ abstract final class RecoveryPlanService {
       completedActivityCount: plan.completedActivityCount,
       progressPercent: percent,
       estimatedTotalMinutes: estimatedTotalMinutes,
+      teacherNote: plan.teacherNote,
+      teacherNoteUpdatedAt: plan.teacherNoteUpdatedAt,
       createdAt: plan.createdAt,
       updatedAt: plan.updatedAt,
       startedAt: plan.startedAt,

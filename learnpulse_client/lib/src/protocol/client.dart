@@ -104,14 +104,30 @@ import 'package:learnpulse_client/src/protocol/reassessment/models/reassessment_
     as _iemqt1zu;
 import 'package:learnpulse_client/src/protocol/reassessment/models/student_improvement_history_dto.dart'
     as _i1jyuwrj;
+import 'package:learnpulse_client/src/protocol/recovery/models/assign_intervention_request.dart'
+    as _iuptou2e;
+import 'package:learnpulse_client/src/protocol/recovery/models/paginated_teacher_recovery_plans_dto.dart'
+    as _ieqzb3xq;
+import 'package:learnpulse_client/src/protocol/recovery/models/recovery_activity_dto.dart'
+    as _id7jxifv;
 import 'package:learnpulse_client/src/protocol/recovery/models/recovery_plan_detail_dto.dart'
     as _ixecy03f;
+import 'package:learnpulse_client/src/protocol/recovery/models/recovery_plan_status.dart'
+    as _il75ppcp;
 import 'package:learnpulse_client/src/protocol/recovery/models/recovery_plan_summary_dto.dart'
     as _ibd1guh8;
 import 'package:learnpulse_client/src/protocol/recovery/models/recovery_progress_dto.dart'
     as _iud43m87;
+import 'package:learnpulse_client/src/protocol/recovery/models/student_study_budget_dto.dart'
+    as _ijtfudxi;
+import 'package:learnpulse_client/src/protocol/recovery/models/teacher_activity_override_request.dart'
+    as _iwjjfl50;
+import 'package:learnpulse_client/src/protocol/recovery/models/teacher_plan_note_request.dart'
+    as _im32k4vv;
 import 'package:learnpulse_client/src/protocol/recovery/models/teacher_recovery_summary_dto.dart'
     as _i6yore5f;
+import 'package:learnpulse_client/src/protocol/recovery/models/update_recovery_task_request.dart'
+    as _i4cd3pyj;
 import 'package:learnpulse_client/src/protocol/teacher_analytics/models/paginated_teacher_students_dto.dart'
     as _i1r43lw9;
 import 'package:learnpulse_client/src/protocol/teacher_analytics/models/teacher_assessment_analytics_dto.dart'
@@ -1227,12 +1243,130 @@ class EndpointRecoveryPlan extends _isc.EndpointRef {
     {'planId': planId},
   );
 
+  _ida.Future<_ijtfudxi.StudentStudyBudgetDto> getMyStudyBudget() =>
+      caller.callServerEndpoint<_ijtfudxi.StudentStudyBudgetDto>(
+        'recoveryPlan',
+        'getMyStudyBudget',
+        {},
+      );
+
+  _ida.Future<_ijtfudxi.StudentStudyBudgetDto> updateMyStudyBudget(
+    int dailyStudyBudgetMinutes,
+  ) => caller.callServerEndpoint<_ijtfudxi.StudentStudyBudgetDto>(
+    'recoveryPlan',
+    'updateMyStudyBudget',
+    {'dailyStudyBudgetMinutes': dailyStudyBudgetMinutes},
+  );
+
+  _ida.Future<_iud43m87.RecoveryProgressDto> updateRecoveryActivityStatus(
+    String activityId,
+    _i4cd3pyj.UpdateRecoveryTaskRequest request,
+  ) => caller.callServerEndpoint<_iud43m87.RecoveryProgressDto>(
+    'recoveryPlan',
+    'updateRecoveryActivityStatus',
+    {
+      'activityId': activityId,
+      'request': request,
+    },
+  );
+
   _ida.Future<_i6yore5f.TeacherRecoverySummaryDto> getTeacherRecoverySummary(
     String courseId,
   ) => caller.callServerEndpoint<_i6yore5f.TeacherRecoverySummaryDto>(
     'recoveryPlan',
     'getTeacherRecoverySummary',
     {'courseId': courseId},
+  );
+}
+
+/// Authenticated teacher endpoint for cohort recovery plan monitoring,
+/// intervention assignment, priority/pin overrides, and guidance notes.
+///
+/// Teachers can never mark student tasks completed or modify evidence/mastery.
+/// {@category Endpoint}
+class EndpointTeacherRecovery extends _isc.EndpointRef {
+  EndpointTeacherRecovery(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'teacherRecovery';
+
+  _ida.Future<_i6yore5f.TeacherRecoverySummaryDto> getCourseRecoverySummary(
+    String courseId,
+  ) => caller.callServerEndpoint<_i6yore5f.TeacherRecoverySummaryDto>(
+    'teacherRecovery',
+    'getCourseRecoverySummary',
+    {'courseId': courseId},
+  );
+
+  _ida.Future<_ieqzb3xq.PaginatedTeacherRecoveryPlansDto>
+  getCohortRecoveryPlans(
+    String courseId, {
+    required int page,
+    required int pageSize,
+    _il75ppcp.RecoveryPlanStatus? status,
+    bool? hasPinnedOrAssigned,
+  }) => caller.callServerEndpoint<_ieqzb3xq.PaginatedTeacherRecoveryPlansDto>(
+    'teacherRecovery',
+    'getCohortRecoveryPlans',
+    {
+      'courseId': courseId,
+      'page': page,
+      'pageSize': pageSize,
+      'status': status,
+      'hasPinnedOrAssigned': hasPinnedOrAssigned,
+    },
+  );
+
+  _ida.Future<_ixecy03f.RecoveryPlanDetailDto?> getStudentRecoveryPlan(
+    String courseId,
+    String studentEnrollmentId, {
+    String? planId,
+  }) => caller.callServerEndpoint<_ixecy03f.RecoveryPlanDetailDto?>(
+    'teacherRecovery',
+    'getStudentRecoveryPlan',
+    {
+      'courseId': courseId,
+      'studentEnrollmentId': studentEnrollmentId,
+      'planId': planId,
+    },
+  );
+
+  _ida.Future<_id7jxifv.RecoveryActivityDto> assignIntervention(
+    String courseId,
+    String studentEnrollmentId,
+    _iuptou2e.AssignInterventionRequest request,
+  ) => caller.callServerEndpoint<_id7jxifv.RecoveryActivityDto>(
+    'teacherRecovery',
+    'assignIntervention',
+    {
+      'courseId': courseId,
+      'studentEnrollmentId': studentEnrollmentId,
+      'request': request,
+    },
+  );
+
+  _ida.Future<_id7jxifv.RecoveryActivityDto> updateActivityOverride(
+    String activityId,
+    _iwjjfl50.TeacherActivityOverrideRequest request,
+  ) => caller.callServerEndpoint<_id7jxifv.RecoveryActivityDto>(
+    'teacherRecovery',
+    'updateActivityOverride',
+    {
+      'activityId': activityId,
+      'request': request,
+    },
+  );
+
+  _ida.Future<_ibd1guh8.RecoveryPlanSummaryDto> updatePlanNote(
+    String planId,
+    _im32k4vv.TeacherPlanNoteRequest request,
+  ) => caller.callServerEndpoint<_ibd1guh8.RecoveryPlanSummaryDto>(
+    'teacherRecovery',
+    'updatePlanNote',
+    {
+      'planId': planId,
+      'request': request,
+    },
   );
 }
 
@@ -1410,6 +1544,10 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointRecoveryPlan recoveryPlan = EndpointRecoveryPlan(this);
 
+  late final EndpointTeacherRecovery teacherRecovery = EndpointTeacherRecovery(
+    this,
+  );
+
   late final EndpointTeacherDashboard teacherDashboard =
       EndpointTeacherDashboard(this);
 
@@ -1431,6 +1569,7 @@ class Client extends _isc.ServerpodClientShared {
     'studentProfile': studentProfile,
     'reassessment': reassessment,
     'recoveryPlan': recoveryPlan,
+    'teacherRecovery': teacherRecovery,
     'teacherDashboard': teacherDashboard,
   };
 

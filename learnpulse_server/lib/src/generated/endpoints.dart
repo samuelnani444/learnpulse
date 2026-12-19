@@ -25,6 +25,16 @@ import 'package:learnpulse_server/src/generated/courses/models/subject_request.d
 import 'package:learnpulse_server/src/generated/future_calls.dart' as _i0lvfn1e;
 import 'package:learnpulse_server/src/generated/profile/models/student_profile_request.dart'
     as _iyr0gffu;
+import 'package:learnpulse_server/src/generated/recovery/models/assign_intervention_request.dart'
+    as _iibjgjh0;
+import 'package:learnpulse_server/src/generated/recovery/models/recovery_plan_status.dart'
+    as _ielpr4lx;
+import 'package:learnpulse_server/src/generated/recovery/models/teacher_activity_override_request.dart'
+    as _izxbu82v;
+import 'package:learnpulse_server/src/generated/recovery/models/teacher_plan_note_request.dart'
+    as _i2p0pr9j;
+import 'package:learnpulse_server/src/generated/recovery/models/update_recovery_task_request.dart'
+    as _iwxjc5eu;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -44,6 +54,7 @@ import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../profile/student_profile_endpoint.dart' as _iw1kgtf8;
 import '../reassessment/reassessment_endpoint.dart' as _ie9tr2ur;
 import '../recovery/recovery_plan_endpoint.dart' as _inw51600;
+import '../recovery/teacher_recovery_endpoint.dart' as _izwmj8n6;
 import '../teacher_analytics/teacher_dashboard_endpoint.dart' as _i0w47ak3;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
@@ -142,6 +153,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'recoveryPlan',
+          null,
+        ),
+      'teacherRecovery': _izwmj8n6.TeacherRecoveryEndpoint()
+        ..initialize(
+          server,
+          'teacherRecovery',
           null,
         ),
       'teacherDashboard': _i0w47ak3.TeacherDashboardEndpoint()
@@ -1961,6 +1978,63 @@ class Endpoints extends _is.EndpointDispatch {
                         params['planId'],
                       ),
         ),
+        'getMyStudyBudget': _is.MethodConnector(
+          name: 'getMyStudyBudget',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['recoveryPlan'] as _inw51600.RecoveryPlanEndpoint)
+                      .getMyStudyBudget(session),
+        ),
+        'updateMyStudyBudget': _is.MethodConnector(
+          name: 'updateMyStudyBudget',
+          params: {
+            'dailyStudyBudgetMinutes': _is.ParameterDescription(
+              name: 'dailyStudyBudgetMinutes',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['recoveryPlan'] as _inw51600.RecoveryPlanEndpoint)
+                      .updateMyStudyBudget(
+                        session,
+                        params['dailyStudyBudgetMinutes'],
+                      ),
+        ),
+        'updateRecoveryActivityStatus': _is.MethodConnector(
+          name: 'updateRecoveryActivityStatus',
+          params: {
+            'activityId': _is.ParameterDescription(
+              name: 'activityId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_iwxjc5eu.UpdateRecoveryTaskRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['recoveryPlan'] as _inw51600.RecoveryPlanEndpoint)
+                      .updateRecoveryActivityStatus(
+                        session,
+                        params['activityId'],
+                        params['request'],
+                      ),
+        ),
         'getTeacherRecoverySummary': _is.MethodConnector(
           name: 'getTeacherRecoverySummary',
           params: {
@@ -1979,6 +2053,198 @@ class Endpoints extends _is.EndpointDispatch {
                       .getTeacherRecoverySummary(
                         session,
                         params['courseId'],
+                      ),
+        ),
+      },
+    );
+    connectors['teacherRecovery'] = _is.EndpointConnector(
+      name: 'teacherRecovery',
+      endpoint: endpoints['teacherRecovery']!,
+      methodConnectors: {
+        'getCourseRecoverySummary': _is.MethodConnector(
+          name: 'getCourseRecoverySummary',
+          params: {
+            'courseId': _is.ParameterDescription(
+              name: 'courseId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherRecovery']
+                          as _izwmj8n6.TeacherRecoveryEndpoint)
+                      .getCourseRecoverySummary(
+                        session,
+                        params['courseId'],
+                      ),
+        ),
+        'getCohortRecoveryPlans': _is.MethodConnector(
+          name: 'getCohortRecoveryPlans',
+          params: {
+            'courseId': _is.ParameterDescription(
+              name: 'courseId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'page': _is.ParameterDescription(
+              name: 'page',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'pageSize': _is.ParameterDescription(
+              name: 'pageSize',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<_ielpr4lx.RecoveryPlanStatus?>(),
+              nullable: true,
+            ),
+            'hasPinnedOrAssigned': _is.ParameterDescription(
+              name: 'hasPinnedOrAssigned',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherRecovery']
+                          as _izwmj8n6.TeacherRecoveryEndpoint)
+                      .getCohortRecoveryPlans(
+                        session,
+                        params['courseId'],
+                        page: params['page'],
+                        pageSize: params['pageSize'],
+                        status: params['status'],
+                        hasPinnedOrAssigned: params['hasPinnedOrAssigned'],
+                      ),
+        ),
+        'getStudentRecoveryPlan': _is.MethodConnector(
+          name: 'getStudentRecoveryPlan',
+          params: {
+            'courseId': _is.ParameterDescription(
+              name: 'courseId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'studentEnrollmentId': _is.ParameterDescription(
+              name: 'studentEnrollmentId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherRecovery']
+                          as _izwmj8n6.TeacherRecoveryEndpoint)
+                      .getStudentRecoveryPlan(
+                        session,
+                        params['courseId'],
+                        params['studentEnrollmentId'],
+                        planId: params['planId'],
+                      ),
+        ),
+        'assignIntervention': _is.MethodConnector(
+          name: 'assignIntervention',
+          params: {
+            'courseId': _is.ParameterDescription(
+              name: 'courseId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'studentEnrollmentId': _is.ParameterDescription(
+              name: 'studentEnrollmentId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_iibjgjh0.AssignInterventionRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherRecovery']
+                          as _izwmj8n6.TeacherRecoveryEndpoint)
+                      .assignIntervention(
+                        session,
+                        params['courseId'],
+                        params['studentEnrollmentId'],
+                        params['request'],
+                      ),
+        ),
+        'updateActivityOverride': _is.MethodConnector(
+          name: 'updateActivityOverride',
+          params: {
+            'activityId': _is.ParameterDescription(
+              name: 'activityId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_izxbu82v.TeacherActivityOverrideRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherRecovery']
+                          as _izwmj8n6.TeacherRecoveryEndpoint)
+                      .updateActivityOverride(
+                        session,
+                        params['activityId'],
+                        params['request'],
+                      ),
+        ),
+        'updatePlanNote': _is.MethodConnector(
+          name: 'updatePlanNote',
+          params: {
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'request': _is.ParameterDescription(
+              name: 'request',
+              type: _is.getType<_i2p0pr9j.TeacherPlanNoteRequest>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['teacherRecovery']
+                          as _izwmj8n6.TeacherRecoveryEndpoint)
+                      .updatePlanNote(
+                        session,
+                        params['planId'],
+                        params['request'],
                       ),
         ),
       },

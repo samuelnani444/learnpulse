@@ -16,6 +16,8 @@ fields:
   completedActivityCount: int
   progressPercent: double
   estimatedTotalMinutes: int
+  teacherNote: String?
+  teacherNoteUpdatedAt: DateTime?
   createdAt: DateTime
   updatedAt: DateTime
   startedAt: DateTime?

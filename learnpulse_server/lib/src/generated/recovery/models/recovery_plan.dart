@@ -40,6 +40,8 @@ abstract class RecoveryPlan
     this.aiPromptVersion,
     int? totalActivityCount,
     int? completedActivityCount,
+    this.teacherNote,
+    this.teacherNoteUpdatedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.startedAt,
@@ -68,6 +70,8 @@ abstract class RecoveryPlan
     String? aiPromptVersion,
     int? totalActivityCount,
     int? completedActivityCount,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? startedAt,
@@ -114,6 +118,12 @@ abstract class RecoveryPlan
       totalActivityCount: jsonSerialization['totalActivityCount'] as int?,
       completedActivityCount:
           jsonSerialization['completedActivityCount'] as int?,
+      teacherNote: jsonSerialization['teacherNote'] as String?,
+      teacherNoteUpdatedAt: jsonSerialization['teacherNoteUpdatedAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['teacherNoteUpdatedAt'],
+            ),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -168,6 +178,10 @@ abstract class RecoveryPlan
 
   int completedActivityCount;
 
+  String? teacherNote;
+
+  DateTime? teacherNoteUpdatedAt;
+
   DateTime createdAt;
 
   DateTime updatedAt;
@@ -200,6 +214,8 @@ abstract class RecoveryPlan
     String? aiPromptVersion,
     int? totalActivityCount,
     int? completedActivityCount,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt = const _is.$UndefinedDateTime(),
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? startedAt = const _is.$UndefinedDateTime(),
@@ -225,6 +241,9 @@ abstract class RecoveryPlan
       if (aiPromptVersion != null) 'aiPromptVersion': aiPromptVersion,
       'totalActivityCount': totalActivityCount,
       'completedActivityCount': completedActivityCount,
+      if (teacherNote != null) 'teacherNote': teacherNote,
+      if (teacherNoteUpdatedAt != null)
+        'teacherNoteUpdatedAt': teacherNoteUpdatedAt?.toJson(),
       'createdAt': createdAt.toJson(),
       'updatedAt': updatedAt.toJson(),
       if (startedAt != null) 'startedAt': startedAt?.toJson(),
@@ -301,6 +320,8 @@ class _RecoveryPlanImpl extends RecoveryPlan {
     String? aiPromptVersion,
     int? totalActivityCount,
     int? completedActivityCount,
+    String? teacherNote,
+    DateTime? teacherNoteUpdatedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? startedAt,
@@ -322,6 +343,8 @@ class _RecoveryPlanImpl extends RecoveryPlan {
          aiPromptVersion: aiPromptVersion,
          totalActivityCount: totalActivityCount,
          completedActivityCount: completedActivityCount,
+         teacherNote: teacherNote,
+         teacherNoteUpdatedAt: teacherNoteUpdatedAt,
          createdAt: createdAt,
          updatedAt: updatedAt,
          startedAt: startedAt,
@@ -350,6 +373,8 @@ class _RecoveryPlanImpl extends RecoveryPlan {
     Object? aiPromptVersion = _Undefined,
     int? totalActivityCount,
     int? completedActivityCount,
+    Object? teacherNote = _Undefined,
+    DateTime? teacherNoteUpdatedAt = const _is.$UndefinedDateTime(),
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? startedAt = const _is.$UndefinedDateTime(),
@@ -380,6 +405,10 @@ class _RecoveryPlanImpl extends RecoveryPlan {
       totalActivityCount: totalActivityCount ?? this.totalActivityCount,
       completedActivityCount:
           completedActivityCount ?? this.completedActivityCount,
+      teacherNote: teacherNote is String? ? teacherNote : this.teacherNote,
+      teacherNoteUpdatedAt: teacherNoteUpdatedAt is _is.UndefinedSentinel
+          ? this.teacherNoteUpdatedAt
+          : teacherNoteUpdatedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       startedAt: startedAt is _is.UndefinedSentinel
@@ -469,6 +498,17 @@ class RecoveryPlanUpdateTable extends _is.UpdateTable<RecoveryPlanTable> {
         value,
       );
 
+  _is.ColumnValue<String, String> teacherNote(String? value) => _is.ColumnValue(
+    table.teacherNote,
+    value,
+  );
+
+  _is.ColumnValue<DateTime, DateTime> teacherNoteUpdatedAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.teacherNoteUpdatedAt,
+        value,
+      );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -554,6 +594,14 @@ class RecoveryPlanTable extends _is.Table<_is.UuidValue?> {
       this,
       hasDefault: true,
     );
+    teacherNote = _is.ColumnString(
+      'teacherNote',
+      this,
+    );
+    teacherNoteUpdatedAt = _is.ColumnDateTime(
+      'teacherNoteUpdatedAt',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -606,6 +654,10 @@ class RecoveryPlanTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnInt completedActivityCount;
 
+  late final _is.ColumnString teacherNote;
+
+  late final _is.ColumnDateTime teacherNoteUpdatedAt;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime updatedAt;
@@ -656,6 +708,8 @@ class RecoveryPlanTable extends _is.Table<_is.UuidValue?> {
     aiPromptVersion,
     totalActivityCount,
     completedActivityCount,
+    teacherNote,
+    teacherNoteUpdatedAt,
     createdAt,
     updatedAt,
     startedAt,

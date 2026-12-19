@@ -23,4 +23,8 @@ fields:
   relatedAssessmentId: String?
   relatedAssessmentTitle: String?
   aiGeneratedGuidance: bool
+  isPinned: bool, default=false
+  isTeacherAssigned: bool, default=false
+  teacherNote: String?
+  teacherNoteUpdatedAt: DateTime?
   completedAt: DateTime?

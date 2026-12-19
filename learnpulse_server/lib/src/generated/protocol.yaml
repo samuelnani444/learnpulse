@@ -97,7 +97,17 @@ recoveryPlan:
   - completeRecoveryActivity:
   - getRecoveryProgress:
   - cancelRecoveryPlan:
+  - getMyStudyBudget:
+  - updateMyStudyBudget:
+  - updateRecoveryActivityStatus:
   - getTeacherRecoverySummary:
+teacherRecovery:
+  - getCourseRecoverySummary:
+  - getCohortRecoveryPlans:
+  - getStudentRecoveryPlan:
+  - assignIntervention:
+  - updateActivityOverride:
+  - updatePlanNote:
 teacherDashboard:
   - getDashboardSummary:
   - getMyCoursesOverview:

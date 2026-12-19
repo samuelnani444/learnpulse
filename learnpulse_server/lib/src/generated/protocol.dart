@@ -175,6 +175,8 @@ import 'reassessment/models/reassessment_session.dart' as _isq4i3hq;
 import 'reassessment/models/reassessment_status.dart' as _ihvzya19;
 import 'reassessment/models/reassessment_summary_dto.dart' as _ihjq46oo;
 import 'reassessment/models/student_improvement_history_dto.dart' as _i4ci5lk9;
+import 'recovery/models/assign_intervention_request.dart' as _i6hjwpja;
+import 'recovery/models/paginated_teacher_recovery_plans_dto.dart' as _iodlc1nw;
 import 'recovery/models/recovery_activity.dart' as _iqy746v1;
 import 'recovery/models/recovery_activity_dto.dart' as _iox65pzp;
 import 'recovery/models/recovery_activity_evidence.dart' as _iet0ps63;
@@ -187,7 +189,13 @@ import 'recovery/models/recovery_plan_detail_dto.dart' as _ij8ppnct;
 import 'recovery/models/recovery_plan_status.dart' as _i99cjf3m;
 import 'recovery/models/recovery_plan_summary_dto.dart' as _iuu4yot2;
 import 'recovery/models/recovery_progress_dto.dart' as _ier3q1yk;
+import 'recovery/models/student_study_budget_dto.dart' as _i6vyml3j;
+import 'recovery/models/teacher_activity_override_request.dart' as _iy2h8688;
+import 'recovery/models/teacher_cohort_recovery_plan_item_dto.dart'
+    as _iift43pd;
+import 'recovery/models/teacher_plan_note_request.dart' as _i2skjfzi;
 import 'recovery/models/teacher_recovery_summary_dto.dart' as _i6hkpnkb;
+import 'recovery/models/update_recovery_task_request.dart' as _iny6rl74;
 import 'teacher_analytics/models/paginated_teacher_students_dto.dart'
     as _isozjkv8;
 import 'teacher_analytics/models/teacher_analytics_error_reason.dart'
@@ -324,6 +332,8 @@ export 'reassessment/models/reassessment_session.dart';
 export 'reassessment/models/reassessment_status.dart';
 export 'reassessment/models/reassessment_summary_dto.dart';
 export 'reassessment/models/student_improvement_history_dto.dart';
+export 'recovery/models/assign_intervention_request.dart';
+export 'recovery/models/paginated_teacher_recovery_plans_dto.dart';
 export 'recovery/models/recovery_activity.dart';
 export 'recovery/models/recovery_activity_dto.dart';
 export 'recovery/models/recovery_activity_evidence.dart';
@@ -336,7 +346,12 @@ export 'recovery/models/recovery_plan_detail_dto.dart';
 export 'recovery/models/recovery_plan_status.dart';
 export 'recovery/models/recovery_plan_summary_dto.dart';
 export 'recovery/models/recovery_progress_dto.dart';
+export 'recovery/models/student_study_budget_dto.dart';
+export 'recovery/models/teacher_activity_override_request.dart';
+export 'recovery/models/teacher_cohort_recovery_plan_item_dto.dart';
+export 'recovery/models/teacher_plan_note_request.dart';
 export 'recovery/models/teacher_recovery_summary_dto.dart';
+export 'recovery/models/update_recovery_task_request.dart';
 export 'teacher_analytics/models/paginated_teacher_students_dto.dart';
 export 'teacher_analytics/models/teacher_analytics_error_reason.dart';
 export 'teacher_analytics/models/teacher_analytics_exception.dart';
@@ -483,6 +498,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ihvzya19.ReassessmentStatus>,
           _is.getType<_ihjq46oo.ReassessmentSummaryDto>,
           _is.getType<_i4ci5lk9.StudentImprovementHistoryDto>,
+          _is.getType<_i6hjwpja.AssignInterventionRequest>,
+          _is.getType<_iodlc1nw.PaginatedTeacherRecoveryPlansDto>,
           _is.getType<_iqy746v1.RecoveryActivity>,
           _is.getType<_iox65pzp.RecoveryActivityDto>,
           _is.getType<_iet0ps63.RecoveryActivityEvidence>,
@@ -495,7 +512,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i99cjf3m.RecoveryPlanStatus>,
           _is.getType<_iuu4yot2.RecoveryPlanSummaryDto>,
           _is.getType<_ier3q1yk.RecoveryProgressDto>,
+          _is.getType<_i6vyml3j.StudentStudyBudgetDto>,
+          _is.getType<_iy2h8688.TeacherActivityOverrideRequest>,
+          _is.getType<_iift43pd.TeacherCohortRecoveryPlanItemDto>,
+          _is.getType<_i2skjfzi.TeacherPlanNoteRequest>,
           _is.getType<_i6hkpnkb.TeacherRecoverySummaryDto>,
+          _is.getType<_iny6rl74.UpdateRecoveryTaskRequest>,
           _is.getType<_isozjkv8.PaginatedTeacherStudentsDto>,
           _is.getType<_ioa15ewl.TeacherAnalyticsErrorReason>,
           _is.getType<_iajcjm52.TeacherAnalyticsException>,
@@ -628,6 +650,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ihvzya19.ReassessmentStatus?>,
           _is.getType<_ihjq46oo.ReassessmentSummaryDto?>,
           _is.getType<_i4ci5lk9.StudentImprovementHistoryDto?>,
+          _is.getType<_i6hjwpja.AssignInterventionRequest?>,
+          _is.getType<_iodlc1nw.PaginatedTeacherRecoveryPlansDto?>,
           _is.getType<_iqy746v1.RecoveryActivity?>,
           _is.getType<_iox65pzp.RecoveryActivityDto?>,
           _is.getType<_iet0ps63.RecoveryActivityEvidence?>,
@@ -640,7 +664,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i99cjf3m.RecoveryPlanStatus?>,
           _is.getType<_iuu4yot2.RecoveryPlanSummaryDto?>,
           _is.getType<_ier3q1yk.RecoveryProgressDto?>,
+          _is.getType<_i6vyml3j.StudentStudyBudgetDto?>,
+          _is.getType<_iy2h8688.TeacherActivityOverrideRequest?>,
+          _is.getType<_iift43pd.TeacherCohortRecoveryPlanItemDto?>,
+          _is.getType<_i2skjfzi.TeacherPlanNoteRequest?>,
           _is.getType<_i6hkpnkb.TeacherRecoverySummaryDto?>,
+          _is.getType<_iny6rl74.UpdateRecoveryTaskRequest?>,
           _is.getType<_isozjkv8.PaginatedTeacherStudentsDto?>,
           _is.getType<_ioa15ewl.TeacherAnalyticsErrorReason?>,
           _is.getType<_iajcjm52.TeacherAnalyticsException?>,
@@ -674,6 +703,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ixow1iu4.TeacherConceptGapStatDto>>,
           _is.getType<List<_iwcb7vqi.ConceptImprovementDto>>,
           _is.getType<List<_ihjq46oo.ReassessmentSummaryDto>>,
+          _is.getType<List<_iift43pd.TeacherCohortRecoveryPlanItemDto>>,
           _is.getType<List<_iox65pzp.RecoveryActivityDto>>,
           _is.getType<List<_i4f4p3cb.TeacherStudentRowDto>>,
           _is.getType<List<_ix8x3p4s.TeacherCourseSummaryDto>>,
@@ -826,6 +856,8 @@ class Protocol extends _is.DatabaseSerializationManager
           'ReassessmentStatus',
           'ReassessmentSummaryDto',
           'StudentImprovementHistoryDto',
+          'AssignInterventionRequest',
+          'PaginatedTeacherRecoveryPlansDto',
           'RecoveryActivity',
           'RecoveryActivityDto',
           'RecoveryActivityEvidence',
@@ -838,7 +870,12 @@ class Protocol extends _is.DatabaseSerializationManager
           'RecoveryPlanStatus',
           'RecoveryPlanSummaryDto',
           'RecoveryProgressDto',
+          'StudentStudyBudgetDto',
+          'TeacherActivityOverrideRequest',
+          'TeacherCohortRecoveryPlanItemDto',
+          'TeacherPlanNoteRequest',
           'TeacherRecoverySummaryDto',
+          'UpdateRecoveryTaskRequest',
           'PaginatedTeacherStudentsDto',
           'TeacherAnalyticsErrorReason',
           'TeacherAnalyticsException',
@@ -4432,6 +4469,50 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
+          name: 'isPinned',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isTeacherAssigned',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'assignedByTeacherAuthUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'carriedFromActivityId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'teacherNote',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'teacherNoteUpdatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'preservationKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -4513,6 +4594,26 @@ class Protocol extends _is.DatabaseSerializationManager
           onDelete: _isp.ForeignKeyAction.setNull,
           matchType: null,
         ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'recovery_activity_fk_6',
+          columns: ['assignedByTeacherAuthUserId'],
+          referenceTable: 'serverpod_auth_core_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'recovery_activity_fk_7',
+          columns: ['carriedFromActivityId'],
+          referenceTable: 'recovery_activity',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
       ],
       indexes: [
         _isp.IndexDefinition(
@@ -4547,6 +4648,40 @@ class Protocol extends _is.DatabaseSerializationManager
           ],
           type: 'btree',
           isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'recovery_activity_plan_pinned_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'recoveryPlanId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'isPinned',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'recovery_activity_plan_preservation_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'recoveryPlanId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'preservationKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
           isPrimary: false,
         ),
       ],
@@ -4774,6 +4909,18 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: '0',
         ),
         _isp.ColumnDefinition(
+          name: 'teacherNote',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'teacherNoteUpdatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -4910,6 +5057,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.bigint,
           isNullable: true,
           dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'dailyStudyBudgetMinutes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '60',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -5460,6 +5614,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i4ci5lk9.StudentImprovementHistoryDto) {
       return _i4ci5lk9.StudentImprovementHistoryDto.fromJson(data) as T;
     }
+    if (t == _i6hjwpja.AssignInterventionRequest) {
+      return _i6hjwpja.AssignInterventionRequest.fromJson(data) as T;
+    }
+    if (t == _iodlc1nw.PaginatedTeacherRecoveryPlansDto) {
+      return _iodlc1nw.PaginatedTeacherRecoveryPlansDto.fromJson(data) as T;
+    }
     if (t == _iqy746v1.RecoveryActivity) {
       return _iqy746v1.RecoveryActivity.fromJson(data) as T;
     }
@@ -5496,8 +5656,23 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ier3q1yk.RecoveryProgressDto) {
       return _ier3q1yk.RecoveryProgressDto.fromJson(data) as T;
     }
+    if (t == _i6vyml3j.StudentStudyBudgetDto) {
+      return _i6vyml3j.StudentStudyBudgetDto.fromJson(data) as T;
+    }
+    if (t == _iy2h8688.TeacherActivityOverrideRequest) {
+      return _iy2h8688.TeacherActivityOverrideRequest.fromJson(data) as T;
+    }
+    if (t == _iift43pd.TeacherCohortRecoveryPlanItemDto) {
+      return _iift43pd.TeacherCohortRecoveryPlanItemDto.fromJson(data) as T;
+    }
+    if (t == _i2skjfzi.TeacherPlanNoteRequest) {
+      return _i2skjfzi.TeacherPlanNoteRequest.fromJson(data) as T;
+    }
     if (t == _i6hkpnkb.TeacherRecoverySummaryDto) {
       return _i6hkpnkb.TeacherRecoverySummaryDto.fromJson(data) as T;
+    }
+    if (t == _iny6rl74.UpdateRecoveryTaskRequest) {
+      return _iny6rl74.UpdateRecoveryTaskRequest.fromJson(data) as T;
     }
     if (t == _isozjkv8.PaginatedTeacherStudentsDto) {
       return _isozjkv8.PaginatedTeacherStudentsDto.fromJson(data) as T;
@@ -6119,6 +6294,18 @@ class Protocol extends _is.DatabaseSerializationManager
               : null)
           as T;
     }
+    if (t == _is.getType<_i6hjwpja.AssignInterventionRequest?>()) {
+      return (data != null
+              ? _i6hjwpja.AssignInterventionRequest.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iodlc1nw.PaginatedTeacherRecoveryPlansDto?>()) {
+      return (data != null
+              ? _iodlc1nw.PaginatedTeacherRecoveryPlansDto.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _is.getType<_iqy746v1.RecoveryActivity?>()) {
       return (data != null ? _iqy746v1.RecoveryActivity.fromJson(data) : null)
           as T;
@@ -6182,9 +6369,39 @@ class Protocol extends _is.DatabaseSerializationManager
               : null)
           as T;
     }
+    if (t == _is.getType<_i6vyml3j.StudentStudyBudgetDto?>()) {
+      return (data != null
+              ? _i6vyml3j.StudentStudyBudgetDto.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iy2h8688.TeacherActivityOverrideRequest?>()) {
+      return (data != null
+              ? _iy2h8688.TeacherActivityOverrideRequest.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iift43pd.TeacherCohortRecoveryPlanItemDto?>()) {
+      return (data != null
+              ? _iift43pd.TeacherCohortRecoveryPlanItemDto.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_i2skjfzi.TeacherPlanNoteRequest?>()) {
+      return (data != null
+              ? _i2skjfzi.TeacherPlanNoteRequest.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _is.getType<_i6hkpnkb.TeacherRecoverySummaryDto?>()) {
       return (data != null
               ? _i6hkpnkb.TeacherRecoverySummaryDto.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_iny6rl74.UpdateRecoveryTaskRequest?>()) {
+      return (data != null
+              ? _iny6rl74.UpdateRecoveryTaskRequest.fromJson(data)
               : null)
           as T;
     }
@@ -6380,6 +6597,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_ihjq46oo.ReassessmentSummaryDto>) {
       return (data as List)
               .map((e) => deserialize<_ihjq46oo.ReassessmentSummaryDto>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iift43pd.TeacherCohortRecoveryPlanItemDto>) {
+      return (data as List)
+              .map(
+                (e) =>
+                    deserialize<_iift43pd.TeacherCohortRecoveryPlanItemDto>(e),
+              )
               .toList()
           as T;
     }
@@ -6660,6 +6886,9 @@ class Protocol extends _is.DatabaseSerializationManager
       _ihvzya19.ReassessmentStatus => 'ReassessmentStatus',
       _ihjq46oo.ReassessmentSummaryDto => 'ReassessmentSummaryDto',
       _i4ci5lk9.StudentImprovementHistoryDto => 'StudentImprovementHistoryDto',
+      _i6hjwpja.AssignInterventionRequest => 'AssignInterventionRequest',
+      _iodlc1nw.PaginatedTeacherRecoveryPlansDto =>
+        'PaginatedTeacherRecoveryPlansDto',
       _iqy746v1.RecoveryActivity => 'RecoveryActivity',
       _iox65pzp.RecoveryActivityDto => 'RecoveryActivityDto',
       _iet0ps63.RecoveryActivityEvidence => 'RecoveryActivityEvidence',
@@ -6672,7 +6901,14 @@ class Protocol extends _is.DatabaseSerializationManager
       _i99cjf3m.RecoveryPlanStatus => 'RecoveryPlanStatus',
       _iuu4yot2.RecoveryPlanSummaryDto => 'RecoveryPlanSummaryDto',
       _ier3q1yk.RecoveryProgressDto => 'RecoveryProgressDto',
+      _i6vyml3j.StudentStudyBudgetDto => 'StudentStudyBudgetDto',
+      _iy2h8688.TeacherActivityOverrideRequest =>
+        'TeacherActivityOverrideRequest',
+      _iift43pd.TeacherCohortRecoveryPlanItemDto =>
+        'TeacherCohortRecoveryPlanItemDto',
+      _i2skjfzi.TeacherPlanNoteRequest => 'TeacherPlanNoteRequest',
       _i6hkpnkb.TeacherRecoverySummaryDto => 'TeacherRecoverySummaryDto',
+      _iny6rl74.UpdateRecoveryTaskRequest => 'UpdateRecoveryTaskRequest',
       _isozjkv8.PaginatedTeacherStudentsDto => 'PaginatedTeacherStudentsDto',
       _ioa15ewl.TeacherAnalyticsErrorReason => 'TeacherAnalyticsErrorReason',
       _iajcjm52.TeacherAnalyticsException => 'TeacherAnalyticsException',
@@ -6943,6 +7179,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ReassessmentSummaryDto';
       case _i4ci5lk9.StudentImprovementHistoryDto():
         return 'StudentImprovementHistoryDto';
+      case _i6hjwpja.AssignInterventionRequest():
+        return 'AssignInterventionRequest';
+      case _iodlc1nw.PaginatedTeacherRecoveryPlansDto():
+        return 'PaginatedTeacherRecoveryPlansDto';
       case _iqy746v1.RecoveryActivity():
         return 'RecoveryActivity';
       case _iox65pzp.RecoveryActivityDto():
@@ -6967,8 +7207,18 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'RecoveryPlanSummaryDto';
       case _ier3q1yk.RecoveryProgressDto():
         return 'RecoveryProgressDto';
+      case _i6vyml3j.StudentStudyBudgetDto():
+        return 'StudentStudyBudgetDto';
+      case _iy2h8688.TeacherActivityOverrideRequest():
+        return 'TeacherActivityOverrideRequest';
+      case _iift43pd.TeacherCohortRecoveryPlanItemDto():
+        return 'TeacherCohortRecoveryPlanItemDto';
+      case _i2skjfzi.TeacherPlanNoteRequest():
+        return 'TeacherPlanNoteRequest';
       case _i6hkpnkb.TeacherRecoverySummaryDto():
         return 'TeacherRecoverySummaryDto';
+      case _iny6rl74.UpdateRecoveryTaskRequest():
+        return 'UpdateRecoveryTaskRequest';
       case _isozjkv8.PaginatedTeacherStudentsDto():
         return 'PaginatedTeacherStudentsDto';
       case _ioa15ewl.TeacherAnalyticsErrorReason():
@@ -7385,6 +7635,14 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'StudentImprovementHistoryDto') {
       return deserialize<_i4ci5lk9.StudentImprovementHistoryDto>(data['data']);
     }
+    if (dataClassName == 'AssignInterventionRequest') {
+      return deserialize<_i6hjwpja.AssignInterventionRequest>(data['data']);
+    }
+    if (dataClassName == 'PaginatedTeacherRecoveryPlansDto') {
+      return deserialize<_iodlc1nw.PaginatedTeacherRecoveryPlansDto>(
+        data['data'],
+      );
+    }
     if (dataClassName == 'RecoveryActivity') {
       return deserialize<_iqy746v1.RecoveryActivity>(data['data']);
     }
@@ -7421,8 +7679,27 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'RecoveryProgressDto') {
       return deserialize<_ier3q1yk.RecoveryProgressDto>(data['data']);
     }
+    if (dataClassName == 'StudentStudyBudgetDto') {
+      return deserialize<_i6vyml3j.StudentStudyBudgetDto>(data['data']);
+    }
+    if (dataClassName == 'TeacherActivityOverrideRequest') {
+      return deserialize<_iy2h8688.TeacherActivityOverrideRequest>(
+        data['data'],
+      );
+    }
+    if (dataClassName == 'TeacherCohortRecoveryPlanItemDto') {
+      return deserialize<_iift43pd.TeacherCohortRecoveryPlanItemDto>(
+        data['data'],
+      );
+    }
+    if (dataClassName == 'TeacherPlanNoteRequest') {
+      return deserialize<_i2skjfzi.TeacherPlanNoteRequest>(data['data']);
+    }
     if (dataClassName == 'TeacherRecoverySummaryDto') {
       return deserialize<_i6hkpnkb.TeacherRecoverySummaryDto>(data['data']);
+    }
+    if (dataClassName == 'UpdateRecoveryTaskRequest') {
+      return deserialize<_iny6rl74.UpdateRecoveryTaskRequest>(data['data']);
     }
     if (dataClassName == 'PaginatedTeacherStudentsDto') {
       return deserialize<_isozjkv8.PaginatedTeacherStudentsDto>(data['data']);

@@ -19,7 +19,8 @@ enum RecoveryErrorReason implements _isc.SerializableModel {
   notEnrolled,
   invalidInput,
   invalidState,
-  missingPrerequisiteEvidence;
+  missingPrerequisiteEvidence,
+  alreadyExists;
 
   static RecoveryErrorReason fromJson(String name) {
     switch (name) {
@@ -35,6 +36,8 @@ enum RecoveryErrorReason implements _isc.SerializableModel {
         return RecoveryErrorReason.invalidState;
       case 'missingPrerequisiteEvidence':
         return RecoveryErrorReason.missingPrerequisiteEvidence;
+      case 'alreadyExists':
+        return RecoveryErrorReason.alreadyExists;
       default:
         throw ArgumentError(
           'Value "$name" cannot be converted to "RecoveryErrorReason"',
