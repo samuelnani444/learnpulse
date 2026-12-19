@@ -67,10 +67,13 @@ class StudentProfileHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxs),
         if (isMobile) ...[
           Text(profile.academicTrack, style: context.textStyles.bodyMedium),
-          Text(profile.termLabel, style: context.textStyles.bodySmall),
+          if (profile.termLabel.isNotEmpty)
+            Text(profile.termLabel, style: context.textStyles.bodySmall),
         ] else
           Text(
-            '${profile.academicTrack}  ·  ${profile.termLabel}',
+            profile.termLabel.isNotEmpty
+                ? '${profile.academicTrack}  ·  ${profile.termLabel}'
+                : profile.academicTrack,
             style: context.textStyles.bodyMedium,
           ),
       ],

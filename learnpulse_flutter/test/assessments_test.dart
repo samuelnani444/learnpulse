@@ -20,6 +20,7 @@ import 'package:learnpulse/features/assessments/presentation/screens/student_ass
 import 'package:learnpulse/features/assessments/presentation/screens/teacher_assessments_screen.dart';
 import 'package:learnpulse_client/learnpulse_client.dart' hide AssessmentStatus;
 import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
+import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
 
 import 'helpers/fake_auth_gateway.dart';
 
@@ -526,6 +527,7 @@ void main() {
               authController: authController,
               studentAssessmentsController: studentController,
               teacherAssessmentsController: teacherController,
+              studentDashboardRepository: MockStudentDashboardRepository(),
             ),
           );
           await tester.pumpAndSettle();

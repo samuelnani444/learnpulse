@@ -20,6 +20,7 @@ import 'package:learnpulse/features/recovery/domain/repositories/recovery_reposi
 import 'package:learnpulse/features/recovery/presentation/controllers/student_recovery_controller.dart';
 import 'package:learnpulse/features/recovery/presentation/controllers/teacher_recovery_controller.dart';
 import 'package:learnpulse/features/recovery/presentation/screens/student_recovery_screen.dart';
+import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
 import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 
 import 'helpers/fake_auth_gateway.dart';
@@ -370,6 +371,7 @@ void main() {
             authController: authController,
             studentRecoveryController: studentController,
             teacherRecoveryController: teacherController,
+            studentDashboardRepository: MockStudentDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();

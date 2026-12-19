@@ -20,6 +20,7 @@ class StudentDashboardData {
     required this.recommendations,
     required this.progressTrends,
     required this.isDevelopmentFixture,
+    this.hasMoreRecentActivities = false,
     this.dataSourceNotice,
     this.partialWarnings = const [],
   });
@@ -33,6 +34,7 @@ class StudentDashboardData {
   final List<RecommendedActivityItem> recommendations;
   final List<ProgressTrendPoint> progressTrends;
   final bool isDevelopmentFixture;
+  final bool hasMoreRecentActivities;
   final String? dataSourceNotice;
   final List<String> partialWarnings;
 
@@ -42,4 +44,35 @@ class StudentDashboardData {
       recentActivities.isEmpty &&
       weakConcepts.isEmpty &&
       recommendations.isEmpty;
+
+  StudentDashboardData copyWith({
+    StudentProfileSummary? profile,
+    LearningOverviewMetrics? overview,
+    List<EnrolledCourseSummary>? enrolledCourses,
+    List<UpcomingAssessmentItem>? upcomingAssessments,
+    List<LearningActivityItem>? recentActivities,
+    List<WeakConceptItem>? weakConcepts,
+    List<RecommendedActivityItem>? recommendations,
+    List<ProgressTrendPoint>? progressTrends,
+    bool? isDevelopmentFixture,
+    bool? hasMoreRecentActivities,
+    String? dataSourceNotice,
+    List<String>? partialWarnings,
+  }) {
+    return StudentDashboardData(
+      profile: profile ?? this.profile,
+      overview: overview ?? this.overview,
+      enrolledCourses: enrolledCourses ?? this.enrolledCourses,
+      upcomingAssessments: upcomingAssessments ?? this.upcomingAssessments,
+      recentActivities: recentActivities ?? this.recentActivities,
+      weakConcepts: weakConcepts ?? this.weakConcepts,
+      recommendations: recommendations ?? this.recommendations,
+      progressTrends: progressTrends ?? this.progressTrends,
+      isDevelopmentFixture: isDevelopmentFixture ?? this.isDevelopmentFixture,
+      hasMoreRecentActivities:
+          hasMoreRecentActivities ?? this.hasMoreRecentActivities,
+      dataSourceNotice: dataSourceNotice ?? this.dataSourceNotice,
+      partialWarnings: partialWarnings ?? this.partialWarnings,
+    );
+  }
 }

@@ -26,6 +26,7 @@ class LearningOverviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = Breakpoints.isDesktop(context);
+    final isUnassessed = overview.overallBand == MasteryBand.unassessed;
     final deltaSign = overview.masteryDeltaPercent >= 0 ? '+' : '';
     final deltaTrend = overview.masteryDeltaPercent > 0
         ? MetricTrend.up
@@ -49,17 +50,24 @@ class LearningOverviewSection extends StatelessWidget {
           value: '${overview.overallProgressPercent.round()}%',
           caption: 'Across active modules',
           icon: Icons.track_changes_outlined,
-          trendLabel: 'On track',
-          trend: MetricTrend.up,
+          trendLabel: overview.enrolledCoursesCount == 0
+              ? 'Not started'
+              : 'On track',
+          trend: overview.enrolledCoursesCount == 0
+              ? MetricTrend.neutral
+              : MetricTrend.up,
         ),
         MetricTile(
           label: 'Average Mastery',
-          value: '${overview.averageMasteryPercent.round()}%',
-          caption: '14-day trend',
+          value: isUnassessed
+              ? '--'
+              : '${overview.averageMasteryPercent.round()}%',
+          caption: isUnassessed ? 'Not yet assessed' : '14-day trend',
           icon: Icons.auto_graph_outlined,
-          trendLabel:
-              '$deltaSign${overview.masteryDeltaPercent.toStringAsFixed(1)}%',
-          trend: deltaTrend,
+          trendLabel: isUnassessed
+              ? 'Unassessed'
+              : '$deltaSign${overview.masteryDeltaPercent.toStringAsFixed(1)}%',
+          trend: isUnassessed ? MetricTrend.neutral : deltaTrend,
         ),
       ],
     );
@@ -69,7 +77,7 @@ class LearningOverviewSection extends StatelessWidget {
       subtitle: 'Weekly longitudinal mastery across enrolled courses',
       trailing: MasteryBandBadge(
         band: overview.overallBand,
-        scorePercentage: overview.averageMasteryPercent,
+        scorePercentage: isUnassessed ? null : overview.averageMasteryPercent,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

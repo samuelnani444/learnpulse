@@ -58,6 +58,15 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant StudentDashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller &&
+        widget.controller.status == StudentDashboardStatus.initial) {
+      widget.controller.load();
+    }
+  }
+
   Future<void> _openCourseDetail(EnrolledCourseSummary course) async {
     widget.controller.loadCourseDetails(course.courseId);
     await showDialog<void>(
@@ -168,7 +177,13 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                       },
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    RecentActivitySection(activities: data.recentActivities),
+                    RecentActivitySection(
+                      activities: data.recentActivities,
+                      hasMore: controller.hasMoreActivities,
+                      isLoadingMore: controller.isLoadingMoreActivities,
+                      loadMoreError: controller.activitiesError,
+                      onLoadMore: controller.loadMoreActivities,
+                    ),
                   ],
                 ),
               ),
@@ -205,7 +220,13 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              RecentActivitySection(activities: data.recentActivities),
+              RecentActivitySection(
+                activities: data.recentActivities,
+                hasMore: controller.hasMoreActivities,
+                isLoadingMore: controller.isLoadingMoreActivities,
+                loadMoreError: controller.activitiesError,
+                onLoadMore: controller.loadMoreActivities,
+              ),
             ],
           );
 
@@ -309,7 +330,11 @@ class _CourseDetailsDialog extends StatelessWidget {
                       children: [
                         MasteryBandBadge(
                           band: detail.course.masteryBand,
-                          scorePercentage: detail.course.averageMasteryPercent,
+                          scorePercentage:
+                              detail.course.masteryBand ==
+                                  MasteryBand.unassessed
+                              ? null
+                              : detail.course.averageMasteryPercent,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Text(

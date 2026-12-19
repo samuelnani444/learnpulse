@@ -11,6 +11,7 @@ import 'package:learnpulse/core/routing/app_router.dart';
 import 'package:learnpulse/core/theme/theme_controller.dart';
 import 'package:learnpulse/features/authentication/data/auth_error_mapper.dart';
 import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
+import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
 import 'package:learnpulse_client/learnpulse_client.dart';
 // ignore: depend_on_referenced_packages
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
@@ -291,6 +292,7 @@ void main() {
           authController: authController,
           router: router,
           themeController: themeController,
+          studentDashboardRepository: MockStudentDashboardRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -357,7 +359,12 @@ void main() {
         gateway.dispose();
       });
 
-      await tester.pumpWidget(LearnPulseApp(authController: authController));
+      await tester.pumpWidget(
+        LearnPulseApp(
+          authController: authController,
+          studentDashboardRepository: MockStudentDashboardRepository(),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -409,7 +416,12 @@ void main() {
         gateway.dispose();
       });
 
-      await tester.pumpWidget(LearnPulseApp(authController: authController));
+      await tester.pumpWidget(
+        LearnPulseApp(
+          authController: authController,
+          studentDashboardRepository: MockStudentDashboardRepository(),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Sign in to LearnPulse'), findsOneWidget);
@@ -488,6 +500,7 @@ void main() {
           LearnPulseApp(
             authController: authController,
             router: router,
+            studentDashboardRepository: MockStudentDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();
@@ -530,7 +543,12 @@ void main() {
           gateway.dispose();
         });
 
-        await tester.pumpWidget(LearnPulseApp(authController: authController));
+        await tester.pumpWidget(
+          LearnPulseApp(
+            authController: authController,
+            studentDashboardRepository: MockStudentDashboardRepository(),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Admin Workspace Not Enabled'), findsOneWidget);
@@ -560,7 +578,12 @@ void main() {
           gateway.dispose();
         });
 
-        await tester.pumpWidget(LearnPulseApp(authController: authController));
+        await tester.pumpWidget(
+          LearnPulseApp(
+            authController: authController,
+            studentDashboardRepository: MockStudentDashboardRepository(),
+          ),
+        );
         await tester.pumpAndSettle();
 
         // Dashboard is gated behind mandatory profile completion.

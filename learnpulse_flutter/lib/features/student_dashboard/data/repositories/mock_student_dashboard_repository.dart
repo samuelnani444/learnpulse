@@ -1,4 +1,6 @@
+import '../../domain/models/assessment_preview.dart';
 import '../../domain/models/course_summary.dart';
+import '../../domain/models/learning_activity.dart';
 import '../../domain/models/mastery_overview.dart';
 import '../../domain/models/student_dashboard_data.dart';
 import '../../domain/models/student_profile.dart';
@@ -23,6 +25,46 @@ class MockStudentDashboardRepository implements StudentDashboardRepository {
       await Future<void>.delayed(simulatedDelay);
     }
     return MockStudentDashboardFixtures.buildDashboard();
+  }
+
+  @override
+  Future<PaginatedLearningActivities> getRecentActivities({
+    int limit = 10,
+    int offset = 0,
+  }) async {
+    if (simulatedDelay > Duration.zero) {
+      await Future<void>.delayed(simulatedDelay);
+    }
+    final all = MockStudentDashboardFixtures.buildRecentActivities(
+      DateTime.now(),
+    );
+    final safeOffset = offset.clamp(0, all.length);
+    final safeEnd = (safeOffset + limit).clamp(safeOffset, all.length);
+    return PaginatedLearningActivities(
+      items: all.sublist(safeOffset, safeEnd),
+      limit: limit,
+      offset: safeOffset,
+      totalCount: all.length,
+      hasMore: safeEnd < all.length,
+    );
+  }
+
+  @override
+  Future<List<UpcomingAssessmentItem>> getUpcomingAssessments() async {
+    if (simulatedDelay > Duration.zero) {
+      await Future<void>.delayed(simulatedDelay);
+    }
+    return MockStudentDashboardFixtures.buildUpcomingAssessments(
+      DateTime.now(),
+    );
+  }
+
+  @override
+  Future<LearningOverviewMetrics> getLearningSummary() async {
+    if (simulatedDelay > Duration.zero) {
+      await Future<void>.delayed(simulatedDelay);
+    }
+    return MockStudentDashboardFixtures.buildOverview();
   }
 
   @override

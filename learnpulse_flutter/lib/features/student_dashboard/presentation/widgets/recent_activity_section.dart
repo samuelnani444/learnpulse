@@ -14,9 +14,17 @@ class RecentActivitySection extends StatelessWidget {
   const RecentActivitySection({
     super.key,
     required this.activities,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.loadMoreError,
+    this.onLoadMore,
   });
 
   final List<LearningActivityItem> activities;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final String? loadMoreError;
+  final VoidCallback? onLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +39,44 @@ class RecentActivitySection extends StatelessWidget {
                   'Completed lessons, quizzes, and recovery check-ins will appear here.',
             )
           : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < activities.length; i++) ...[
                   if (i > 0) Divider(color: context.lpColors.border),
                   _ActivityRow(item: activities[i]),
+                ],
+                if (loadMoreError != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    loadMoreError!,
+                    style: context.textStyles.bodySmall?.copyWith(
+                      color: context.lpColors.danger,
+                    ),
+                  ),
+                ],
+                if (hasMore && onLoadMore != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey(
+                        'student_load_more_activities_button',
+                      ),
+                      onPressed: isLoadingMore ? null : onLoadMore,
+                      icon: isLoadingMore
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.expand_more, size: 18),
+                      label: Text(
+                        isLoadingMore
+                            ? 'Loading earlier activity...'
+                            : 'Load earlier activity',
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),

@@ -117,7 +117,9 @@ class _CourseCard extends StatelessWidget {
                 ),
                 MasteryBandBadge(
                   band: course.masteryBand,
-                  scorePercentage: course.averageMasteryPercent,
+                  scorePercentage: course.masteryBand == MasteryBand.unassessed
+                      ? null
+                      : course.averageMasteryPercent,
                   compact: true,
                 ),
               ],
