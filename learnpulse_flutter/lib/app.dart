@@ -17,11 +17,20 @@ import 'features/student_dashboard/data/repositories/serverpod_student_dashboard
 import 'features/student_dashboard/domain/repositories/student_dashboard_repository.dart';
 import 'features/student_dashboard/presentation/controllers/student_dashboard_controller.dart';
 import 'features/student_dashboard/presentation/screens/student_dashboard_screen.dart';
+import 'features/teacher_dashboard/data/repositories/mock_teacher_dashboard_repository.dart';
+import 'features/teacher_dashboard/data/repositories/serverpod_teacher_dashboard_repository.dart';
+import 'features/teacher_dashboard/domain/repositories/teacher_dashboard_repository.dart';
+import 'features/teacher_dashboard/presentation/controllers/teacher_dashboard_controller.dart';
+import 'features/teacher_dashboard/presentation/screens/teacher_dashboard_screen.dart';
 import 'shared/layouts/app_shell.dart';
 import 'shared/widgets/foundation_placeholder_page.dart';
 
 const bool _useServerpodStudentDashboard = bool.fromEnvironment(
   'USE_SERVERPOD_STUDENT_DASHBOARD',
+);
+
+const bool _useServerpodTeacherDashboard = bool.fromEnvironment(
+  'USE_SERVERPOD_TEACHER_DASHBOARD',
 );
 
 const bool _allowDemoPreview = bool.fromEnvironment('ALLOW_DEMO_PREVIEW');
@@ -35,6 +44,8 @@ class LearnPulseApp extends StatefulWidget {
     this.authController,
     this.studentDashboardRepository,
     this.studentDashboardController,
+    this.teacherDashboardRepository,
+    this.teacherDashboardController,
     this.allowDemoPreview = _allowDemoPreview,
   });
 
@@ -43,6 +54,8 @@ class LearnPulseApp extends StatefulWidget {
   final AuthController? authController;
   final StudentDashboardRepository? studentDashboardRepository;
   final StudentDashboardController? studentDashboardController;
+  final TeacherDashboardRepository? teacherDashboardRepository;
+  final TeacherDashboardController? teacherDashboardController;
   final bool allowDemoPreview;
 
   @override
@@ -54,11 +67,13 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final ThemeController _themeController;
   late final AuthController _authController;
   late final StudentDashboardController _studentDashboardController;
+  late final TeacherDashboardController _teacherDashboardController;
 
   late final bool _ownsRouter;
   late final bool _ownsThemeController;
   late final bool _ownsAuthController;
   late final bool _ownsDashboardController;
+  late final bool _ownsTeacherDashboardController;
 
   bool _isDemoPreviewActive = false;
 
@@ -69,6 +84,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     _ownsThemeController = widget.themeController == null;
     _ownsAuthController = widget.authController == null;
     _ownsDashboardController = widget.studentDashboardController == null;
+    _ownsTeacherDashboardController = widget.teacherDashboardController == null;
 
     _router = widget.router ?? AppRouter();
     _themeController = widget.themeController ?? ThemeController();
@@ -85,6 +101,16 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     _studentDashboardController =
         widget.studentDashboardController ??
         StudentDashboardController(repository: repository);
+
+    final teacherRepository =
+        widget.teacherDashboardRepository ??
+        (_useServerpodTeacherDashboard
+            ? ServerpodTeacherDashboardRepository(client)
+            : MockTeacherDashboardRepository());
+
+    _teacherDashboardController =
+        widget.teacherDashboardController ??
+        TeacherDashboardController(repository: teacherRepository);
 
     if (!_authController.isInitialized) {
       unawaited(_authController.initialize());
@@ -104,6 +130,9 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
     if (_ownsDashboardController) {
       _studentDashboardController.dispose();
+    }
+    if (_ownsTeacherDashboardController) {
+      _teacherDashboardController.dispose();
     }
     super.dispose();
   }
@@ -174,6 +203,24 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     if (_router.currentRoute == AppRoute.studentDashboard) {
       return StudentDashboardScreen(
         controller: _studentDashboardController,
+        onNavigate: _router.goTo,
+        authenticatedEmail: isOfflinePreview
+            ? 'Offline Demo Preview (No Auth)'
+            : _authController.signedInEmail,
+        onToggleTheme: () => _themeController.setThemeMode(
+          _themeController.themeMode == ThemeMode.dark
+              ? ThemeMode.light
+              : ThemeMode.dark,
+        ),
+        onSignOut: isOfflinePreview
+            ? _exitDemoPreview
+            : (_authController.isBusy ? null : _authController.signOut),
+      );
+    }
+
+    if (_router.currentRoute == AppRoute.teacherDashboard) {
+      return TeacherDashboardScreen(
+        controller: _teacherDashboardController,
         onNavigate: _router.goTo,
         authenticatedEmail: isOfflinePreview
             ? 'Offline Demo Preview (No Auth)'

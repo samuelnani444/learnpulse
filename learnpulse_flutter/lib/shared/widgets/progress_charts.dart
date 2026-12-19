@@ -68,7 +68,7 @@ class MasteryTrendChart extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Padding(
-            padding: const EdgeInsets.only(left: 36),
+            padding: const EdgeInsets.only(left: 42),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -109,7 +109,7 @@ class _TrendLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const leftPad = 36.0;
+    const leftPad = 42.0;
     const topPad = 10.0;
     const bottomPad = 10.0;
     const rightPad = 8.0;
