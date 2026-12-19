@@ -75,6 +75,22 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
         widget.controller.status == StudentDashboardStatus.initial) {
       widget.controller.load();
     }
+    final gamification = widget.gamificationController;
+    if (gamification != null &&
+        gamification != oldWidget.gamificationController &&
+        gamification.status == GamificationStatus.initial) {
+      gamification.load();
+    }
+  }
+
+  void _openGamificationScreen() {
+    final gamification = widget.gamificationController;
+    if (gamification == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GamificationScreen(controller: gamification),
+      ),
+    );
   }
 
   Future<void> _openCourseDetail(EnrolledCourseSummary course) async {
@@ -120,16 +136,32 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                 'Unable to retrieve your learning overview.',
             onRetry: controller.load,
           ),
-          StudentDashboardStatus.empty => EmptyStateView(
-            icon: Icons.school_outlined,
-            title: 'Your dashboard is ready for your first course',
-            message:
-                'Enroll in a published course or complete an initial diagnostic to unlock '
-                'mastery insights and recovery plans.',
-            actionLabel: widget.onOpenCourseCatalog != null
-                ? 'Browse Course Catalog'
-                : 'Refresh dashboard',
-            onAction: widget.onOpenCourseCatalog ?? controller.load,
+          StudentDashboardStatus.empty => SingleChildScrollView(
+            child: PageContainer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EmptyStateView(
+                    icon: Icons.school_outlined,
+                    title: 'Your dashboard is ready for your first course',
+                    message:
+                        'Enroll in a published course or complete an initial diagnostic to unlock '
+                        'mastery insights and recovery plans.',
+                    actionLabel: widget.onOpenCourseCatalog != null
+                        ? 'Browse Course Catalog'
+                        : 'Refresh dashboard',
+                    onAction: widget.onOpenCourseCatalog ?? controller.load,
+                  ),
+                  if (widget.gamificationController != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    StudentGamificationSection(
+                      controller: widget.gamificationController!,
+                      onOpenDetails: _openGamificationScreen,
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
           StudentDashboardStatus.loaded => _buildLoadedContent(context),
         };
@@ -281,15 +313,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
               const SizedBox(height: AppSpacing.lg),
               StudentGamificationSection(
                 controller: widget.gamificationController!,
-                onOpenDetails: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => GamificationScreen(
-                        controller: widget.gamificationController!,
-                      ),
-                    ),
-                  );
-                },
+                onOpenDetails: _openGamificationScreen,
               ),
             ],
             const SizedBox(height: AppSpacing.lg),

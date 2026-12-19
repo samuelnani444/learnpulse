@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -13,6 +14,7 @@ import '../fixtures/gamification_fixtures.dart';
 abstract class GamificationStorage {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
+  void dispose() {}
 }
 
 /// In-memory storage implementation for unit/widget tests.
@@ -26,6 +28,9 @@ class InMemoryGamificationStorage implements GamificationStorage {
   Future<void> write(String key, String value) async {
     _store[key] = value;
   }
+
+  @override
+  void dispose() {}
 }
 
 /// Persistent storage backed by [FlutterSecureStorage] with in-memory fallback.
@@ -35,24 +40,58 @@ class SecureGamificationStorage implements GamificationStorage {
 
   final FlutterSecureStorage _storage;
   final Map<String, String> _fallback = {};
+  final Set<Timer> _activeTimers = {};
+  bool _disposed = false;
+
+  Future<T?> _runWithTimeout<T>(Future<T?> future, T? fallbackValue) {
+    if (_disposed) {
+      return Future.value(fallbackValue);
+    }
+    final completer = Completer<T?>();
+    late final Timer timer;
+    timer = Timer(const Duration(milliseconds: 500), () {
+      _activeTimers.remove(timer);
+      if (!completer.isCompleted) {
+        completer.complete(fallbackValue);
+      }
+    });
+    _activeTimers.add(timer);
+
+    future.then((value) {
+      timer.cancel();
+      _activeTimers.remove(timer);
+      if (!completer.isCompleted) {
+        completer.complete(value);
+      }
+    }).catchError((Object _) {
+      timer.cancel();
+      _activeTimers.remove(timer);
+      if (!completer.isCompleted) {
+        completer.complete(fallbackValue);
+      }
+    });
+
+    return completer.future;
+  }
 
   @override
-  Future<String?> read(String key) async {
-    try {
-      return await _storage.read(key: key);
-    } catch (_) {
-      return _fallback[key];
-    }
+  Future<String?> read(String key) {
+    return _runWithTimeout(_storage.read(key: key), _fallback[key]);
   }
 
   @override
   Future<void> write(String key, String value) async {
     _fallback[key] = value;
-    try {
-      await _storage.write(key: key, value: value);
-    } catch (_) {
-      // Ignore platform channel errors in headless/test environments.
+    await _runWithTimeout<void>(_storage.write(key: key, value: value), null);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    for (final timer in _activeTimers.toList()) {
+      timer.cancel();
     }
+    _activeTimers.clear();
   }
 }
 
@@ -173,6 +212,11 @@ class LocalGamificationRepository implements GamificationRepository {
     _cachedProfile = fresh;
     await _persist(fresh);
     return fresh;
+  }
+
+  @override
+  void dispose() {
+    _storage.dispose();
   }
 
   ({int currentStreak, int longestStreak, DateTime lastActivityDate})

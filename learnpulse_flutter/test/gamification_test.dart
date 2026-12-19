@@ -1,14 +1,28 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:learnpulse/app.dart';
+import 'package:learnpulse/core/theme/app_theme.dart';
+import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
 import 'package:learnpulse/features/gamification/data/repositories/local_gamification_repository.dart';
 import 'package:learnpulse/features/gamification/domain/models/gamification_event.dart';
 import 'package:learnpulse/features/gamification/domain/models/level_info.dart';
 import 'package:learnpulse/features/gamification/presentation/controllers/gamification_controller.dart';
 import 'package:learnpulse/features/gamification/presentation/screens/gamification_screen.dart';
 import 'package:learnpulse/features/gamification/presentation/widgets/student_gamification_section.dart';
+import 'package:learnpulse/features/student_dashboard/data/fixtures/mock_student_dashboard_fixtures.dart';
+import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
+import 'package:learnpulse/features/student_dashboard/domain/models/student_dashboard_data.dart';
+import 'package:learnpulse/features/student_dashboard/presentation/controllers/student_dashboard_controller.dart';
+import 'package:learnpulse/features/student_dashboard/presentation/screens/student_dashboard_screen.dart';
+
+import 'helpers/fake_auth_gateway.dart';
 
 void main() {
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
   group('LevelInfo', () {
     test('calculates level thresholds and progress accurately', () {
       final level1 = LevelInfo.fromXp(0);
@@ -203,14 +217,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Learning Momentum'), findsOneWidget);
+      expect(find.text('Learning Momentum & Rewards'), findsOneWidget);
       expect(find.text('Prototype / Local Demo'), findsOneWidget);
+      expect(find.text('View Gamification'), findsOneWidget);
+      expect(find.textContaining('XP'), findsWidgets);
+      expect(find.textContaining('streak'), findsOneWidget);
+      expect(find.textContaining('badges'), findsOneWidget);
+      expect(find.textContaining('challenges'), findsOneWidget);
 
-      await tester.tap(find.text('View all'));
+      await tester.tap(find.byKey(const ValueKey('view_gamification_button')));
       expect(openedDetails, isTrue);
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: AppTheme.light(),
           home: GamificationScreen(controller: controller),
         ),
       );
@@ -219,5 +239,181 @@ void main() {
       expect(find.text('Weekly Challenges'), findsOneWidget);
       expect(find.text('First Learning Activity'), findsOneWidget);
     });
+
+    testWidgets(
+      'navigates from StudentDashboardScreen to GamificationScreen and back on desktop and mobile',
+      (tester) async {
+        for (final viewportSize in const [
+          Size(1440, 900),
+          Size(375, 812),
+        ]) {
+          tester.view.physicalSize = viewportSize;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.reset);
+
+          final dashboardController = StudentDashboardController(
+            repository: MockStudentDashboardRepository(),
+          );
+          final gamificationController = GamificationController(
+            repository: LocalGamificationRepository(
+              storage: InMemoryGamificationStorage(),
+              seedWithDemoData: true,
+            ),
+          );
+          addTearDown(() {
+            dashboardController.dispose();
+            gamificationController.dispose();
+          });
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              home: Scaffold(
+                body: StudentDashboardScreen(
+                  controller: dashboardController,
+                  gamificationController: gamificationController,
+                  onNavigate: (_) {},
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final section = find.byKey(
+            const ValueKey('student_gamification_section'),
+          );
+          expect(section, findsOneWidget);
+
+          final viewButton = find.byKey(
+            const ValueKey('view_gamification_button'),
+          );
+          await tester.ensureVisible(viewButton);
+          await tester.tap(viewButton);
+          await tester.pumpAndSettle();
+
+          expect(find.byType(GamificationScreen), findsOneWidget);
+          expect(find.text('Learning Momentum & Badges'), findsOneWidget);
+          expect(find.text('Weekly Challenges'), findsOneWidget);
+          expect(find.textContaining('Total XP'), findsOneWidget);
+
+          await tester.tap(
+            find.byKey(const ValueKey('gamification_back_button')),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(GamificationScreen), findsNothing);
+          expect(find.byType(StudentDashboardScreen), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets(
+      'displays Gamification on StudentDashboardScreen even when dashboard has zero courses',
+      (tester) async {
+        final emptyRepo = _EmptyStudentDashboardRepository();
+        final dashboardController = StudentDashboardController(
+          repository: emptyRepo,
+        );
+        final gamificationController = GamificationController(
+          repository: LocalGamificationRepository(
+            storage: InMemoryGamificationStorage(),
+            seedWithDemoData: true,
+          ),
+        );
+        addTearDown(() {
+          dashboardController.dispose();
+          gamificationController.dispose();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: StudentDashboardScreen(
+                controller: dashboardController,
+                gamificationController: gamificationController,
+                onNavigate: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('student_gamification_section')),
+          findsOneWidget,
+        );
+        expect(find.text('View Gamification'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'shows Gamification in normal authenticated student experience (not demo mode) and navigates cleanly',
+      (tester) async {
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
+          sessionInitiallyValid: true,
+        );
+        final authController = AuthController(gateway: gateway);
+        addTearDown(() {
+          authController.dispose();
+          gateway.dispose();
+        });
+
+        await tester.pumpWidget(
+          LearnPulseApp(
+            authController: authController,
+            studentDashboardRepository: MockStudentDashboardRepository(),
+            allowDemoPreview: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pumpAndSettle();
+
+        final viewButton = find.byKey(
+          const ValueKey('view_gamification_button'),
+        );
+        expect(viewButton, findsOneWidget);
+
+        await tester.ensureVisible(viewButton);
+        await tester.tap(viewButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GamificationScreen), findsOneWidget);
+        expect(find.text('Weekly Challenges'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('gamification_back_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GamificationScreen), findsNothing);
+        expect(
+          find.byKey(const ValueKey('student_gamification_section')),
+          findsOneWidget,
+        );
+      },
+    );
   });
+}
+
+class _EmptyStudentDashboardRepository extends MockStudentDashboardRepository {
+  @override
+  Future<StudentDashboardData> getDashboard() async {
+    final base = MockStudentDashboardFixtures.buildDashboard();
+    return StudentDashboardData(
+      profile: base.profile,
+      overview: base.overview,
+      enrolledCourses: const [],
+      upcomingAssessments: const [],
+      recentActivities: const [],
+      weakConcepts: const [],
+      recommendations: const [],
+      progressTrends: const [],
+      isDevelopmentFixture: false,
+    );
+  }
 }

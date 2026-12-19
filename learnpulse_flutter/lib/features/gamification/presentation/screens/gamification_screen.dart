@@ -23,6 +23,10 @@ class GamificationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          key: const ValueKey('gamification_back_button'),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         title: const Text('Learning Momentum & Badges'),
       ),
       body: ListenableBuilder(

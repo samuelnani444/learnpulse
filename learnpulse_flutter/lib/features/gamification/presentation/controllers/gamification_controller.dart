@@ -74,6 +74,7 @@ class GamificationController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _repository.dispose();
     super.dispose();
   }
 }

@@ -10,4 +10,6 @@ abstract class GamificationRepository {
   Future<GamificationProfile> recordActivity(GamificationEvent event);
 
   Future<GamificationProfile> resetDemoData();
+
+  void dispose() {}
 }
