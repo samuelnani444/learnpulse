@@ -89,22 +89,39 @@ class ResponsiveGrid extends StatelessWidget {
 
     if (children.isEmpty) return const SizedBox.shrink();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalSpacing = spacing * (columns - 1);
-        final itemWidth = (constraints.maxWidth - totalSpacing) / columns;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final child in children)
-              SizedBox(
-                width: itemWidth > 0 ? itemWidth : constraints.maxWidth,
-                child: child,
-              ),
-          ],
-        );
-      },
+    final rows = <Widget>[];
+    for (var start = 0; start < children.length; start += columns) {
+      final end = (start + columns).clamp(0, children.length);
+      final rowItems = children.sublist(start, end);
+      final emptySlots = columns - rowItems.length;
+
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < rowItems.length; i++) ...[
+                if (i > 0) SizedBox(width: spacing),
+                Expanded(child: rowItems[i]),
+              ],
+              for (var i = 0; i < emptySlots; i++) ...[
+                SizedBox(width: spacing),
+                const Expanded(child: SizedBox.shrink()),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) SizedBox(height: spacing),
+          rows[i],
+        ],
+      ],
     );
   }
 }

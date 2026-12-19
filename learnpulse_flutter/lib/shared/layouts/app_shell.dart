@@ -261,7 +261,7 @@ class _DesktopSidebar extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      'Milestone 1 · Shell Ready',
+                      'LearnPulse · Web Platform',
                       style: context.textStyles.bodySmall,
                     ),
                   ),

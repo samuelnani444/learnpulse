@@ -5,14 +5,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'client.dart';
+import 'core/routing/app_route.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/authentication/data/auth_gateway.dart';
 import 'features/authentication/presentation/auth_controller.dart';
 import 'features/authentication/presentation/auth_screen.dart';
+import 'features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
+import 'features/student_dashboard/data/repositories/serverpod_student_dashboard_repository.dart';
+import 'features/student_dashboard/domain/repositories/student_dashboard_repository.dart';
+import 'features/student_dashboard/presentation/controllers/student_dashboard_controller.dart';
+import 'features/student_dashboard/presentation/screens/student_dashboard_screen.dart';
 import 'shared/layouts/app_shell.dart';
 import 'shared/widgets/foundation_placeholder_page.dart';
+
+const bool _useServerpodStudentDashboard = bool.fromEnvironment(
+  'USE_SERVERPOD_STUDENT_DASHBOARD',
+);
 
 /// Root LearnPulse Flutter Web application.
 class LearnPulseApp extends StatefulWidget {
@@ -21,11 +31,15 @@ class LearnPulseApp extends StatefulWidget {
     this.router,
     this.themeController,
     this.authController,
+    this.studentDashboardRepository,
+    this.studentDashboardController,
   });
 
   final AppRouter? router;
   final ThemeController? themeController;
   final AuthController? authController;
+  final StudentDashboardRepository? studentDashboardRepository;
+  final StudentDashboardController? studentDashboardController;
 
   @override
   State<LearnPulseApp> createState() => _LearnPulseAppState();
@@ -35,9 +49,12 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final AppRouter _router;
   late final ThemeController _themeController;
   late final AuthController _authController;
+  late final StudentDashboardController _studentDashboardController;
+
   late final bool _ownsRouter;
   late final bool _ownsThemeController;
   late final bool _ownsAuthController;
+  late final bool _ownsDashboardController;
 
   @override
   void initState() {
@@ -45,11 +62,23 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     _ownsRouter = widget.router == null;
     _ownsThemeController = widget.themeController == null;
     _ownsAuthController = widget.authController == null;
+    _ownsDashboardController = widget.studentDashboardController == null;
+
     _router = widget.router ?? AppRouter();
     _themeController = widget.themeController ?? ThemeController();
     _authController =
         widget.authController ??
         AuthController(gateway: ServerpodAuthGateway(client));
+
+    final repository =
+        widget.studentDashboardRepository ??
+        (_useServerpodStudentDashboard
+            ? ServerpodStudentDashboardRepository(client)
+            : MockStudentDashboardRepository());
+
+    _studentDashboardController =
+        widget.studentDashboardController ??
+        StudentDashboardController(repository: repository);
 
     if (!_authController.isInitialized) {
       unawaited(_authController.initialize());
@@ -66,6 +95,9 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
     if (_ownsAuthController) {
       _authController.dispose();
+    }
+    if (_ownsDashboardController) {
+      _studentDashboardController.dispose();
     }
     super.dispose();
   }
@@ -94,11 +126,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
                   onSignOut: _authController.isBusy
                       ? null
                       : _authController.signOut,
-                  body: FoundationPlaceholderPage(
-                    route: _router.currentRoute,
-                    onSwitchWorkspace: _router.setRole,
-                    accountLabel: _authController.accountDisplayLabel,
-                  ),
+                  body: _buildProtectedBody(context),
                 )
               : AuthScreen(
                   controller: _authController,
@@ -106,6 +134,28 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
                 ),
         );
       },
+    );
+  }
+
+  Widget _buildProtectedBody(BuildContext context) {
+    if (_router.currentRoute == AppRoute.studentDashboard) {
+      return StudentDashboardScreen(
+        controller: _studentDashboardController,
+        onNavigate: _router.goTo,
+        authenticatedEmail: _authController.signedInEmail,
+        onToggleTheme: () => _themeController.setThemeMode(
+          _themeController.themeMode == ThemeMode.dark
+              ? ThemeMode.light
+              : ThemeMode.dark,
+        ),
+        onSignOut: _authController.isBusy ? null : _authController.signOut,
+      );
+    }
+
+    return FoundationPlaceholderPage(
+      route: _router.currentRoute,
+      onSwitchWorkspace: _router.setRole,
+      accountLabel: _authController.accountDisplayLabel,
     );
   }
 }
