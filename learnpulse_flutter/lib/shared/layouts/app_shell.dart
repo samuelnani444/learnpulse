@@ -426,13 +426,50 @@ class _TopHeaderBar extends StatelessWidget {
                     : 'Switch to dark theme',
               ),
             ),
-            if (isAuthenticated && onSignOut != null) ...[
+            if (isAuthenticated) ...[
               const SizedBox(width: AppSpacing.xs),
-              OutlinedButton.icon(
-                onPressed: onSignOut,
-                icon: const Icon(Icons.logout, size: 16),
-                label: Text(userLabel ?? 'Sign out'),
-              ),
+              if (isMobile)
+                IconButton(
+                  key: const ValueKey('shell_sign_out_button'),
+                  onPressed: onSignOut,
+                  icon: const Icon(Icons.logout),
+                  tooltip: userLabel != null
+                      ? 'Sign out ($userLabel)'
+                      : 'Sign out',
+                )
+              else ...[
+                if (userLabel != null) ...[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusSm,
+                        ),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Text(
+                        userLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.labelMedium,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                OutlinedButton.icon(
+                  key: const ValueKey('shell_sign_out_button'),
+                  onPressed: onSignOut,
+                  icon: const Icon(Icons.logout, size: 16),
+                  label: const Text('Sign out'),
+                ),
+              ],
             ],
           ],
         ),

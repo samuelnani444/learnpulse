@@ -8,15 +8,31 @@ import 'package:learnpulse/core/routing/app_route.dart';
 import 'package:learnpulse/core/routing/app_router.dart';
 import 'package:learnpulse/core/theme/app_colors.dart';
 import 'package:learnpulse/core/theme/theme_controller.dart';
+import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
 import 'package:learnpulse/shared/states/empty_state_view.dart';
 import 'package:learnpulse/shared/states/error_state_view.dart';
 import 'package:learnpulse/shared/states/loading_state_view.dart';
 import 'package:learnpulse/shared/widgets/mastery_band_badge.dart';
 
+import 'helpers/fake_auth_gateway.dart';
+
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
+
+  AuthController createAuthenticatedController() {
+    final gateway = FakeAuthGateway(
+      initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
+      sessionInitiallyValid: true,
+    );
+    final controller = AuthController(gateway: gateway);
+    addTearDown(() {
+      controller.dispose();
+      gateway.dispose();
+    });
+    return controller;
+  }
 
   Widget wrapWithSize(Widget child, Size size) {
     return MediaQuery(
@@ -35,11 +51,16 @@ void main() {
 
     final router = AppRouter();
     final themeController = ThemeController();
+    final authController = createAuthenticatedController();
     addTearDown(router.dispose);
     addTearDown(themeController.dispose);
 
     await tester.pumpWidget(
-      LearnPulseApp(router: router, themeController: themeController),
+      LearnPulseApp(
+        router: router,
+        themeController: themeController,
+        authController: authController,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -63,11 +84,16 @@ void main() {
 
     final router = AppRouter();
     final themeController = ThemeController();
+    final authController = createAuthenticatedController();
     addTearDown(router.dispose);
     addTearDown(themeController.dispose);
 
     await tester.pumpWidget(
-      LearnPulseApp(router: router, themeController: themeController),
+      LearnPulseApp(
+        router: router,
+        themeController: themeController,
+        authController: authController,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -91,11 +117,16 @@ void main() {
 
     final router = AppRouter();
     final themeController = ThemeController();
+    final authController = createAuthenticatedController();
     addTearDown(router.dispose);
     addTearDown(themeController.dispose);
 
     await tester.pumpWidget(
-      LearnPulseApp(router: router, themeController: themeController),
+      LearnPulseApp(
+        router: router,
+        themeController: themeController,
+        authController: authController,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -117,11 +148,16 @@ void main() {
 
     final router = AppRouter();
     final themeController = ThemeController();
+    final authController = createAuthenticatedController();
     addTearDown(router.dispose);
     addTearDown(themeController.dispose);
 
     await tester.pumpWidget(
-      LearnPulseApp(router: router, themeController: themeController),
+      LearnPulseApp(
+        router: router,
+        themeController: themeController,
+        authController: authController,
+      ),
     );
     await tester.pumpAndSettle();
 

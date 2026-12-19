@@ -12,17 +12,19 @@ import 'mastery_band_badge.dart';
 import 'metric_tile.dart';
 import 'section_header.dart';
 
-/// Milestone 1 foundation view rendered for routes whose feature modules will
-/// be implemented in Milestones 2 through 8.
+/// Milestone 1 & 2 foundation view rendered inside the protected shell for
+/// routes whose feature modules will be implemented in Milestones 3 through 8.
 class FoundationPlaceholderPage extends StatelessWidget {
   const FoundationPlaceholderPage({
     super.key,
     required this.route,
     required this.onSwitchWorkspace,
+    this.accountLabel,
   });
 
   final AppRoute route;
   final ValueChanged<AppWorkspaceRole> onSwitchWorkspace;
+  final String? accountLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +57,13 @@ class FoundationPlaceholderPage extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             StatusBanner(
-              title: 'Foundation Shell Active · ${route.targetMilestone}',
+              title: 'Authenticated Shell Active · ${route.targetMilestone}',
               message:
-                  'Milestone 1 establishes the LearnPulse design system, '
-                  'responsive navigation shell, and route architecture. '
-                  'Feature data and backend RPC integrations for "${route.label}" '
-                  'will be built in ${route.targetMilestone}.',
+                  'Signed in${accountLabel != null ? ' as $accountLabel' : ''}. '
+                  'Server-side application roles (student/teacher RBAC) and '
+                  'profile endpoints are not yet exposed by the backend, so the '
+                  'workspace switcher remains a shell preview until Milestone 3+. '
+                  'Feature modules for "${route.label}" begin in ${route.targetMilestone}.',
               tone: BannerTone.info,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -70,11 +73,11 @@ class FoundationPlaceholderPage extends StatelessWidget {
               mobileColumns: 1,
               children: [
                 MetricTile(
-                  label: 'Design System',
-                  value: 'Ready',
-                  caption: 'Light & dark themes active',
-                  icon: Icons.palette_outlined,
-                  trendLabel: 'Tokens',
+                  label: 'Authentication',
+                  value: 'OTP Live',
+                  caption: 'Email OTP & JWT session active',
+                  icon: Icons.verified_user_outlined,
+                  trendLabel: 'Milestone 2',
                   trend: MetricTrend.up,
                 ),
                 MetricTile(
@@ -82,15 +85,15 @@ class FoundationPlaceholderPage extends StatelessWidget {
                   value: '3 Tiers',
                   caption: 'Desktop, tablet & mobile',
                   icon: Icons.devices_outlined,
-                  trendLabel: 'Adaptive',
+                  trendLabel: 'Milestone 1',
                   trend: MetricTrend.up,
                 ),
                 MetricTile(
-                  label: 'Backend RPC Status',
-                  value: 'Auth Only',
-                  caption: 'Email OTP & JWT endpoints ready',
+                  label: 'Domain APIs',
+                  value: 'Pending',
+                  caption: 'Profile, courses & mastery needed',
                   icon: Icons.hub_outlined,
-                  trendLabel: 'Milestone 2',
+                  trendLabel: 'Milestone 3+',
                   trend: MetricTrend.neutral,
                 ),
               ],
