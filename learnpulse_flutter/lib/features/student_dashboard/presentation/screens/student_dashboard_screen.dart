@@ -12,6 +12,9 @@ import '../../../../shared/states/error_state_view.dart';
 import '../../../../shared/states/loading_state_view.dart';
 import '../../../../shared/states/status_banner.dart';
 import '../../../../shared/widgets/mastery_band_badge.dart';
+import '../../../gamification/presentation/controllers/gamification_controller.dart';
+import '../../../gamification/presentation/screens/gamification_screen.dart';
+import '../../../gamification/presentation/widgets/student_gamification_section.dart';
 import '../../domain/models/course_summary.dart';
 import '../../domain/models/recommended_activity.dart';
 import '../controllers/student_dashboard_controller.dart';
@@ -36,6 +39,7 @@ class StudentDashboardScreen extends StatefulWidget {
     this.onToggleTheme,
     this.onSignOut,
     this.onOpenCourseCatalog,
+    this.gamificationController,
   });
 
   final StudentDashboardController controller;
@@ -44,6 +48,7 @@ class StudentDashboardScreen extends StatefulWidget {
   final VoidCallback? onToggleTheme;
   final VoidCallback? onSignOut;
   final VoidCallback? onOpenCourseCatalog;
+  final GamificationController? gamificationController;
 
   @override
   State<StudentDashboardScreen> createState() => _StudentDashboardScreenState();
@@ -55,6 +60,11 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     super.initState();
     if (widget.controller.status == StudentDashboardStatus.initial) {
       widget.controller.load();
+    }
+    final gamification = widget.gamificationController;
+    if (gamification != null &&
+        gamification.status == GamificationStatus.initial) {
+      gamification.load();
     }
   }
 
@@ -267,6 +277,21 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
               overview: data.overview,
               trends: data.progressTrends,
             ),
+            if (widget.gamificationController != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              StudentGamificationSection(
+                controller: widget.gamificationController!,
+                onOpenDetails: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GamificationScreen(
+                        controller: widget.gamificationController!,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             EnrolledCoursesSection(
               courses: data.enrolledCourses,

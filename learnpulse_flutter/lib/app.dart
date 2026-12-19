@@ -28,6 +28,8 @@ import 'features/authentication/presentation/onboarding_screen.dart';
 import 'features/courses/data/repositories/mock_courses_repository.dart';
 import 'features/courses/data/repositories/serverpod_courses_repository.dart';
 import 'features/courses/domain/repositories/courses_repository.dart';
+import 'features/gamification/data/repositories/local_gamification_repository.dart';
+import 'features/gamification/presentation/controllers/gamification_controller.dart';
 import 'features/courses/presentation/controllers/student_courses_controller.dart';
 import 'features/courses/presentation/controllers/teacher_courses_controller.dart';
 import 'features/courses/presentation/screens/student_courses_screen.dart';
@@ -142,6 +144,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final StudentAssessmentsController _studentAssessmentsController;
   late final StudentRecoveryController _studentRecoveryController;
   late final TeacherRecoveryController _teacherRecoveryController;
+  late final GamificationController _gamificationController =
+      GamificationController(repository: LocalGamificationRepository());
   StudentCoursesController? _prodStudentCoursesController;
   TeacherCoursesController? _prodTeacherCoursesController;
   StudentCoursesController? _demoStudentCoursesController;
@@ -397,6 +401,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   @override
   void dispose() {
     _authController.removeListener(_syncRouterWithAuth);
+    _gamificationController.dispose();
     if (_ownsRouter) {
       _router.dispose();
     }
@@ -568,6 +573,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       return Builder(
         builder: (navContext) => StudentDashboardScreen(
           controller: dashboardController,
+          gamificationController: _gamificationController,
           onNavigate: _router.goTo,
           authenticatedEmail: isOfflinePreview
               ? 'Offline Demo Preview (No Auth)'
