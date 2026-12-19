@@ -63,10 +63,6 @@ import 'shared/states/status_banner.dart';
 import 'shared/widgets/app_card.dart';
 import 'shared/widgets/foundation_placeholder_page.dart';
 
-const bool _useServerpodTeacherDashboard = bool.fromEnvironment(
-  'USE_SERVERPOD_TEACHER_DASHBOARD',
-);
-
 const bool _useServerpodMaterials = bool.fromEnvironment(
   'USE_SERVERPOD_MATERIALS',
 );
@@ -138,7 +134,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final AuthController _authController;
   StudentDashboardController? _prodStudentDashboardController;
   StudentDashboardController? _demoStudentDashboardController;
-  late final TeacherDashboardController _teacherDashboardController;
+  TeacherDashboardController? _prodTeacherDashboardController;
+  TeacherDashboardController? _demoTeacherDashboardController;
   late final TeacherMaterialsController _teacherMaterialsController;
   late final StudentMaterialsController _studentMaterialsController;
   late final TeacherAssessmentsController _teacherAssessmentsController;
@@ -196,16 +193,6 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     _authController =
         widget.authController ??
         AuthController(gateway: ServerpodAuthGateway(client));
-
-    final teacherRepository =
-        widget.teacherDashboardRepository ??
-        (_useServerpodTeacherDashboard
-            ? ServerpodTeacherDashboardRepository(client)
-            : MockTeacherDashboardRepository());
-
-    _teacherDashboardController =
-        widget.teacherDashboardController ??
-        TeacherDashboardController(repository: teacherRepository);
 
     final materialsRepository =
         widget.materialsRepository ??
@@ -328,6 +315,12 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       }
       _prodStudentDashboardController = null;
 
+      if (_ownsTeacherDashboardController &&
+          _prodTeacherDashboardController != null) {
+        _retiredControllers.add(_prodTeacherDashboardController!);
+      }
+      _prodTeacherDashboardController = null;
+
       if (_ownsStudentCoursesController &&
           _prodStudentCoursesController != null) {
         _retiredControllers.add(_prodStudentCoursesController!);
@@ -346,6 +339,12 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         _retiredControllers.add(_demoStudentDashboardController!);
       }
       _demoStudentDashboardController = null;
+
+      if (_ownsTeacherDashboardController &&
+          _demoTeacherDashboardController != null) {
+        _retiredControllers.add(_demoTeacherDashboardController!);
+      }
+      _demoTeacherDashboardController = null;
 
       if (_ownsStudentCoursesController &&
           _demoStudentCoursesController != null) {
@@ -368,6 +367,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     _retiredControllers.removeWhere((controller) {
       final isAttached = switch (controller) {
         StudentDashboardController c => c.hasActiveListeners,
+        TeacherDashboardController c => c.hasActiveListeners,
         StudentCoursesController c => c.hasActiveListeners,
         TeacherCoursesController c => c.hasActiveListeners,
         _ => false,
@@ -397,7 +397,8 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       _demoStudentDashboardController?.dispose();
     }
     if (_ownsTeacherDashboardController) {
-      _teacherDashboardController.dispose();
+      _prodTeacherDashboardController?.dispose();
+      _demoTeacherDashboardController?.dispose();
     }
     if (_ownsTeacherMaterialsController) {
       _teacherMaterialsController.dispose();
@@ -589,9 +590,12 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
 
     if (_router.currentRoute == AppRoute.teacherDashboard) {
+      final teacherDashboardController = _resolveTeacherDashboardController(
+        isOfflinePreview: isOfflinePreview,
+      );
       return Builder(
         builder: (navContext) => TeacherDashboardScreen(
-          controller: _teacherDashboardController,
+          controller: teacherDashboardController,
           onNavigate: _router.goTo,
           authenticatedEmail: isOfflinePreview
               ? 'Offline Demo Preview (No Auth)'
@@ -672,6 +676,42 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     }
   }
 
+  TeacherDashboardController _resolveTeacherDashboardController({
+    required bool isOfflinePreview,
+  }) {
+    final override = widget.teacherDashboardController;
+    if (override != null) return override;
+
+    if (isOfflinePreview) {
+      return _demoTeacherDashboardController ??= TeacherDashboardController(
+        repository: MockTeacherDashboardRepository(),
+      );
+    }
+
+    return _prodTeacherDashboardController ??= TeacherDashboardController(
+      repository:
+          widget.teacherDashboardRepository ??
+          ServerpodTeacherDashboardRepository(
+            client,
+            onUnauthorized: _authController.handleSessionExpired,
+            displayNameProvider: () => _authController.accountDisplayLabel,
+            emailProvider: () => _authController.signedInEmail,
+          ),
+    );
+  }
+
+  void _refreshActiveTeacherDashboard({required bool isOfflinePreview}) {
+    final activeController =
+        widget.teacherDashboardController ??
+        (isOfflinePreview
+            ? _demoTeacherDashboardController
+            : _prodTeacherDashboardController);
+    if (activeController != null &&
+        activeController.status != TeacherDashboardStatus.initial) {
+      unawaited(activeController.load(refresh: true));
+    }
+  }
+
   StudentCoursesController _resolveStudentCoursesController({
     required bool isOfflinePreview,
   }) {
@@ -746,7 +786,10 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       builder: (_) => StudentCoursesScreen(controller: controller),
     );
     Navigator.of(navContext).push(route);
-    route.completed.whenComplete(_scheduleFlushRetiredControllers);
+    route.completed.whenComplete(() {
+      _refreshActiveTeacherDashboard(isOfflinePreview: isOfflinePreview);
+      _scheduleFlushRetiredControllers();
+    });
   }
 
   void _openTeacherCourseManagement(
@@ -763,7 +806,10 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       builder: (_) => TeacherCoursesScreen(controller: controller),
     );
     Navigator.of(navContext).push(route);
-    route.completed.whenComplete(_scheduleFlushRetiredControllers);
+    route.completed.whenComplete(() {
+      _refreshActiveTeacherDashboard(isOfflinePreview: isOfflinePreview);
+      _scheduleFlushRetiredControllers();
+    });
   }
 }
 

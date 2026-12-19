@@ -21,6 +21,7 @@ import 'package:learnpulse/features/courses/presentation/controllers/teacher_cou
 import 'package:learnpulse/features/courses/presentation/screens/student_courses_screen.dart';
 import 'package:learnpulse/features/courses/presentation/screens/teacher_courses_screen.dart';
 import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
+import 'package:learnpulse/features/teacher_dashboard/data/repositories/mock_teacher_dashboard_repository.dart';
 import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 import 'package:learnpulse_client/learnpulse_client.dart'
     as client_dto
@@ -899,6 +900,7 @@ void main() {
             authController: prodAuth,
             coursesRepository: prodCourseRepo,
             studentDashboardRepository: MockStudentDashboardRepository(),
+            teacherDashboardRepository: MockTeacherDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();
@@ -976,6 +978,7 @@ void main() {
             authController: prodAuth,
             coursesRepository: prodCourseRepo,
             studentDashboardRepository: MockStudentDashboardRepository(),
+            teacherDashboardRepository: MockTeacherDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();
@@ -1075,6 +1078,7 @@ void main() {
             authController: prodAuth,
             coursesRepository: prodCourseRepo,
             studentDashboardRepository: MockStudentDashboardRepository(),
+            teacherDashboardRepository: MockTeacherDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();
@@ -1185,6 +1189,7 @@ void main() {
             authController: auth,
             coursesRepository: repo,
             studentDashboardRepository: MockStudentDashboardRepository(),
+            teacherDashboardRepository: MockTeacherDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();

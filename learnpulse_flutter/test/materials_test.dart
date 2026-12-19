@@ -23,6 +23,8 @@ import 'package:learnpulse/features/materials/presentation/controllers/student_m
 import 'package:learnpulse/features/materials/presentation/controllers/teacher_materials_controller.dart';
 import 'package:learnpulse/features/materials/presentation/screens/student_materials_screen.dart';
 import 'package:learnpulse/features/materials/presentation/screens/teacher_materials_screen.dart';
+import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
+import 'package:learnpulse/features/teacher_dashboard/data/repositories/mock_teacher_dashboard_repository.dart';
 import 'package:learnpulse_client/learnpulse_client.dart';
 
 import 'helpers/fake_auth_gateway.dart';
@@ -566,6 +568,8 @@ void main() {
             materialsRepository: MockMaterialsRepository(
               stageDelay: const Duration(milliseconds: 1),
             ),
+            studentDashboardRepository: MockStudentDashboardRepository(),
+            teacherDashboardRepository: MockTeacherDashboardRepository(),
           ),
         );
         await tester.pumpAndSettle();

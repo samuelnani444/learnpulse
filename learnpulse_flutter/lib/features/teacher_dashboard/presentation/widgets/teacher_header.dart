@@ -73,10 +73,13 @@ class TeacherHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxs),
         if (isMobile) ...[
           Text(profile.department, style: context.textStyles.bodyMedium),
-          Text(profile.termLabel, style: context.textStyles.bodySmall),
+          if (profile.termLabel.isNotEmpty)
+            Text(profile.termLabel, style: context.textStyles.bodySmall),
         ] else
           Text(
-            '${profile.department}  ·  ${profile.termLabel}',
+            profile.termLabel.isNotEmpty
+                ? '${profile.department}  ·  ${profile.termLabel}'
+                : profile.department,
             style: context.textStyles.bodyMedium,
           ),
       ],

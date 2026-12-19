@@ -17,6 +17,9 @@ class TeacherDashboardData {
     this.selectedCourseId,
     this.dataSourceNotice,
     this.partialWarnings = const [],
+    this.currentStudentPage = 1,
+    this.totalStudentCount,
+    this.hasMoreStudents = false,
   });
 
   final TeacherProfileSummary profile;
@@ -27,9 +30,40 @@ class TeacherDashboardData {
   final String? selectedCourseId;
   final String? dataSourceNotice;
   final List<String> partialWarnings;
+  final int currentStudentPage;
+  final int? totalStudentCount;
+  final bool hasMoreStudents;
 
   bool get isCompletelyEmpty =>
       courses.isEmpty &&
       students.isEmpty &&
       analytics.conceptBottlenecks.isEmpty;
+
+  TeacherDashboardData copyWith({
+    TeacherProfileSummary? profile,
+    List<TeacherCourseSummary>? courses,
+    TeacherClassAnalyticsSummary? analytics,
+    List<TeacherStudentSummary>? students,
+    bool? isDevelopmentFixture,
+    String? selectedCourseId,
+    String? dataSourceNotice,
+    List<String>? partialWarnings,
+    int? currentStudentPage,
+    int? totalStudentCount,
+    bool? hasMoreStudents,
+  }) {
+    return TeacherDashboardData(
+      profile: profile ?? this.profile,
+      courses: courses ?? this.courses,
+      analytics: analytics ?? this.analytics,
+      students: students ?? this.students,
+      isDevelopmentFixture: isDevelopmentFixture ?? this.isDevelopmentFixture,
+      selectedCourseId: selectedCourseId ?? this.selectedCourseId,
+      dataSourceNotice: dataSourceNotice ?? this.dataSourceNotice,
+      partialWarnings: partialWarnings ?? this.partialWarnings,
+      currentStudentPage: currentStudentPage ?? this.currentStudentPage,
+      totalStudentCount: totalStudentCount ?? this.totalStudentCount,
+      hasMoreStudents: hasMoreStudents ?? this.hasMoreStudents,
+    );
+  }
 }

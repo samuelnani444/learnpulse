@@ -10,7 +10,10 @@ enum StudentRiskFilter {
   onTrack,
 }
 
-/// Summary row for a student enrolled in the teacher's courses.
+/// Safe summary row for a student enrolled in a teacher-owned course.
+///
+/// Production rows populate [studentId] from opaque `studentEnrollmentId` and
+/// keep [email] empty so student emails and raw user IDs are never exposed.
 @immutable
 class TeacherStudentSummary {
   const TeacherStudentSummary({
@@ -25,6 +28,12 @@ class TeacherStudentSummary {
     required this.masteryBand,
     required this.activeRecoveryTasks,
     required this.lastActiveAt,
+    this.program = '',
+    this.yearOfStudy,
+    this.isMasteryAssessed = true,
+    this.hasImprovementDelta = true,
+    this.completedReassessments = 0,
+    this.assessedConceptCount = 0,
   });
 
   final String studentId;
@@ -38,9 +47,30 @@ class TeacherStudentSummary {
   final MasteryBand masteryBand;
   final int activeRecoveryTasks;
   final DateTime lastActiveAt;
+  final String program;
+  final int? yearOfStudy;
+  final bool isMasteryAssessed;
+  final bool hasImprovementDelta;
+  final int completedReassessments;
+  final int assessedConceptCount;
 
   bool get needsAttention =>
-      masteryBand == MasteryBand.critical || masteryDeltaPercent < 0;
+      masteryBand == MasteryBand.critical ||
+      (hasImprovementDelta && masteryDeltaPercent < 0);
+
+  String get academicSummary {
+    final trimmedProgram = program.trim();
+    if (trimmedProgram.isNotEmpty && yearOfStudy != null) {
+      return '$trimmedProgram · Year $yearOfStudy';
+    }
+    if (trimmedProgram.isNotEmpty) {
+      return trimmedProgram;
+    }
+    if (yearOfStudy != null) {
+      return 'Year $yearOfStudy';
+    }
+    return '';
+  }
 
   String get initials {
     final parts = displayName
@@ -58,6 +88,24 @@ class TeacherStudentSummary {
   }
 }
 
+/// Paginated roster result returned by `teacherDashboard.getCourseStudentProgress`.
+@immutable
+class PaginatedTeacherStudents {
+  const PaginatedTeacherStudents({
+    required this.items,
+    required this.page,
+    required this.pageSize,
+    required this.totalCount,
+    required this.hasMore,
+  });
+
+  final List<TeacherStudentSummary> items;
+  final int page;
+  final int pageSize;
+  final int totalCount;
+  final bool hasMore;
+}
+
 /// Concept score inside a student's performance drill-down.
 @immutable
 class StudentConceptScore {
@@ -66,12 +114,16 @@ class StudentConceptScore {
     required this.masteryPercent,
     required this.confidencePercent,
     required this.band,
+    this.isAssessed = true,
+    this.diagnosisReason = '',
   });
 
   final String conceptTitle;
   final double masteryPercent;
   final double confidencePercent;
   final MasteryBand band;
+  final bool isAssessed;
+  final String diagnosisReason;
 }
 
 /// Recent graded assessment score inside a student's performance drill-down.
@@ -89,7 +141,7 @@ class StudentAssessmentScore {
 }
 
 /// Detailed student performance breakdown returned by
-/// `teacherRoster.getStudentPerformance(studentId, courseId)`.
+/// `teacherDashboard.getStudentCourseProgress(courseId, studentEnrollmentId)`.
 @immutable
 class StudentPerformanceDetail {
   const StudentPerformanceDetail({
@@ -101,6 +153,9 @@ class StudentPerformanceDetail {
     required this.completedRecoveryTasks,
     required this.totalRecoveryTasks,
     required this.teacherNote,
+    this.reassessmentCount = 0,
+    this.improvedConceptCount = 0,
+    this.declinedConceptCount = 0,
   });
 
   final TeacherStudentSummary student;
@@ -111,4 +166,7 @@ class StudentPerformanceDetail {
   final int completedRecoveryTasks;
   final int totalRecoveryTasks;
   final String teacherNote;
+  final int reassessmentCount;
+  final int improvedConceptCount;
+  final int declinedConceptCount;
 }

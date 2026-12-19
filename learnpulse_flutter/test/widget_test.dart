@@ -10,6 +10,7 @@ import 'package:learnpulse/core/theme/app_colors.dart';
 import 'package:learnpulse/core/theme/theme_controller.dart';
 import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
 import 'package:learnpulse/features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
+import 'package:learnpulse/features/teacher_dashboard/data/repositories/mock_teacher_dashboard_repository.dart';
 import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 import 'package:learnpulse/shared/states/empty_state_view.dart';
 import 'package:learnpulse/shared/states/error_state_view.dart';
@@ -63,6 +64,7 @@ void main() {
         themeController: themeController,
         authController: authController,
         studentDashboardRepository: MockStudentDashboardRepository(),
+        teacherDashboardRepository: MockTeacherDashboardRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -150,6 +152,7 @@ void main() {
         themeController: themeController,
         authController: authController,
         studentDashboardRepository: MockStudentDashboardRepository(),
+        teacherDashboardRepository: MockTeacherDashboardRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -181,6 +184,7 @@ void main() {
         themeController: themeController,
         authController: authController,
         studentDashboardRepository: MockStudentDashboardRepository(),
+        teacherDashboardRepository: MockTeacherDashboardRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -213,6 +217,7 @@ void main() {
         themeController: themeController,
         authController: authController,
         studentDashboardRepository: MockStudentDashboardRepository(),
+        teacherDashboardRepository: MockTeacherDashboardRepository(),
       ),
     );
     await tester.pumpAndSettle();

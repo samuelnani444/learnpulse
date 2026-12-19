@@ -25,8 +25,14 @@ class TeacherOverviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = analytics.metrics;
     final isDesktop = Breakpoints.isDesktop(context);
+    final isUnassessed =
+        !metrics.isMasteryAssessed ||
+        metrics.overallBand == MasteryBand.unassessed;
+    final hasDelta = metrics.hasImprovementDelta;
     final deltaSign = metrics.cohortMasteryDeltaPercent >= 0 ? '+' : '';
-    final deltaTrend = metrics.cohortMasteryDeltaPercent > 0
+    final deltaTrend = !hasDelta
+        ? MetricTrend.neutral
+        : metrics.cohortMasteryDeltaPercent > 0
         ? MetricTrend.up
         : metrics.cohortMasteryDeltaPercent < 0
         ? MetricTrend.down
@@ -43,31 +49,36 @@ class TeacherOverviewSection extends StatelessWidget {
             MetricTile(
               label: 'Managed Courses',
               value: '${metrics.activeCoursesCount}',
-              caption: 'Active this term',
+              caption: metrics.publishedCoursesCount > 0
+                  ? '${metrics.publishedCoursesCount} published'
+                  : 'Active this term',
               icon: Icons.library_books_outlined,
             ),
             MetricTile(
               label: 'Enrolled Students',
               value: '${metrics.totalStudentsCount}',
               caption:
-                  '${metrics.assessmentCompletionPercent.round()}% completion',
+                  '${metrics.assessmentCompletionPercent.round()}% recovery completion',
               icon: Icons.groups_outlined,
               trendLabel: 'Cohort',
               trend: MetricTrend.neutral,
             ),
             MetricTile(
               label: 'Cohort Mastery',
-              value: '${metrics.cohortAverageMasteryPercent.round()}%',
-              caption: '14-day delta',
+              value: isUnassessed
+                  ? '--'
+                  : '${metrics.cohortAverageMasteryPercent.round()}%',
+              caption: isUnassessed ? 'Not yet assessed' : 'Improvement delta',
               icon: Icons.auto_graph_outlined,
-              trendLabel:
-                  '$deltaSign${metrics.cohortMasteryDeltaPercent.toStringAsFixed(1)}%',
+              trendLabel: !hasDelta
+                  ? (isUnassessed ? 'Unassessed' : 'No delta yet')
+                  : '$deltaSign${metrics.cohortMasteryDeltaPercent.toStringAsFixed(1)}%',
               trend: deltaTrend,
             ),
             MetricTile(
               label: 'Need Attention',
               value: '${metrics.studentsRequiringAttention}',
-              caption: 'Critical or declining',
+              caption: 'Critical or active gaps',
               icon: Icons.notification_important_outlined,
               trendLabel: metrics.studentsRequiringAttention > 0
                   ? 'Review'
@@ -84,7 +95,9 @@ class TeacherOverviewSection extends StatelessWidget {
           subtitle: 'Weekly aggregate performance across selected course scope',
           trailing: MasteryBandBadge(
             band: metrics.overallBand,
-            scorePercentage: metrics.cohortAverageMasteryPercent,
+            scorePercentage: isUnassessed
+                ? null
+                : metrics.cohortAverageMasteryPercent,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

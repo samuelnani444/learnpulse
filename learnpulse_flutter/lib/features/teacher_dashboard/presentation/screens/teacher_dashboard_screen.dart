@@ -56,6 +56,15 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant TeacherDashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller &&
+        widget.controller.status == TeacherDashboardStatus.initial) {
+      widget.controller.load();
+    }
+  }
+
   Future<void> _openCourseOverview(TeacherCourseSummary course) async {
     widget.controller.loadCourseOverview(course.courseId);
     await showDialog<void>(
@@ -140,55 +149,50 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     final data = controller.data!;
     final isDesktop = Breakpoints.isDesktop(context);
 
+    final studentSection = TeacherStudentManagementSection(
+      students: controller.filteredStudents,
+      searchQuery: controller.searchQuery,
+      riskFilter: controller.riskFilter,
+      isFiltering: controller.isFilteringRoster,
+      onSearchChanged: controller.updateSearchQuery,
+      onFilterChanged: controller.updateRiskFilter,
+      onInspectStudent: _openStudentPerformance,
+      hasMoreStudents: controller.hasMoreStudents,
+      isLoadingMoreStudents: controller.isLoadingMoreStudents,
+      paginationError: controller.studentsPaginationError,
+      onLoadMoreStudents: controller.loadMoreStudents,
+    );
+
+    final analyticsSection = TeacherClassAnalyticsSection(
+      bottlenecks: data.analytics.conceptBottlenecks,
+      onOpenMaterials: () => widget.onNavigate(AppRoute.teacherMaterials),
+      onOpenDetailedAnalytics: () =>
+          widget.onNavigate(AppRoute.teacherAnalytics),
+      improvementAnalytics: data.analytics.improvementAnalytics,
+      recoveryAnalytics: data.analytics.recoveryAnalytics,
+      assessmentAnalytics: data.analytics.assessmentAnalytics,
+      recentActivities: data.analytics.recentActivities,
+      hasMoreActivities: controller.hasMoreActivities,
+      isLoadingMoreActivities: controller.isLoadingMoreActivities,
+      activitiesError: controller.activitiesPaginationError,
+      onLoadMoreActivities: controller.loadMoreCourseActivities,
+    );
+
     final mainColumns = isDesktop
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                flex: 7,
-                child: TeacherStudentManagementSection(
-                  students: controller.filteredStudents,
-                  searchQuery: controller.searchQuery,
-                  riskFilter: controller.riskFilter,
-                  isFiltering: controller.isFilteringRoster,
-                  onSearchChanged: controller.updateSearchQuery,
-                  onFilterChanged: controller.updateRiskFilter,
-                  onInspectStudent: _openStudentPerformance,
-                ),
-              ),
+              Expanded(flex: 7, child: studentSection),
               const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                flex: 5,
-                child: TeacherClassAnalyticsSection(
-                  bottlenecks: data.analytics.conceptBottlenecks,
-                  onOpenMaterials: () =>
-                      widget.onNavigate(AppRoute.teacherMaterials),
-                  onOpenDetailedAnalytics: () =>
-                      widget.onNavigate(AppRoute.teacherAnalytics),
-                ),
-              ),
+              Expanded(flex: 5, child: analyticsSection),
             ],
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TeacherClassAnalyticsSection(
-                bottlenecks: data.analytics.conceptBottlenecks,
-                onOpenMaterials: () =>
-                    widget.onNavigate(AppRoute.teacherMaterials),
-                onOpenDetailedAnalytics: () =>
-                    widget.onNavigate(AppRoute.teacherAnalytics),
-              ),
+              analyticsSection,
               const SizedBox(height: AppSpacing.md),
-              TeacherStudentManagementSection(
-                students: controller.filteredStudents,
-                searchQuery: controller.searchQuery,
-                riskFilter: controller.riskFilter,
-                isFiltering: controller.isFilteringRoster,
-                onSearchChanged: controller.updateSearchQuery,
-                onFilterChanged: controller.updateRiskFilter,
-                onInspectStudent: _openStudentPerformance,
-              ),
+              studentSection,
             ],
           );
 
@@ -299,13 +303,25 @@ class _CourseOverviewDialog extends StatelessWidget {
                             MasteryBandBadge(
                               band: overview.course.masteryBand,
                               scorePercentage:
-                                  overview.course.averageMasteryPercent,
+                                  overview.course.masteryBand ==
+                                      MasteryBand.unassessed
+                                  ? null
+                                  : overview.course.averageMasteryPercent,
                             ),
-                            Chip(
-                              label: Text(
-                                'Invite: ${overview.course.inviteCode}',
+                            if (overview.course.inviteCode.isNotEmpty)
+                              Chip(
+                                label: Text(
+                                  'Invite: ${overview.course.inviteCode}',
+                                ),
+                              )
+                            else
+                              Chip(
+                                label: Text(
+                                  overview.course.isPublished
+                                      ? 'Published'
+                                      : 'Draft',
+                                ),
                               ),
-                            ),
                           ],
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -411,7 +427,11 @@ class _StudentPerformanceDialog extends StatelessWidget {
                             MasteryBandBadge(
                               band: detail.student.masteryBand,
                               scorePercentage:
-                                  detail.student.overallMasteryPercent,
+                                  !detail.student.isMasteryAssessed ||
+                                      detail.student.masteryBand ==
+                                          MasteryBand.unassessed
+                                  ? null
+                                  : detail.student.overallMasteryPercent,
                             ),
                             Chip(
                               label: Text(
@@ -426,49 +446,68 @@ class _StudentPerformanceDialog extends StatelessWidget {
                           style: context.textStyles.titleSmall,
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        for (final concept in detail.conceptScores) ...[
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  concept.conceptTitle,
-                                  style: context.textStyles.bodySmall,
+                        if (detail.conceptScores.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text(
+                              'No concept gaps or reassessment deltas recorded yet.',
+                              style: context.textStyles.bodySmall,
+                            ),
+                          )
+                        else
+                          for (final concept in detail.conceptScores) ...[
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    concept.conceptTitle,
+                                    style: context.textStyles.bodySmall,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              MasteryBandBadge(
-                                band: concept.band,
-                                scorePercentage: concept.masteryPercent,
-                                compact: true,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                        ],
+                                const SizedBox(width: AppSpacing.xs),
+                                MasteryBandBadge(
+                                  band: concept.band,
+                                  scorePercentage:
+                                      !concept.isAssessed ||
+                                          concept.band == MasteryBand.unassessed
+                                      ? null
+                                      : concept.masteryPercent,
+                                  compact: true,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                          ],
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           'Recent Graded Assessments',
                           style: context.textStyles.titleSmall,
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        for (final asm in detail.recentAssessments)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    asm.assessmentTitle,
-                                    style: context.textStyles.bodySmall,
+                        if (detail.recentAssessments.isEmpty)
+                          Text(
+                            'No graded assessment submissions yet.',
+                            style: context.textStyles.bodySmall,
+                          )
+                        else
+                          for (final asm in detail.recentAssessments)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      asm.assessmentTitle,
+                                      style: context.textStyles.bodySmall,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  '${asm.scorePercent.round()}%',
-                                  style: context.textStyles.labelMedium,
-                                ),
-                              ],
+                                  Text(
+                                    '${asm.scorePercent.round()}%',
+                                    style: context.textStyles.labelMedium,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
                         const SizedBox(height: AppSpacing.md),
                         StatusBanner(
                           title:

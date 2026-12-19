@@ -71,7 +71,7 @@ class MockTeacherDashboardRepository implements TeacherDashboardRepository {
     if (normalizedQuery.isNotEmpty) {
       students = students.where((s) {
         return s.displayName.toLowerCase().contains(normalizedQuery) ||
-            s.email.toLowerCase().contains(normalizedQuery) ||
+            s.academicSummary.toLowerCase().contains(normalizedQuery) ||
             s.courseCode.toLowerCase().contains(normalizedQuery);
       }).toList();
     }
@@ -91,6 +91,131 @@ class MockTeacherDashboardRepository implements TeacherDashboardRepository {
             )
             .toList(),
     };
+  }
+
+  @override
+  Future<TeacherClassAnalyticsSummary> getDashboardSummary() =>
+      getClassAnalytics();
+
+  @override
+  Future<TeacherCourseSummary> getCourseAnalytics(String courseId) async {
+    final overview = await getCourseOverview(courseId);
+    return overview.course;
+  }
+
+  @override
+  Future<List<ConceptBottleneckItem>> getCourseConceptAnalytics(
+    String courseId,
+  ) async {
+    final analytics = await getClassAnalytics(courseId: courseId);
+    return analytics.conceptBottlenecks;
+  }
+
+  @override
+  Future<PaginatedTeacherStudents> getCourseStudentProgress(
+    String courseId, {
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final all = await getCourseStudents(courseId: courseId);
+    final safeStart = ((page - 1) * pageSize).clamp(0, all.length);
+    final items = all.skip(safeStart).take(pageSize).toList();
+    return PaginatedTeacherStudents(
+      items: items,
+      page: page,
+      pageSize: pageSize,
+      totalCount: all.length,
+      hasMore: safeStart + items.length < all.length,
+    );
+  }
+
+  @override
+  Future<TeacherImprovementAnalytics> getCourseImprovementAnalytics(
+    String courseId,
+  ) async {
+    final course = (await getTeacherCourses()).firstWhere(
+      (c) => c.courseId == courseId,
+      orElse: () => MockTeacherDashboardFixtures.buildCourses().first,
+    );
+    return TeacherImprovementAnalytics(
+      courseId: course.courseId,
+      courseCode: course.code,
+      totalReassessmentSessions: 4,
+      completedReassessments: 3,
+      measuredConceptCount: course.conceptCount,
+      improvedCount: 4,
+      unchangedCount: 2,
+      declinedCount: 1,
+      insufficientEvidenceCount: 1,
+      averageImprovementDelta: 6.2,
+    );
+  }
+
+  @override
+  Future<TeacherRecoveryAnalytics> getCourseRecoveryAnalytics(
+    String courseId,
+  ) async {
+    final overview = await getCourseOverview(courseId);
+    return TeacherRecoveryAnalytics(
+      courseId: overview.course.courseId,
+      courseCode: overview.course.code,
+      enrolledStudentCount: overview.course.enrolledCount,
+      studentsWithActivePlanCount: overview.activeRecoveryPlanCount,
+      totalActivePlans: overview.activeRecoveryPlanCount,
+      totalCompletedActivities: 18,
+      totalActivities: 24,
+      commonRecoveryConcepts: [overview.topBottleneckConcept],
+    );
+  }
+
+  @override
+  Future<TeacherAssessmentAnalytics> getCourseAssessmentAnalytics(
+    String courseId,
+  ) async {
+    final course = (await getTeacherCourses()).firstWhere(
+      (c) => c.courseId == courseId,
+      orElse: () => MockTeacherDashboardFixtures.buildCourses().first,
+    );
+    return TeacherAssessmentAnalytics(
+      courseId: course.courseId,
+      courseCode: course.code,
+      totalAssessments:
+          course.publishedAssessmentCount + course.pendingDraftCount,
+      publishedAssessments: course.publishedAssessmentCount,
+      draftAssessments: course.pendingDraftCount,
+      totalSubmittedAttempts: course.enrolledCount,
+      averageScorePercent: course.averageMasteryPercent,
+      diagnosticCount: 1,
+      practiceCount: course.publishedAssessmentCount - 1,
+      reassessmentCount: 1,
+    );
+  }
+
+  @override
+  Future<PaginatedCourseActivities> getRecentCourseActivities(
+    String courseId, {
+    int limit = 10,
+    int offset = 0,
+  }) async {
+    final now = DateTime.now();
+    final items = [
+      TeacherCourseActivity(
+        id: 'mock-act-1',
+        typeLabel: 'Assessment',
+        title: 'Submitted cohort diagnostic quiz',
+        courseCode: courseId.toUpperCase(),
+        occurredAt: now.subtract(const Duration(hours: 3)),
+        outcomeSummary: 'Cohort activity sample',
+      ),
+    ];
+    final safeOffset = offset.clamp(0, items.length);
+    return PaginatedCourseActivities(
+      items: items.skip(safeOffset).take(limit).toList(),
+      limit: limit,
+      offset: safeOffset,
+      totalCount: items.length,
+      hasMore: false,
+    );
   }
 
   @override

@@ -142,7 +142,9 @@ class _TeacherCourseCard extends StatelessWidget {
                 ),
                 MasteryBandBadge(
                   band: course.masteryBand,
-                  scorePercentage: course.averageMasteryPercent,
+                  scorePercentage: course.masteryBand == MasteryBand.unassessed
+                      ? null
+                      : course.averageMasteryPercent,
                   compact: true,
                 ),
               ],
@@ -193,7 +195,9 @@ class _TeacherCourseCard extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 Text(
-                  'Code: ${course.inviteCode}',
+                  course.inviteCode.isNotEmpty
+                      ? 'Code: ${course.inviteCode}'
+                      : '${course.termLabel} · ${course.subjectCount} subjects',
                   style: context.textStyles.labelSmall,
                 ),
                 TextButton(

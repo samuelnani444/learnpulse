@@ -21,6 +21,10 @@ class TeacherStudentManagementSection extends StatefulWidget {
     required this.onSearchChanged,
     required this.onFilterChanged,
     required this.onInspectStudent,
+    this.hasMoreStudents = false,
+    this.isLoadingMoreStudents = false,
+    this.paginationError,
+    this.onLoadMoreStudents,
   });
 
   final List<TeacherStudentSummary> students;
@@ -30,6 +34,10 @@ class TeacherStudentManagementSection extends StatefulWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<StudentRiskFilter> onFilterChanged;
   final ValueChanged<TeacherStudentSummary> onInspectStudent;
+  final bool hasMoreStudents;
+  final bool isLoadingMoreStudents;
+  final String? paginationError;
+  final VoidCallback? onLoadMoreStudents;
 
   @override
   State<TeacherStudentManagementSection> createState() =>
@@ -85,7 +93,7 @@ class _TeacherStudentManagementSectionState
                   controller: _searchController,
                   onChanged: widget.onSearchChanged,
                   decoration: InputDecoration(
-                    hintText: 'Search student name, email, or course',
+                    hintText: 'Search student name, program, or course',
                     prefixIcon: const Icon(Icons.search, size: 19),
                     suffixIcon: widget.searchQuery.isNotEmpty
                         ? IconButton(
@@ -134,6 +142,7 @@ class _TeacherStudentManagementSectionState
             )
           else
             Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < widget.students.length; i++) ...[
                   if (i > 0) Divider(color: colors.border),
@@ -141,6 +150,40 @@ class _TeacherStudentManagementSectionState
                     student: widget.students[i],
                     onInspect: () =>
                         widget.onInspectStudent(widget.students[i]),
+                  ),
+                ],
+                if (widget.paginationError != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    widget.paginationError!,
+                    style: context.textStyles.bodySmall?.copyWith(
+                      color: colors.danger,
+                    ),
+                  ),
+                ],
+                if (widget.hasMoreStudents &&
+                    widget.onLoadMoreStudents != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey('teacher_load_more_students_button'),
+                      onPressed: widget.isLoadingMoreStudents
+                          ? null
+                          : widget.onLoadMoreStudents,
+                      icon: widget.isLoadingMoreStudents
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.expand_more, size: 18),
+                      label: Text(
+                        widget.isLoadingMoreStudents
+                            ? 'Loading more students...'
+                            : 'Load more students',
+                      ),
+                    ),
                   ),
                 ],
               ],
@@ -233,7 +276,11 @@ class _StudentRosterRow extends StatelessWidget {
                         ),
                         MasteryBandBadge(
                           band: student.masteryBand,
-                          scorePercentage: student.overallMasteryPercent,
+                          scorePercentage:
+                              !student.isMasteryAssessed ||
+                                  student.masteryBand == MasteryBand.unassessed
+                              ? null
+                              : student.overallMasteryPercent,
                           compact: true,
                         ),
                       ],
@@ -241,7 +288,9 @@ class _StudentRosterRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${student.courseCode} · ${student.email}',
+                    student.academicSummary.isNotEmpty
+                        ? '${student.courseCode} · ${student.academicSummary}'
+                        : student.courseCode,
                     style: context.textStyles.bodySmall,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -259,17 +308,21 @@ class _StudentRosterRow extends StatelessWidget {
                           runSpacing: 2,
                           children: [
                             Text(
-                              'Progress ${student.completionPercent.round()}%',
+                              'Recovery ${student.completionPercent.round()}%',
                               style: context.textStyles.bodySmall,
                             ),
                             Text(
-                              '$deltaSign${student.masteryDeltaPercent.toStringAsFixed(1)}% trend',
+                              student.hasImprovementDelta
+                                  ? '$deltaSign${student.masteryDeltaPercent.toStringAsFixed(1)}% trend'
+                                  : 'No delta yet',
                               style: context.textStyles.labelSmall?.copyWith(
-                                color: deltaColor,
+                                color: student.hasImprovementDelta
+                                    ? deltaColor
+                                    : colors.textMuted,
                               ),
                             ),
                             Text(
-                              '${student.activeRecoveryTasks} recovery tasks',
+                              '${student.activeRecoveryTasks} active gaps',
                               style: context.textStyles.bodySmall,
                             ),
                           ],
