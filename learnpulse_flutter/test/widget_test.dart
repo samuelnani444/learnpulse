@@ -1,15 +1,43 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter_test/flutter_test.dart';
-//
-// import 'package:learnpulse/main.dart';
+// Serverpod's Flutter packages still build on package:flutter/material.dart.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:learnpulse/screens/greetings_screen.dart';
 
 void main() {
-  // Add your app tests here
+  testWidgets('ResultDisplay shows placeholder when empty', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ResultDisplay(),
+        ),
+      ),
+    );
+
+    expect(find.text('No server response yet.'), findsOneWidget);
+  });
+
+  testWidgets('ResultDisplay shows server result message', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ResultDisplay(resultMessage: 'Hello Bob'),
+        ),
+      ),
+    );
+
+    expect(find.text('Hello Bob'), findsOneWidget);
+  });
+
+  testWidgets('ResultDisplay shows error message', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ResultDisplay(errorMessage: 'Unauthorized'),
+        ),
+      ),
+    );
+
+    expect(find.text('Unauthorized'), findsOneWidget);
+  });
 }

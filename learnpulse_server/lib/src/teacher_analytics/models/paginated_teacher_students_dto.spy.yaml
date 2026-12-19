@@ -1,0 +1,8 @@
+### Paginated list of enrolled student progress summaries for a teacher course.
+class: PaginatedTeacherStudentsDto
+fields:
+  items: List<TeacherStudentRowDto>
+  page: int
+  pageSize: int
+  totalCount: int
+  hasMore: bool

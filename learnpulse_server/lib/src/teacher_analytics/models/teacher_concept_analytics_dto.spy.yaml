@@ -1,0 +1,16 @@
+### Per-concept analytics for a teacher-owned course distinguishing assessed
+### evidence from unassessed students.
+class: TeacherConceptAnalyticsDto
+fields:
+  conceptId: String
+  conceptName: String
+  assessedStudentCount: int
+  masteredCount: int
+  proficientCount: int
+  developingCount: int
+  criticalCount: int
+  unassessedStudentCount: int
+  averageMasteryPercent: double?
+  activeGapCount: int
+  prerequisiteRelatedGapCount: int
+  averageImprovementDelta: double?

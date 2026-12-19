@@ -1,0 +1,12 @@
+### Progress snapshot returned when querying or updating a recovery plan.
+class: RecoveryProgressDto
+fields:
+  planId: String
+  status: RecoveryPlanStatus
+  totalActivityCount: int
+  completedActivityCount: int
+  pendingActivityCount: int
+  progressPercent: double
+  estimatedRemainingMinutes: int
+  nextActivityTitle: String?
+  completedAt: DateTime?

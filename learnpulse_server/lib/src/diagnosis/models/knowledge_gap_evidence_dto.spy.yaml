@@ -1,0 +1,8 @@
+### Client-safe evidence summary supporting a knowledge gap diagnosis.
+class: KnowledgeGapEvidenceDto
+fields:
+  evidenceType: GapEvidenceType
+  description: String
+  evidenceTimestamp: DateTime
+  hasMasterySnapshot: bool
+  hasAttemptEvidence: bool

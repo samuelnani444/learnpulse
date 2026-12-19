@@ -1,0 +1,7 @@
+### Machine-readable error reasons for teacher dashboard and analytics endpoints.
+enum: TeacherAnalyticsErrorReason
+serialized: byName
+values:
+  - forbidden
+  - notFound
+  - invalidInput

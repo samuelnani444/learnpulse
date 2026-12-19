@@ -1,0 +1,22 @@
+### Client-safe summary of a student's recovery plan.
+###
+### Intentionally omits `studentAuthUserId` and internal diagnosis fingerprints.
+class: RecoveryPlanSummaryDto
+fields:
+  planId: String
+  courseId: String
+  courseCode: String
+  title: String
+  description: String
+  status: RecoveryPlanStatus
+  diagnosisVersion: String
+  planGenerationVersion: String
+  aiEnriched: bool
+  totalActivityCount: int
+  completedActivityCount: int
+  progressPercent: double
+  estimatedTotalMinutes: int
+  createdAt: DateTime
+  updatedAt: DateTime
+  startedAt: DateTime?
+  completedAt: DateTime?

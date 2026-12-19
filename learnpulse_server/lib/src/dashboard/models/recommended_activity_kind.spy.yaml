@@ -1,0 +1,7 @@
+### Category of recommended learning action surfaced on the dashboard.
+enum: RecommendedActivityKind
+serialized: byName
+values:
+  - practiceQuiz
+  - conceptReview
+  - prerequisiteRecovery

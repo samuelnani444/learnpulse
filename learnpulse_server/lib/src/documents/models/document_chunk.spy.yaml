@@ -1,0 +1,22 @@
+### Server-only text chunk extracted from a [CourseDocument] with page bounds.
+class: DocumentChunk
+serverOnly: true
+table: document_chunk
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  document: CourseDocument?, relation(onDelete=Cascade)
+  course: Course?, relation(onDelete=Cascade)
+
+  chunkIndex: int
+  startPage: int
+  endPage: int
+  extractedText: String
+  createdAt: DateTime, default=now
+
+indexes:
+  document_chunk_doc_index_unique_idx:
+    fields: documentId, chunkIndex
+    unique: true
+  document_chunk_course_doc_idx:
+    fields: courseId, documentId

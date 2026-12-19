@@ -1,0 +1,21 @@
+### Server-only evidence item linking a [KnowledgeGap] to persisted mastery or
+### assessment attempt records.
+class: KnowledgeGapEvidence
+serverOnly: true
+table: knowledge_gap_evidence
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  knowledgeGap: KnowledgeGap?, relation(onDelete=Cascade)
+  masterySnapshot: MasterySnapshot?, relation(optional, onDelete=SetNull)
+  relatedAttempt: AssessmentAttempt?, relation(optional, onDelete=SetNull)
+  concept: Concept?, relation(onDelete=Cascade)
+
+  evidenceType: GapEvidenceType
+  description: String
+  evidenceTimestamp: DateTime
+  createdAt: DateTime, default=now
+
+indexes:
+  knowledge_gap_evidence_gap_idx:
+    fields: knowledgeGapId

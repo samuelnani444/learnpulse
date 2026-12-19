@@ -1,0 +1,20 @@
+### Server-only target concept included in a [ReassessmentSession] with its
+### persisted baseline snapshot and post-reassessment snapshot references.
+class: ReassessmentConcept
+serverOnly: true
+table: reassessment_concept
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  reassessmentSession: ReassessmentSession?, relation(onDelete=Cascade)
+  concept: Concept?, relation(onDelete=Cascade)
+  baselineSnapshot: MasterySnapshot?, relation(optional, onDelete=SetNull)
+  reassessmentSnapshot: MasterySnapshot?, relation(optional, onDelete=SetNull)
+
+  baselineMasteryPercent: double
+  targetOrder: int
+
+indexes:
+  reassessment_concept_unique_idx:
+    fields: reassessmentSessionId, conceptId
+    unique: true

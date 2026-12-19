@@ -1,0 +1,8 @@
+### Deterministic classification of mastery change between baseline and reassessment.
+enum: ImprovementCategory
+serialized: byName
+values:
+  - improved
+  - unchanged
+  - declined
+  - insufficientEvidence

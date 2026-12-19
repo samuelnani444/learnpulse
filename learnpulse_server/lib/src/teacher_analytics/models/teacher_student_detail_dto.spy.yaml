@@ -1,0 +1,12 @@
+### Authorized student progress detail scoped to a teacher-owned course.
+class: TeacherStudentDetailDto
+fields:
+  student: TeacherStudentRowDto
+  institution: String?
+  courseId: String
+  courseCode: String
+  recentAttempts: List<AttemptSummaryDto>
+  activeGaps: List<KnowledgeGapDto>
+  recoveryPlans: List<RecoveryPlanSummaryDto>
+  reassessments: List<ReassessmentSummaryDto>
+  improvements: List<ConceptImprovementDto>

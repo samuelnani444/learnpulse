@@ -1,0 +1,7 @@
+### Category of assessment controlling weighting and reassessment eligibility.
+enum: AssessmentType
+serialized: byName
+values:
+  - diagnostic
+  - practice
+  - reassessment

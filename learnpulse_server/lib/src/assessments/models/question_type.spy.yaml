@@ -1,0 +1,6 @@
+### Supported deterministically auto-gradable question formats.
+enum: QuestionType
+serialized: byName
+values:
+  - multipleChoice
+  - trueFalse

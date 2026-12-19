@@ -10,15 +10,39 @@ void main() {
   // `serverpod generate` to update the test tools code.
   // Refer to the docs for more information on how to use the test helper.
   withServerpod('Given Greeting endpoint', (sessionBuilder, endpoints) {
-    test(
-      'when calling `hello` with name then returned greeting includes name',
-      () async {
-        // Call the endpoint method by using the `endpoints` parameter and
-        // pass `sessionBuilder` as a first argument. Refer to the docs on
-        // how to use the `sessionBuilder` to set up different test scenarios.
-        final greeting = await endpoints.greeting.hello(sessionBuilder, 'Bob');
-        expect(greeting.message, 'Hello Bob');
-      },
-    );
+    const testUserId = '550e8400-e29b-41d4-a716-446655440000';
+
+    group('when authenticated', () {
+      final authenticatedSession = sessionBuilder.copyWith(
+        authentication: AuthenticationOverride.authenticationInfo(
+          testUserId,
+          {},
+        ),
+      );
+
+      test(
+        'when calling `hello` with name then returned greeting includes name',
+        () async {
+          final greeting = await endpoints.greeting.hello(
+            authenticatedSession,
+            'Bob',
+          );
+          expect(greeting.message, 'Hello Bob');
+        },
+      );
+    });
+
+    group('when unauthenticated', () {
+      final unauthenticatedSession = sessionBuilder.copyWith(
+        authentication: AuthenticationOverride.unauthenticated(),
+      );
+
+      test('when calling `hello` then throws unauthenticated', () async {
+        await expectLater(
+          endpoints.greeting.hello(unauthenticatedSession, 'Bob'),
+          throwsA(isA<ServerpodUnauthenticatedException>()),
+        );
+      });
+    });
   });
 }

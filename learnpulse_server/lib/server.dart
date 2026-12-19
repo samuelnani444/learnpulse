@@ -4,7 +4,9 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
+import 'src/auth/app_scopes.dart';
 import 'src/cache_busting.dart';
+import 'src/generated/protocol.dart';
 import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 
@@ -33,6 +35,39 @@ void run(List<String> args) async {
         appDisplayName: 'learnpulse',
       ),
     ],
+    authUsersConfig: AuthUsersConfig(
+      onBeforeAuthUserCreated:
+          (session, scopes, blocked, {required transaction}) async {
+            // Every newly registered user defaults to the least-privileged
+            // `student` scope so initial JWTs never carry escalated roles.
+            // If conflicting role scopes are passed internally, normalize to
+            // a single `student` scope so scopes and `app_user.role` stay aligned.
+            final nextScopeNames = scopes.map((s) => s.name).nonNulls.toSet();
+            final matchingRoles = nextScopeNames
+                .where(AppScopes.roleScopeNames.contains)
+                .toSet();
+            final effectiveScopes = matchingRoles.length == 1
+                ? scopes
+                : AppScopes.replaceRoleScope(nextScopeNames, AppRole.student);
+            return (scopes: effectiveScopes, blocked: blocked);
+          },
+      onAfterAuthUserCreated:
+          (session, authUser, {required transaction}) async {
+            // Provision the paired server-only `app_user` row atomically inside
+            // the same transaction that created the `AuthUser`.
+            final now = DateTime.now().toUtc();
+            await AppUser.db.insertRow(
+              session,
+              AppUser(
+                authUserId: authUser.id,
+                role: AppScopes.roleFromScopeNames(authUser.scopeNames),
+                createdAt: now,
+                updatedAt: now,
+              ),
+              transaction: transaction,
+            );
+          },
+    ),
   );
 
   // Serve all files in the web/static relative directory under /web.

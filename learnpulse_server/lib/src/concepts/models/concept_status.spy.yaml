@@ -1,0 +1,7 @@
+### Teacher review lifecycle for extracted concepts.
+enum: ConceptStatus
+serialized: byName
+values:
+  - draft
+  - approved
+  - rejected

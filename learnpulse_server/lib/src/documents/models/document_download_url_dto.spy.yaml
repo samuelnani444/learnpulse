@@ -1,0 +1,6 @@
+### Short-lived signed download URL for an authorized private document.
+class: DocumentDownloadUrlDto
+fields:
+  documentId: String
+  url: String
+  expiresInSeconds: int

@@ -1,0 +1,23 @@
+### Server-only directed prerequisite edge in a course's concept DAG.
+###
+### `prerequisiteConceptId` must be learned before `conceptId`.
+class: ConceptPrerequisite
+serverOnly: true
+table: concept_prerequisite
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  concept: Concept?, relation(onDelete=Cascade)
+  prerequisiteConcept: Concept?, relation(onDelete=Cascade)
+
+  rationale: String?
+  createdByAi: bool, default=false
+  createdAt: DateTime, default=now
+
+indexes:
+  concept_prereq_unique_idx:
+    fields: conceptId, prerequisiteConceptId
+    unique: true
+  concept_prereq_course_idx:
+    fields: courseId

@@ -1,0 +1,35 @@
+### Server-only reusable question grounded in an approved concept and source chunk.
+###
+### Answer keys (`correctBooleanAnswer`, `QuestionOption.isCorrect`) and
+### `explanation` remain strictly server-only until after attempt submission.
+class: Question
+serverOnly: true
+table: question
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  concept: Concept?, relation(optional, onDelete=SetNull)
+  sourceChunk: DocumentChunk?, relation(optional, onDelete=SetNull)
+  sourceDocument: CourseDocument?, relation(optional, onDelete=SetNull)
+  sourcePageNumber: int?
+
+  type: QuestionType
+  questionText: String
+  difficulty: DifficultyLevel, default=medium
+  marks: double, default=1.0
+  correctBooleanAnswer: bool?
+  explanation: String
+  fingerprint: String
+
+  createdByAi: bool, default=false
+  modelName: String?
+  promptVersion: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  question_course_fingerprint_unique_idx:
+    fields: courseId, fingerprint
+    unique: true
+  question_course_concept_idx:
+    fields: courseId, conceptId

@@ -1,0 +1,17 @@
+### Client-safe concept-level mastery improvement measurement.
+###
+### Intentionally omits `studentAuthUserId` and internal snapshot IDs.
+class: ConceptImprovementDto
+fields:
+  courseId: String
+  courseCode: String
+  conceptId: String
+  conceptName: String
+  baselineMasteryPercent: double?
+  reassessmentMasteryPercent: double?
+  improvementDelta: double?
+  baselineBand: MasteryBand
+  reassessmentBand: MasteryBand
+  category: ImprovementCategory
+  algorithmVersion: String
+  recordedAt: DateTime

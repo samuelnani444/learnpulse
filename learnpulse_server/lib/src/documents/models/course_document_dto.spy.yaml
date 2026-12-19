@@ -1,0 +1,15 @@
+### Client-safe document metadata omitting internal storage paths and user IDs.
+class: CourseDocumentDto
+fields:
+  documentId: String
+  courseId: String
+  subjectId: String?
+  fileName: String
+  fileSizeBytes: int
+  pageCount: int?
+  status: DocumentStatus
+  errorCode: String?
+  errorMessage: String?
+  chunkCount: int
+  createdAt: DateTime
+  updatedAt: DateTime

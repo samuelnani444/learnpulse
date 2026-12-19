@@ -1,0 +1,7 @@
+### Estimated concept difficulty level used in extraction and mastery weighting.
+enum: DifficultyLevel
+serialized: byName
+values:
+  - easy
+  - medium
+  - hard

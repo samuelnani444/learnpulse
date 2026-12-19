@@ -1,0 +1,8 @@
+### Severity level for an identified knowledge gap.
+enum: GapSeverity
+serialized: byName
+values:
+  - critical
+  - high
+  - medium
+  - low

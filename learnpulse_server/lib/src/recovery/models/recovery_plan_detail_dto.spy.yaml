@@ -1,0 +1,5 @@
+### Detailed recovery plan including ordered activities.
+class: RecoveryPlanDetailDto
+fields:
+  plan: RecoveryPlanSummaryDto
+  activities: List<RecoveryActivityDto>

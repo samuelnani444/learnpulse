@@ -1,0 +1,6 @@
+### Lifecycle state of a student's enrollment in a course.
+enum: EnrollmentStatus
+serialized: byName
+values:
+  - active
+  - withdrawn

@@ -1,0 +1,29 @@
+### Server-only assessment record owned by a course teacher.
+class: Assessment
+serverOnly: true
+table: assessment
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  subject: Subject?, relation(optional, onDelete=SetNull)
+  teacherAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+
+  title: String
+  description: String?
+  type: AssessmentType
+  status: AssessmentStatus, default=draft
+  totalMarks: double, default=0.0
+  timeLimitMinutes: int?
+  dueAt: DateTime?
+  questionCount: int, default=0
+
+  createdAt: DateTime, default=now
+  publishedAt: DateTime?
+  updatedAt: DateTime, default=now
+
+indexes:
+  assessment_course_status_idx:
+    fields: courseId, status
+  assessment_course_type_idx:
+    fields: courseId, type

@@ -1,0 +1,13 @@
+### Course-level assessment participation and performance summary.
+class: TeacherAssessmentAnalyticsDto
+fields:
+  courseId: String
+  courseCode: String
+  totalAssessments: int
+  publishedAssessments: int
+  draftAssessments: int
+  totalSubmittedAttempts: int
+  averageScorePercent: double?
+  diagnosticCount: int
+  practiceCount: int
+  reassessmentCount: int

@@ -1,0 +1,5 @@
+### Post-submission graded attempt summary and per-question explanations.
+class: AttemptResultDto
+fields:
+  attempt: AttemptSummaryDto
+  answers: List<GradedAnswerDto>

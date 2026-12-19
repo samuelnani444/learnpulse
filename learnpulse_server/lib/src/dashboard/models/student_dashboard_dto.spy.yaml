@@ -1,0 +1,14 @@
+### Composite Student Dashboard payload aligned with `student_dashboard_contracts.md`.
+###
+### `profile` is nullable so newly authenticated students who have not yet
+### completed onboarding receive a truthful empty dashboard instead of an error.
+class: StudentDashboardDto
+fields:
+  profile: StudentProfileDto?
+  overview: LearningOverviewMetricsDto
+  enrolledCourses: List<EnrolledCourseSummaryDto>
+  upcomingAssessments: List<UpcomingAssessmentDto>
+  recentActivities: List<LearningActivityDto>
+  weakConcepts: List<WeakConceptItemDto>
+  recommendations: List<RecommendedActivityDto>
+  progressTrends: List<ProgressTrendPointDto>

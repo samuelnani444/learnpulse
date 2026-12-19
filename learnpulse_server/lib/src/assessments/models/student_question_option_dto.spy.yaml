@@ -1,0 +1,6 @@
+### Student-safe multiple-choice option omitting `isCorrect`.
+class: StudentQuestionOptionDto
+fields:
+  optionId: String
+  optionText: String
+  optionOrder: int

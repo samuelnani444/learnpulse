@@ -1,0 +1,9 @@
+### Lifecycle status for a personalized recovery plan.
+enum: RecoveryPlanStatus
+serialized: byName
+values:
+  - draft
+  - active
+  - completed
+  - superseded
+  - cancelled

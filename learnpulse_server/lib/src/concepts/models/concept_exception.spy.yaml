@@ -1,0 +1,5 @@
+### Typed exception returned by concept and prerequisite graph endpoints.
+exception: ConceptException
+fields:
+  reason: ConceptErrorReason
+  message: String

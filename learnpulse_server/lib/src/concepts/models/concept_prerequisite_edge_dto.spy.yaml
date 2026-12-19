@@ -1,0 +1,8 @@
+### Directed prerequisite edge between two concepts in the same course.
+class: ConceptPrerequisiteEdgeDto
+fields:
+  edgeId: String
+  courseId: String
+  conceptId: String
+  prerequisiteConceptId: String
+  rationale: String?

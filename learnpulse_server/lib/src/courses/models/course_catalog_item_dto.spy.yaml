@@ -1,0 +1,10 @@
+### Published course catalog entry returned by `course.listAvailableCourses`.
+class: CourseCatalogItemDto
+fields:
+  courseId: String
+  code: String
+  title: String
+  description: String?
+  instructorName: String
+  subjectCount: int
+  isEnrolled: bool

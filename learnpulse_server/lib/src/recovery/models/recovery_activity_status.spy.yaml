@@ -1,0 +1,8 @@
+### Completion status for an individual recovery activity.
+enum: RecoveryActivityStatus
+serialized: byName
+values:
+  - pending
+  - inProgress
+  - completed
+  - skipped

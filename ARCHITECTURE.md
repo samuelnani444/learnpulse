@@ -1,6 +1,6 @@
 # LearnPulse — System Architecture
 
-> **Status:** Architecture baseline (pre-implementation).  
+> **Status:** Backend Milestones 3.1–3.12 implemented on `backend-development` (integration tests pending Linux CI; production domains/secrets/storage pending deployment).
 > **Project Stack:** Serverpod `4.2.0` · PostgreSQL · Flutter Web (target: Flutter `3.50.3` / Dart `3.14.3`) · Gemini API (backend-only).
 
 ---

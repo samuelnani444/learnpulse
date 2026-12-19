@@ -1,0 +1,20 @@
+### Course-wide analytics summary for the owning teacher.
+class: TeacherCourseAnalyticsDto
+fields:
+  courseId: String
+  courseCode: String
+  title: String
+  enrolledStudentCount: int
+  assessedStudentCount: int
+  unassessedStudentCount: int
+  assessmentCount: int
+  completedAttemptCount: int
+  averageAssessmentScorePercent: double?
+  averageMasteryPercent: double?
+  bandDistribution: Map<String, int>
+  activeGapCount: int
+  recoveryCompletionPercent: double
+  completedReassessments: int
+  averageImprovementDelta: double?
+  weakestConceptNames: List<String>
+  lastUpdatedAt: DateTime?

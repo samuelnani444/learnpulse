@@ -1,0 +1,19 @@
+### Server-only auditable completion evidence for a [RecoveryActivity].
+class: RecoveryActivityEvidence
+serverOnly: true
+table: recovery_activity_evidence
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  recoveryActivity: RecoveryActivity?, relation(onDelete=Cascade)
+  relatedDocument: CourseDocument?, relation(optional, onDelete=SetNull)
+  relatedDocumentChunk: DocumentChunk?, relation(optional, onDelete=SetNull)
+  relatedAssessment: Assessment?, relation(optional, onDelete=SetNull)
+  relatedAttempt: AssessmentAttempt?, relation(optional, onDelete=SetNull)
+
+  completionNote: String
+  completedAt: DateTime, default=now
+
+indexes:
+  recovery_activity_evidence_activity_idx:
+    fields: recoveryActivityId

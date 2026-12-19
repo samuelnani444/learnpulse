@@ -1,0 +1,17 @@
+### Safe summary row for a student enrolled in a teacher-owned course.
+###
+### Uses opaque `studentEnrollmentId` instead of exposing raw `authUserId`.
+class: TeacherStudentRowDto
+fields:
+  studentEnrollmentId: String
+  displayName: String
+  program: String?
+  yearOfStudy: int?
+  enrollmentStatus: EnrollmentStatus
+  assessedConceptCount: int
+  averageMasteryPercent: double?
+  overallBand: MasteryBand
+  activeGapCount: int
+  activeRecoveryProgressPercent: double
+  completedReassessments: int
+  averageImprovementDelta: double?

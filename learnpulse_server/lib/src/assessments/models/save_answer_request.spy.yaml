@@ -1,0 +1,5 @@
+### Student answer payload. Never accepts correctness flags or awarded marks.
+class: SaveAnswerRequest
+fields:
+  selectedOptionId: String?
+  selectedBoolean: bool?

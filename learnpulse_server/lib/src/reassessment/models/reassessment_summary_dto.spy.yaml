@@ -1,0 +1,19 @@
+### Client-safe summary of a student's reassessment session.
+###
+### Intentionally omits `studentAuthUserId` and internal fingerprints.
+class: ReassessmentSummaryDto
+fields:
+  reassessmentId: String
+  courseId: String
+  courseCode: String
+  assessmentId: String?
+  attemptId: String?
+  title: String
+  status: ReassessmentStatus
+  targetConceptCount: int
+  questionCount: int
+  planningVersion: String
+  createdAt: DateTime
+  updatedAt: DateTime
+  submittedAt: DateTime?
+  evaluatedAt: DateTime?

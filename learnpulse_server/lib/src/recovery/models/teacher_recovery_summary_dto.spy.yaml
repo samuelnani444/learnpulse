@@ -1,0 +1,12 @@
+### Anonymized course-level recovery plan analytics for the owning teacher.
+class: TeacherRecoverySummaryDto
+fields:
+  courseId: String
+  courseCode: String
+  enrolledStudentCount: int
+  studentsWithActivePlanCount: int
+  totalActivePlans: int
+  totalCompletedActivities: int
+  totalActivities: int
+  commonRecoveryConcepts: List<String>
+  lastUpdatedAt: DateTime?

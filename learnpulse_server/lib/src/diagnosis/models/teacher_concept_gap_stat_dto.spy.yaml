@@ -1,0 +1,11 @@
+### Anonymized per-concept knowledge gap counts for a teacher's course.
+class: TeacherConceptGapStatDto
+fields:
+  conceptId: String
+  conceptName: String
+  affectedStudentCount: int
+  criticalCount: int
+  highCount: int
+  mediumCount: int
+  lowCount: int
+  prerequisiteRelatedCount: int

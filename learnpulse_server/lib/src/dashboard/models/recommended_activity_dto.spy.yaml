@@ -1,0 +1,12 @@
+### Recommended next learning action surfaced on the Student Dashboard.
+class: RecommendedActivityDto
+fields:
+  id: String
+  title: String
+  conceptName: String
+  courseCode: String
+  kind: RecommendedActivityKind
+  priority: RecommendationPriority
+  estimatedMinutes: int
+  rationale: String
+  actionLabel: String

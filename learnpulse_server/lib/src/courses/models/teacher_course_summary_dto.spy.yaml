@@ -1,0 +1,13 @@
+### Teacher-facing summary for a course owned by the authenticated teacher.
+class: TeacherCourseSummaryDto
+fields:
+  courseId: String
+  code: String
+  title: String
+  description: String?
+  instructorName: String
+  isPublished: bool
+  subjectCount: int
+  activeEnrollmentCount: int
+  createdAt: DateTime
+  updatedAt: DateTime

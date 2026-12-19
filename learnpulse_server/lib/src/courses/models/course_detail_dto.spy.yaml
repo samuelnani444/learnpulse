@@ -1,0 +1,8 @@
+### Detailed course overview aligned with the Student Dashboard frontend contract.
+class: CourseDetailDto
+fields:
+  course: EnrolledCourseSummaryDto
+  description: String
+  conceptHighlights: List<String>
+  recentMilestone: String
+  activeRecoveryTaskCount: int

@@ -1,0 +1,12 @@
+### Upcoming or active assessment preview shown on the Student Dashboard.
+class: UpcomingAssessmentDto
+fields:
+  assessmentId: String
+  title: String
+  courseId: String
+  courseCode: String
+  courseTitle: String
+  dueAt: DateTime
+  status: AssessmentScheduleStatus
+  questionCount: int
+  estimatedMinutes: int

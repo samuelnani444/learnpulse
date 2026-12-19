@@ -1,0 +1,11 @@
+### Client-facing representation of a subject belonging to a course.
+class: SubjectDto
+fields:
+  subjectId: String
+  courseId: String
+  code: String
+  title: String
+  description: String?
+  sortOrder: int
+  createdAt: DateTime
+  updatedAt: DateTime

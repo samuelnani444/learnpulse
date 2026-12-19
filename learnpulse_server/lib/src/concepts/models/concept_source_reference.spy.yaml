@@ -1,0 +1,21 @@
+### Server-only grounding link between a [Concept] and a persisted [DocumentChunk].
+class: ConceptSourceReference
+serverOnly: true
+table: concept_source_reference
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  concept: Concept?, relation(onDelete=Cascade)
+  document: CourseDocument?, relation(onDelete=Cascade)
+  chunk: DocumentChunk?, relation(onDelete=Cascade)
+
+  pageNumber: int
+  excerpt: String?
+  createdAt: DateTime, default=now
+
+indexes:
+  concept_source_ref_unique_idx:
+    fields: conceptId, chunkId
+    unique: true
+  concept_source_ref_doc_idx:
+    fields: documentId

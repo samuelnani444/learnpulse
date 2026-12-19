@@ -1,0 +1,10 @@
+### Safe error reasons returned by course and enrollment endpoints.
+enum: CourseErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - notFound
+  - alreadyExists
+  - forbidden
+  - unpublished
+  - invalidState

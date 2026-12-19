@@ -1,0 +1,5 @@
+### Typed exception returned for assessment validation, state, or auth errors.
+exception: AssessmentException
+fields:
+  reason: AssessmentErrorReason
+  message: String

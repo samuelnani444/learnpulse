@@ -46,8 +46,8 @@ sessionLogs:
   consoleEnabled: true
 # consoleLogFormat: json # Defaults to "json", options are "text" or "json"
 
-#futureCall:
-#  enabled: true # Defaults to true, set to false to disable scheduling and running future calls
-#  executionEnabled: true # Defaults to true
-#  concurrencyLimit: 1 # Defaults to 1, a negative or null value removes the limit
-#  scanInterval: 5000 # Unit in milliseconds, defaults to 5000
+futureCall:
+  enabled: true
+  executionEnabled: true
+  concurrencyLimit: 2
+  scanInterval: 5000 # Unit in milliseconds

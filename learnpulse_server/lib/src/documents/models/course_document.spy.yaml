@@ -1,0 +1,34 @@
+### Server-only record of a privately stored course PDF and its ingestion state.
+class: CourseDocument
+serverOnly: true
+table: course_document
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  subject: Subject?, relation(optional, onDelete=SetNull)
+  uploadedByAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+
+  originalFileName: String
+  storagePath: String
+  mimeType: String
+  fileSizeBytes: int
+  sha256Hex: String
+  pageCount: int?
+
+  status: DocumentStatus, default=pendingUpload
+  errorCode: String?
+  errorMessage: String?
+  processingAttempts: int, default=0
+
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  course_document_storage_path_unique_idx:
+    fields: storagePath
+    unique: true
+  course_document_course_status_idx:
+    fields: courseId, status
+  course_document_course_sha256_idx:
+    fields: courseId, sha256Hex

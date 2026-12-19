@@ -1,0 +1,25 @@
+### Server-only subject belonging to a course.
+class: Subject
+serverOnly: true
+table: subject
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### The parent [Course] owning this subject.
+  course: Course?, relation(onDelete=Cascade)
+
+  ### Normalized uppercase subject code unique within the course.
+  code: String
+
+  title: String
+  description: String?
+  sortOrder: int, default=0
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  subject_course_code_unique_idx:
+    fields: courseId, code
+    unique: true
+  subject_course_order_idx:
+    fields: courseId, sortOrder

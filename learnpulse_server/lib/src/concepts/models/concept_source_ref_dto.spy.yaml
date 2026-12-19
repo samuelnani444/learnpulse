@@ -1,0 +1,7 @@
+### Verified source-document citation backing a concept.
+class: ConceptSourceRefDto
+fields:
+  documentId: String
+  documentFileName: String
+  pageNumber: int
+  excerpt: String?

@@ -1,0 +1,5 @@
+### Typed exception returned for profile validation, ownership, or role errors.
+exception: ProfileException
+fields:
+  reason: ProfileErrorReason
+  message: String

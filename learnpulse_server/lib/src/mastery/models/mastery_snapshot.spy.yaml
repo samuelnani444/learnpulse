@@ -1,0 +1,25 @@
+### Server-only auditable concept mastery snapshot computed deterministically.
+class: MasterySnapshot
+serverOnly: true
+table: mastery_snapshot
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  course: Course?, relation(onDelete=Cascade)
+  concept: Concept?, relation(onDelete=Cascade)
+
+  masteryPercent: double
+  confidence: double
+  band: MasteryBand
+  evidenceCount: int
+  totalEvidenceWeight: double
+  formulaVersion: String
+  isLatest: bool, default=true
+  computedAt: DateTime, default=now
+
+indexes:
+  mastery_snapshot_student_course_latest_idx:
+    fields: studentAuthUserId, courseId, isLatest
+  mastery_snapshot_student_concept_time_idx:
+    fields: studentAuthUserId, conceptId, computedAt

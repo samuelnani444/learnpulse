@@ -1,0 +1,18 @@
+### Summary of knowledge gap diagnosis for a student in a single course.
+class: DiagnosisSummaryDto
+fields:
+  courseId: String
+  courseCode: String
+  algorithmVersion: String
+  totalApprovedConcepts: int
+  assessedConceptCount: int
+  unassessedConceptCount: int
+  activeGapCount: int
+  criticalCount: int
+  highCount: int
+  mediumCount: int
+  lowCount: int
+  prerequisiteRelatedCount: int
+  resolvedGapCount: int
+  topPriorityConceptNames: List<String>
+  lastDiagnosedAt: DateTime?

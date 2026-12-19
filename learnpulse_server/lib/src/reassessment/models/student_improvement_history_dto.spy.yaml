@@ -1,0 +1,7 @@
+### Student's chronological reassessment and improvement history for a course.
+class: StudentImprovementHistoryDto
+fields:
+  courseId: String
+  courseCode: String
+  reassessments: List<ReassessmentSummaryDto>
+  records: List<ConceptImprovementDto>

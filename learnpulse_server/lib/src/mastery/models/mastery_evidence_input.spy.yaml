@@ -1,0 +1,23 @@
+### Server-only audit record linking a [MasterySnapshot] to exact evidence weights.
+class: MasteryEvidenceInput
+serverOnly: true
+table: mastery_evidence_input
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  snapshot: MasterySnapshot?, relation(onDelete=Cascade)
+  attemptAnswer: AttemptAnswer?, relation(onDelete=Cascade)
+  attempt: AssessmentAttempt?, relation(onDelete=Cascade)
+  question: Question?, relation(onDelete=Cascade)
+
+  normalizedScore: double
+  difficultyWeight: double
+  assessmentTypeWeight: double
+  recencyWeight: double
+  finalWeight: double
+  evidenceTimestamp: DateTime
+
+indexes:
+  mastery_evidence_snapshot_answer_unique_idx:
+    fields: snapshotId, attemptAnswerId
+    unique: true

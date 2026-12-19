@@ -1,0 +1,12 @@
+### Machine-readable error reasons for reassessment and improvement endpoints.
+enum: ReassessmentErrorReason
+serialized: byName
+values:
+  - forbidden
+  - notFound
+  - notEnrolled
+  - invalidInput
+  - invalidState
+  - insufficientEvidence
+  - insufficientFreshQuestions
+  - llmError

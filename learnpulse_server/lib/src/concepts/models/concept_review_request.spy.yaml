@@ -1,0 +1,6 @@
+### Optional teacher edits supplied when reviewing an extracted concept.
+class: ConceptReviewRequest
+fields:
+  title: String?
+  description: String?
+  difficulty: DifficultyLevel?

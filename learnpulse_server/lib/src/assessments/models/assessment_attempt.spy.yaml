@@ -1,0 +1,25 @@
+### Server-only record of a student's attempt on an [Assessment].
+class: AssessmentAttempt
+serverOnly: true
+table: assessment_attempt
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  assessment: Assessment?, relation(onDelete=Cascade)
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+
+  status: AttemptStatus, default=inProgress
+  gradingStatus: GradingStatus, default=pending
+  startedAt: DateTime, default=now
+  submittedAt: DateTime?
+
+  totalEarnedMarks: double?
+  totalMaxMarks: double?
+  percentageScore: double?
+  createdAt: DateTime, default=now
+
+indexes:
+  assessment_attempt_assessment_student_idx:
+    fields: assessmentId, studentAuthUserId
+  assessment_attempt_student_status_idx:
+    fields: studentAuthUserId, status

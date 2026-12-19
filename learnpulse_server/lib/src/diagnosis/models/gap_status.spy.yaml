@@ -1,0 +1,8 @@
+### Lifecycle status for a persisted knowledge gap record.
+enum: GapStatus
+serialized: byName
+values:
+  - active
+  - recovering
+  - resolved
+  - dismissed

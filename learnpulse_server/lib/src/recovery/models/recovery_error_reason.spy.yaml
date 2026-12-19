@@ -1,0 +1,10 @@
+### Machine-readable error reasons for personalized recovery planning endpoints.
+enum: RecoveryErrorReason
+serialized: byName
+values:
+  - forbidden
+  - notFound
+  - notEnrolled
+  - invalidInput
+  - invalidState
+  - missingPrerequisiteEvidence

@@ -1,0 +1,15 @@
+### Post-submission graded question feedback (never returned prior to submit).
+class: GradedAnswerDto
+fields:
+  questionId: String
+  conceptId: String?
+  type: QuestionType
+  questionText: String
+  selectedOptionId: String?
+  selectedBoolean: bool?
+  isCorrect: bool
+  awardedMarks: double
+  maxMarks: double
+  explanation: String
+  correctOptionId: String?
+  correctBooleanAnswer: bool?

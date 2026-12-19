@@ -1,0 +1,12 @@
+### Lifecycle status for a personalized reassessment session.
+enum: ReassessmentStatus
+serialized: byName
+values:
+  - draft
+  - available
+  - inProgress
+  - submitted
+  - evaluated
+  - completed
+  - expired
+  - cancelled

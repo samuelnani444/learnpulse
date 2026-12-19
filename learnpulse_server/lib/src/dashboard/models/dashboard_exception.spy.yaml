@@ -1,0 +1,5 @@
+### Typed exception returned by dashboard and learning progress endpoints.
+exception: DashboardException
+fields:
+  reason: DashboardErrorReason
+  message: String

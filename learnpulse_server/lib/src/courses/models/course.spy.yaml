@@ -1,0 +1,31 @@
+### Server-only course record owned by a single teacher [AuthUser].
+class: Course
+serverOnly: true
+table: course
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  ### Normalized uppercase unique course code (e.g. "CS101").
+  code: String
+
+  title: String
+  description: String?
+
+  ### The teacher [AuthUser] who owns and manages this course.
+  instructorAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+
+  ### Public display name shown to students without exposing auth IDs or emails.
+  instructorDisplayName: String
+
+  isPublished: bool, default=false
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  course_code_unique_idx:
+    fields: code
+    unique: true
+  course_instructor_idx:
+    fields: instructorAuthUserId
+  course_published_idx:
+    fields: isPublished

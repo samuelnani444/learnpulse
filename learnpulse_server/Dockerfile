@@ -2,7 +2,7 @@
 # docker build -f learnpulse_server/Dockerfile .
 
 # Build stage
-FROM dart:3.12.2 AS build
+FROM dart:3.14.3 AS build
 
 # Create a minimal workspace that preserves locked server dependency versions.
 WORKDIR /app
@@ -11,7 +11,7 @@ COPY learnpulse_server learnpulse_server
 RUN printf '%s\n' \
   'name: _' \
   'environment:' \
-  '  sdk: ^3.12.2' \
+  '  sdk: ^3.14.0' \
   'workspace:' \
   '  - learnpulse_server' \
   > pubspec.yaml

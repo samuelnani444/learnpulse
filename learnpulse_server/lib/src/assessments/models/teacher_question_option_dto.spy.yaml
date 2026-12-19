@@ -1,0 +1,7 @@
+### Teacher-only question option including `isCorrect` for draft review.
+class: TeacherQuestionOptionDto
+fields:
+  optionId: String
+  optionText: String
+  optionOrder: int
+  isCorrect: bool

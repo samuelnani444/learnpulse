@@ -1,0 +1,6 @@
+### Safe error reasons for dashboard and learning progress endpoints.
+enum: DashboardErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - forbidden

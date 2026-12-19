@@ -107,3 +107,33 @@ Use this living checklist to track progress across phases. Do **not** skip secur
   - [ ] `dart test` (server) & `flutter test` (frontend)
   - [ ] `tail_server_logs` & `tail_flutter_logs` reviewed with zero errors
 - [ ] Update `AGENTS.md` with LearnPulse-specific project documentation (per template rule)
+
+
+---
+
+## Backend Implementation Status Summary (Milestones 3.1–3.12)
+
+> **Status date:** 2026-12-19 · **Branch:** `backend-development` (uncommitted)
+> **Note:** Checkboxes above remain intact as the full-stack release checklist. Below reflects actual backend verification status.
+
+| Milestone | Scope | Implemented | Unit Tests | Static Analysis | Integration Tests (PG) |
+|---|---|---|---|---|---|
+| Phase 0 | SDK alignment, cookie auth, `GreetingEndpoint`, CI | Yes | Yes | Pass | Pending Linux CI (`initdb.exe` blocked) |
+| 3.1 | Roles (`student`/`teacher`/`admin`), `AppUser`, `StudentProfile`, onboarding | Yes | Yes | Pass | Pending Linux CI |
+| 3.2 | Courses, subjects, open enrollments, course catalog | Yes | Yes | Pass | Pending Linux CI |
+| 3.3 | Student dashboard & learning progress APIs (`student_dashboard_contracts.md`) | Yes | Yes | Pass | Pending Linux CI |
+| 3.4 | Private PDF upload, validation, pure-Dart extraction, `PdfIngestionFutureCall` | Yes | Yes | Pass | Pending Linux CI |
+| 3.5 | Gemini backend gateway (`LlmService`/`GeminiHttpService`), `PromptGuard`, concept DAG | Yes | Yes | Pass | Pending Linux CI |
+| 3.6 | Diagnostic/practice assessments, grounded question generation, safe student DTOs | Yes | Yes | Pass | Pending Linux CI |
+| 3.7 | Deterministic `MasteryCalculationEngine` (`1.0.0`), snapshots & evidence audit | Yes | Yes | Pass | Pending Linux CI |
+| 3.8 | Deterministic `KnowledgeGapDiagnosisEngine` (`1.0.0`), DAG traversal, explanations | Yes | Yes | Pass | Pending Linux CI |
+| 3.9 | Deterministic `RecoveryPlanningEngine` (`1.0.0`), AI guidance fallback, evidence | Yes | Yes | Pass | Pending Linux CI |
+| 3.10 | Fresh-question reassessment (`1.0.0`) & deterministic `ImprovementAnalyticsEngine` (`1.0.0`) | Yes | Yes | Pass | Pending Linux CI |
+| 3.11 | Teacher dashboard, course/concept/student/assessment/recovery/improvement analytics | Yes | Yes | Pass | Pending Linux CI |
+| 3.12 | Security audit (`requireLogin`, secret scan), formatting (`228 files / 0 changed`), CI client analyze | Yes | `+67` pass | Pass | Pending Linux CI |
+
+**Remaining non-backend / deployment prerequisites:**
+- Execute `dart test test/integration` (11 integration test files) in Linux CI or an approved PostgreSQL environment.
+- Execute `flutter test` and `flutter build web` outside Windows Application Control restrictions (`flutter_tester.exe`, `font-subset.exe`).
+- Configure real `staging.yaml` / `production.yaml` domains, TLS, Serverpod Cloud email delivery, managed private object storage, and `SERVERPOD_PASSWORD_geminiApiKey`.
+- Merge and wire Flutter UI updates from `frontend-development` (preserving `kIsWeb`-guarded `client.cookieAuth = true`).

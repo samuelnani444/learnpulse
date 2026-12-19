@@ -1,0 +1,14 @@
+### Course-level reassessment and mastery improvement analytics summary.
+class: TeacherImprovementAnalyticsDto
+fields:
+  courseId: String
+  courseCode: String
+  totalReassessmentSessions: int
+  completedReassessments: int
+  measuredConceptCount: int
+  improvedCount: int
+  unchangedCount: int
+  declinedCount: int
+  insufficientEvidenceCount: int
+  averageImprovementDelta: double?
+  lastEvaluatedAt: DateTime?

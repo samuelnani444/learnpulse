@@ -1,0 +1,22 @@
+### Server-only enrollment link between a student [AuthUser] and a [Course].
+class: CourseEnrollment
+serverOnly: true
+table: course_enrollment
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+
+  course: Course?, relation(onDelete=Cascade)
+  studentAuthUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+
+  status: EnrollmentStatus, default=active
+  enrolledAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+
+indexes:
+  course_enrollment_course_student_unique_idx:
+    fields: courseId, studentAuthUserId
+    unique: true
+  course_enrollment_student_status_idx:
+    fields: studentAuthUserId, status
+  course_enrollment_course_status_idx:
+    fields: courseId, status

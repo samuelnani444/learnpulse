@@ -1,0 +1,7 @@
+### Short-lived direct upload authorization returned to the owning teacher.
+class: DocumentUploadTicketDto
+fields:
+  documentId: String
+  uploadDescription: String
+  expiresInSeconds: int
+  maxFileSizeBytes: int

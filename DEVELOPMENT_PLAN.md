@@ -150,3 +150,14 @@ flowchart LR
   5. Run full security audit: RBAC penetration matrix, IDOR checks on every endpoint, PDF fuzz/bomb tests, prompt-injection tests, secret scanning (verify zero keys in client bundle `build/web/`).
   6. Document backup/restore, migration rollback strategy, data retention/deletion runbooks, and update `AGENTS.md` with project-specific LearnPulse info.
 - **Exit criteria:** Production readiness checklist 100% green; `build/web` verified free of API keys; staging deployment passes smoke and RBAC verification.
+
+
+---
+
+## Backend Progress Snapshot (2026-12-19)
+
+Backend Milestones **3.1–3.12** are implemented on `backend-development` (uncommitted) using Serverpod `4.2.0`, PostgreSQL (11 migrations total through `20261219123104934-add-reassessments-and-improvement`), and a single backend-only Gemini client (`GeminiHttpService`).
+
+- **Verified locally:** Serverpod code generation, migration SQL inspection, `dart format` (`228 files, 0 changed`), `dart test test/unit` (`+67: All tests passed!`), `dart analyze --fatal-infos` on `learnpulse_server` and `learnpulse_client`, `flutter analyze` on `learnpulse_flutter`, `requireLogin` endpoint audit, and generated-client secret/field scan.
+- **Not executable locally:** `withServerpod` integration tests (Windows Application Control blocks embedded PostgreSQL `initdb.exe`; Docker is not installed). Run `dart test test/integration` in Linux CI (`.github/workflows/tests.yml`).
+- **Outstanding deployment prerequisites:** Real staging/production domains, TLS, email delivery, managed private S3/GCS storage, `SERVERPOD_PASSWORD_geminiApiKey`, and frontend integration from `frontend-development`.

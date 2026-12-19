@@ -1,0 +1,15 @@
+### Teacher-only question detail for reviewing generated drafts before publishing.
+class: TeacherQuestionDto
+fields:
+  questionId: String
+  conceptId: String?
+  type: QuestionType
+  questionText: String
+  difficulty: DifficultyLevel
+  marks: double
+  questionOrder: int
+  options: List<TeacherQuestionOptionDto>
+  correctBooleanAnswer: bool?
+  explanation: String
+  sourceDocumentId: String?
+  sourcePageNumber: int?

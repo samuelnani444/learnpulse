@@ -1,0 +1,10 @@
+### Safe error reasons returned by assessment endpoints.
+enum: AssessmentErrorReason
+serialized: byName
+values:
+  - invalidInput
+  - notFound
+  - alreadyExists
+  - forbidden
+  - invalidState
+  - llmError
