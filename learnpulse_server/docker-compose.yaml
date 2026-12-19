@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: learnpulse
+      POSTGRES_PASSWORD: ${LEARNPULSE_DEV_DB_PASSWORD:?Set it in .env}
+    volumes:
+      - learnpulse_data:/var/lib/postgresql/data
+
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: learnpulse_test
+      POSTGRES_PASSWORD: ${LEARNPULSE_TEST_DB_PASSWORD:?Set it in .env}
+    volumes:
+      - learnpulse_test_data:/var/lib/postgresql/data
+
+volumes:
+  learnpulse_data:
+  learnpulse_test_data:
