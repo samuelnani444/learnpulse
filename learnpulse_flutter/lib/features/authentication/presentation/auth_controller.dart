@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:learnpulse_client/learnpulse_client.dart';
 // ignore: depend_on_referenced_packages
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
@@ -17,7 +18,8 @@ enum AuthStep {
 }
 
 /// Manages passwordless Email OTP login, registration, session restoration,
-/// expiration handling, and sign-out using Serverpod's [AuthGateway].
+/// server-verified [CurrentUserState] (`AppRole` + onboarding status), expiration
+/// handling, and sign-out using Serverpod's [AuthGateway].
 class AuthController extends ChangeNotifier {
   AuthController({
     required this.gateway,
@@ -46,6 +48,13 @@ class AuthController extends ChangeNotifier {
   String? _pendingRegistrationToken;
   bool _allowRegistrationPassword = false;
 
+  // Server-verified identity, role & onboarding state
+  CurrentUserState? _currentUserState;
+  bool _isLoadingUserState = false;
+  bool _isCompletingOnboarding = false;
+  String? _userStateError;
+  String? _onboardingError;
+
   String? _errorMessage;
   String? _statusMessage;
 
@@ -59,6 +68,20 @@ class AuthController extends ChangeNotifier {
       _step == AuthStep.authenticated && gateway.isAuthenticated;
 
   AuthSuccess? get currentAuthInfo => gateway.currentAuthInfo;
+  CurrentUserState? get currentUserState => _currentUserState;
+  AppRole? get verifiedRole => _currentUserState?.role;
+  StudentProfileDto? get studentProfile => _currentUserState?.studentProfile;
+  bool get isLoadingUserState => _isLoadingUserState;
+  bool get isCompletingOnboarding => _isCompletingOnboarding;
+  String? get userStateError => _userStateError;
+  String? get onboardingError => _onboardingError;
+
+  bool get requiresOnboarding =>
+      isAuthenticated &&
+      _currentUserState != null &&
+      _currentUserState!.role == AppRole.student &&
+      !_currentUserState!.onboardingComplete;
+
   String? get pendingEmail => _pendingEmail;
   String? get signedInEmail => _signedInEmail;
   bool get allowRegistrationPassword => _allowRegistrationPassword;
@@ -67,10 +90,22 @@ class AuthController extends ChangeNotifier {
   int get resendCooldownSeconds => _resendCooldownSeconds;
   bool get canResendCode => !_isBusy && _resendCooldownSeconds == 0;
 
-  /// User-safe display label for the header without fabricating missing claims.
+  /// User-safe display label derived from verified profile or signed-in email.
   String get accountDisplayLabel {
+    final profileName = _currentUserState?.studentProfile?.displayName.trim();
+    if (profileName != null && profileName.isNotEmpty) {
+      return profileName;
+    }
     if (_signedInEmail != null && _signedInEmail!.isNotEmpty) {
       return _signedInEmail!;
+    }
+    final role = _currentUserState?.role;
+    if (role != null) {
+      return switch (role) {
+        AppRole.student => 'Student Account',
+        AppRole.teacher => 'Teacher Account',
+        AppRole.admin => 'Admin Account',
+      };
     }
     final userId = gateway.currentAuthInfo?.authUserId.toString();
     if (userId != null && userId.length >= 8) {
@@ -103,11 +138,13 @@ class AuthController extends ChangeNotifier {
     return null;
   }
 
-  /// Restores any persisted session and verifies validity against the backend.
+  /// Restores any persisted session, validates it, and fetches server-verified
+  /// [CurrentUserState] (`AppRole` + `onboardingComplete`).
   Future<void> initialize() async {
     if (_initialized) return;
     _step = AuthStep.restoring;
     _errorMessage = null;
+    _userStateError = null;
     _notifySafely();
 
     try {
@@ -117,10 +154,21 @@ class AuthController extends ChangeNotifier {
     }
 
     if (_isDisposed) return;
+
+    if (gateway.isAuthenticated) {
+      final valid = await validateActiveSession();
+      if (_isDisposed) return;
+      _initialized = true;
+      if (valid) {
+        _step = AuthStep.authenticated;
+        await refreshCurrentUserState();
+      }
+      _notifySafely();
+      return;
+    }
+
     _initialized = true;
-    _step = gateway.isAuthenticated
-        ? AuthStep.authenticated
-        : AuthStep.enterEmail;
+    _step = AuthStep.enterEmail;
     _notifySafely();
   }
 
@@ -140,6 +188,34 @@ class AuthController extends ChangeNotifier {
         return false;
       }
       return gateway.isAuthenticated;
+    }
+  }
+
+  /// Fetches the authoritative [CurrentUserState] from `studentProfile.getCurrentUser()`.
+  Future<bool> refreshCurrentUserState() async {
+    if (!gateway.isAuthenticated || _isLoadingUserState) return false;
+    _isLoadingUserState = true;
+    _userStateError = null;
+    _notifySafely();
+
+    try {
+      final state = await gateway.getCurrentUser();
+      if (_isDisposed) return false;
+      _currentUserState = state;
+      _userStateError = null;
+      return true;
+    } catch (error) {
+      if (_isDisposed) return false;
+      if (error is ServerpodClientUnauthorized) {
+        await gateway.updateSignedInUser(null);
+        _transitionToExpiredSession();
+        return false;
+      }
+      _userStateError = AuthErrorMapper.toUserMessage(error);
+      return false;
+    } finally {
+      _isLoadingUserState = false;
+      _notifySafely();
     }
   }
 
@@ -218,8 +294,6 @@ class AuthController extends ChangeNotifier {
     _setBusy(true, clearMessages: true);
 
     try {
-      // If OTP was already verified but finishOtpLogin failed transiently,
-      // retry completing login instead of re-submitting a consumed code.
       if (_pendingOtpLoginToken != null) {
         await _completeExistingAccountLogin(_pendingOtpLoginToken!);
         return true;
@@ -276,6 +350,7 @@ class AuthController extends ChangeNotifier {
     _stopResendCooldown();
     _clearPendingFlowTokens();
     _step = AuthStep.authenticated;
+    await refreshCurrentUserState();
   }
 
   /// Completes registration for a newly verified email address.
@@ -320,6 +395,7 @@ class AuthController extends ChangeNotifier {
       _stopResendCooldown();
       _clearPendingFlowTokens();
       _step = AuthStep.authenticated;
+      await refreshCurrentUserState();
       return true;
     } catch (error) {
       if (error is EmailAccountRequestException &&
@@ -334,6 +410,75 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Submits student onboarding profile fields using `studentProfile.completeProfile()`.
+  Future<bool> completeOnboarding({
+    required String displayName,
+    String? institution,
+    String? program,
+    int? yearOfStudy,
+  }) async {
+    if (_isCompletingOnboarding) return false;
+    final trimmedName = displayName.trim();
+    if (trimmedName.isEmpty) {
+      _onboardingError = 'Display name is required.';
+      _notifySafely();
+      return false;
+    }
+    if (yearOfStudy != null && (yearOfStudy < 1 || yearOfStudy > 12)) {
+      _onboardingError = 'Year of study must be between 1 and 12.';
+      _notifySafely();
+      return false;
+    }
+
+    _isCompletingOnboarding = true;
+    _onboardingError = null;
+    _notifySafely();
+
+    try {
+      final trimmedInstitution = institution?.trim();
+      final trimmedProgram = program?.trim();
+      final profile = await gateway.completeProfile(
+        StudentProfileRequest(
+          displayName: trimmedName,
+          institution:
+              (trimmedInstitution == null || trimmedInstitution.isEmpty)
+              ? null
+              : trimmedInstitution,
+          program: (trimmedProgram == null || trimmedProgram.isEmpty)
+              ? null
+              : trimmedProgram,
+          yearOfStudy: yearOfStudy,
+        ),
+      );
+      if (_isDisposed) return false;
+
+      _currentUserState = CurrentUserState(
+        role: _currentUserState?.role ?? AppRole.student,
+        studentProfile: profile,
+        onboardingComplete: true,
+      );
+      _onboardingError = null;
+      return true;
+    } catch (error) {
+      if (_isDisposed) return false;
+      if (error is ServerpodClientUnauthorized) {
+        await gateway.updateSignedInUser(null);
+        _transitionToExpiredSession();
+        return false;
+      }
+      if (error is ProfileException &&
+          error.reason == ProfileErrorReason.alreadyExists) {
+        await refreshCurrentUserState();
+        return _currentUserState?.onboardingComplete ?? false;
+      }
+      _onboardingError = AuthErrorMapper.toUserMessage(error);
+      return false;
+    } finally {
+      _isCompletingOnboarding = false;
+      _notifySafely();
+    }
+  }
+
   /// Returns to the email entry screen and clears pending verification tokens.
   void changeEmail() {
     if (_isBusy) return;
@@ -345,7 +490,7 @@ class AuthController extends ChangeNotifier {
     _notifySafely();
   }
 
-  /// Signs out from the current device and clears local auth state.
+  /// Signs out from the current device and clears local auth and role state.
   Future<void> signOut() async {
     if (_isBusy) return;
     _isSigningOut = true;
@@ -357,6 +502,9 @@ class AuthController extends ChangeNotifier {
       _stopResendCooldown();
       _clearPendingFlowTokens();
       _signedInEmail = null;
+      _currentUserState = null;
+      _userStateError = null;
+      _onboardingError = null;
       _isSigningOut = false;
       if (!_isDisposed) {
         _step = AuthStep.enterEmail;
@@ -368,9 +516,14 @@ class AuthController extends ChangeNotifier {
   }
 
   void clearMessages() {
-    if (_errorMessage == null && _statusMessage == null) return;
+    if (_errorMessage == null &&
+        _statusMessage == null &&
+        _onboardingError == null) {
+      return;
+    }
     _errorMessage = null;
     _statusMessage = null;
+    _onboardingError = null;
     _notifySafely();
   }
 
@@ -382,6 +535,9 @@ class AuthController extends ChangeNotifier {
       _step = AuthStep.authenticated;
       _errorMessage = null;
       _notifySafely();
+      if (_currentUserState == null && !_isLoadingUserState) {
+        unawaited(refreshCurrentUserState());
+      }
     } else if (!authenticated && _step == AuthStep.authenticated) {
       _transitionToExpiredSession();
     }
@@ -391,6 +547,9 @@ class AuthController extends ChangeNotifier {
     _stopResendCooldown();
     _clearPendingFlowTokens();
     _signedInEmail = null;
+    _currentUserState = null;
+    _userStateError = null;
+    _onboardingError = null;
     _step = AuthStep.enterEmail;
     _statusMessage = null;
     _errorMessage = 'Your session has expired. Please sign in again.';

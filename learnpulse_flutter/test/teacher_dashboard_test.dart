@@ -20,7 +20,7 @@ import 'package:learnpulse/features/teacher_dashboard/domain/models/teacher_stud
 import 'package:learnpulse/features/teacher_dashboard/domain/repositories/teacher_dashboard_repository.dart';
 import 'package:learnpulse/features/teacher_dashboard/presentation/controllers/teacher_dashboard_controller.dart';
 import 'package:learnpulse/features/teacher_dashboard/presentation/screens/teacher_dashboard_screen.dart';
-import 'package:learnpulse_client/learnpulse_client.dart';
+import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 
 import 'helpers/fake_auth_gateway.dart';
 
@@ -109,8 +109,9 @@ void main() {
 
   AuthController createAuthenticatedAuth() {
     final gateway = FakeAuthGateway(
-      initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
+      initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(role: AppRole.teacher),
       sessionInitiallyValid: true,
+      verifiedRole: AppRole.teacher,
     );
     final auth = AuthController(gateway: gateway);
     addTearDown(() {

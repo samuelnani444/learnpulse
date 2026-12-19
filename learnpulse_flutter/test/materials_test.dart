@@ -547,14 +547,15 @@ void main() {
         });
 
         final router = AppRouter(initialRoute: AppRoute.studentMaterials);
-        final authController = AuthController(
-          gateway: FakeAuthGateway(
-            initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
-          ),
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
+          verifiedRole: AppRole.student,
         );
+        final authController = AuthController(gateway: gateway);
         addTearDown(() {
           router.dispose();
           authController.dispose();
+          gateway.dispose();
         });
 
         await tester.pumpWidget(
@@ -572,6 +573,9 @@ void main() {
         expect(find.text('Course Learning Materials'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
+        gateway.verifiedRole = AppRole.teacher;
+        await authController.refreshCurrentUserState();
+        await tester.pumpAndSettle();
         router.goTo(AppRoute.teacherMaterials);
         await tester.pumpAndSettle();
         expect(

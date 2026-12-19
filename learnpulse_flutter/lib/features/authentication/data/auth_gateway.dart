@@ -4,9 +4,9 @@ import 'package:learnpulse_client/learnpulse_client.dart';
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
-/// Abstraction over Serverpod's generated email OTP and session APIs so
-/// authentication flows can be tested deterministically while using real RPCs
-/// in production.
+/// Abstraction over Serverpod's generated email OTP, session, and server-verified
+/// role/profile APIs so authentication and onboarding flows can be tested
+/// deterministically while using real RPCs in production.
 abstract interface class AuthGateway {
   ValueListenable<AuthSuccess?> get authInfoListenable;
   AuthSuccess? get currentAuthInfo;
@@ -26,6 +26,12 @@ abstract interface class AuthGateway {
   });
   Future<void> updateSignedInUser(AuthSuccess? authInfo);
   Future<bool> signOutDevice();
+
+  // Backend Phase 1 — Role & Profile Contract
+  Future<CurrentUserState> getCurrentUser();
+  Future<StudentProfileDto> getMyProfile();
+  Future<StudentProfileDto> completeProfile(StudentProfileRequest request);
+  Future<StudentProfileDto> updateMyProfile(StudentProfileRequest request);
 }
 
 /// Production [AuthGateway] backed by the generated Serverpod [Client].
@@ -89,4 +95,20 @@ class ServerpodAuthGateway implements AuthGateway {
 
   @override
   Future<bool> signOutDevice() => _client.auth.signOutDevice();
+
+  @override
+  Future<CurrentUserState> getCurrentUser() =>
+      _client.studentProfile.getCurrentUser();
+
+  @override
+  Future<StudentProfileDto> getMyProfile() =>
+      _client.studentProfile.getMyProfile();
+
+  @override
+  Future<StudentProfileDto> completeProfile(StudentProfileRequest request) =>
+      _client.studentProfile.completeProfile(request);
+
+  @override
+  Future<StudentProfileDto> updateMyProfile(StudentProfileRequest request) =>
+      _client.studentProfile.updateMyProfile(request);
 }

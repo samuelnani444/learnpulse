@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:learnpulse_client/learnpulse_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
@@ -16,15 +19,18 @@ final serverUrl = getServerUrl();
 /// Sets up a global client object that can be used to talk to the server from
 /// anywhere in our app. The client is generated from your server code
 /// and is set up to connect to a Serverpod running on a local server on
-/// the default port.
+/// the default port. You will need to modify this to connect to staging or
+/// production servers.
 late final Client client;
 
 Future<void> initializeClient() async {
-  // Note: `client.cookieAuth` remains `false` because `authCookie` and
-  // `allowedOrigins` are currently commented out in
-  // `learnpulse_server/config/{development,staging,production}.yaml`.
-  // Enable `cookieAuth = true` only in lockstep with backend cookie config.
   client = Client(await serverUrl)
-    ..connectivityMonitor = FlutterConnectivityMonitor()
-    ..authSessionManager = FlutterAuthSessionManager();
+    ..connectivityMonitor = FlutterConnectivityMonitor();
+  // HttpOnly cookie auth is only supported by browser clients; setting it on
+  // dart:io platforms throws UnsupportedError. Must be set before auth calls.
+  if (kIsWeb) {
+    client.cookieAuth = true;
+  }
+  client.authSessionManager = FlutterAuthSessionManager();
+  unawaited(client.auth.initialize());
 }

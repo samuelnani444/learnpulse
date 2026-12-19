@@ -19,7 +19,7 @@ import 'package:learnpulse/features/student_dashboard/domain/models/student_prof
 import 'package:learnpulse/features/student_dashboard/domain/repositories/student_dashboard_repository.dart';
 import 'package:learnpulse/features/student_dashboard/presentation/controllers/student_dashboard_controller.dart';
 import 'package:learnpulse/features/student_dashboard/presentation/screens/student_dashboard_screen.dart';
-import 'package:learnpulse_client/learnpulse_client.dart';
+import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 
 import 'helpers/fake_auth_gateway.dart';
 

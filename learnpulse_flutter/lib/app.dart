@@ -4,9 +4,14 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:learnpulse_client/learnpulse_client.dart';
+
 import 'client.dart';
+import 'core/responsive/responsive_layout.dart';
 import 'core/routing/app_route.dart';
 import 'core/routing/app_router.dart';
+import 'core/theme/app_colors.dart';
+import 'core/theme/app_spacing.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/assessments/data/repositories/mock_assessments_repository.dart';
@@ -19,6 +24,7 @@ import 'features/assessments/presentation/screens/teacher_assessments_screen.dar
 import 'features/authentication/data/auth_gateway.dart';
 import 'features/authentication/presentation/auth_controller.dart';
 import 'features/authentication/presentation/auth_screen.dart';
+import 'features/authentication/presentation/onboarding_screen.dart';
 import 'features/student_dashboard/data/repositories/mock_student_dashboard_repository.dart';
 import 'features/student_dashboard/data/repositories/serverpod_student_dashboard_repository.dart';
 import 'features/student_dashboard/domain/repositories/student_dashboard_repository.dart';
@@ -44,6 +50,10 @@ import 'features/teacher_dashboard/domain/repositories/teacher_dashboard_reposit
 import 'features/teacher_dashboard/presentation/controllers/teacher_dashboard_controller.dart';
 import 'features/teacher_dashboard/presentation/screens/teacher_dashboard_screen.dart';
 import 'shared/layouts/app_shell.dart';
+import 'shared/states/error_state_view.dart';
+import 'shared/states/loading_state_view.dart';
+import 'shared/states/status_banner.dart';
+import 'shared/widgets/app_card.dart';
 import 'shared/widgets/foundation_placeholder_page.dart';
 
 const bool _useServerpodStudentDashboard = bool.fromEnvironment(
@@ -229,11 +239,28 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
 
     if (!_authController.isInitialized) {
       unawaited(_authController.initialize());
+    } else if (_authController.isAuthenticated &&
+        _authController.currentUserState == null &&
+        !_authController.isLoadingUserState) {
+      unawaited(_authController.refreshCurrentUserState());
     }
+    _authController.addListener(_syncRouterWithAuth);
+    _syncRouterWithAuth(notify: false);
+  }
+
+  void _syncRouterWithAuth({bool notify = true}) {
+    final isAuthenticated = _authController.isAuthenticated;
+    final isOfflinePreview = !isAuthenticated && _isDemoPreviewActive;
+    _router.syncForAuthState(
+      isOfflinePreview: isOfflinePreview,
+      verifiedRole: _authController.verifiedRole,
+      notify: notify,
+    );
   }
 
   @override
   void dispose() {
+    _authController.removeListener(_syncRouterWithAuth);
     if (_ownsRouter) {
       _router.dispose();
     }
@@ -272,11 +299,17 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
 
   void _enterDemoPreview() {
     if (!widget.allowDemoPreview) return;
-    setState(() => _isDemoPreviewActive = true);
+    setState(() {
+      _isDemoPreviewActive = true;
+      _syncRouterWithAuth(notify: false);
+    });
   }
 
   void _exitDemoPreview() {
-    setState(() => _isDemoPreviewActive = false);
+    setState(() {
+      _isDemoPreviewActive = false;
+      _syncRouterWithAuth(notify: false);
+    });
   }
 
   @override
@@ -289,8 +322,60 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       ]),
       builder: (context, _) {
         final isAuthenticated = _authController.isAuthenticated;
-        final showWorkspace = isAuthenticated || _isDemoPreviewActive;
         final isOfflinePreview = !isAuthenticated && _isDemoPreviewActive;
+        final showWorkspace = isAuthenticated || isOfflinePreview;
+
+        Widget homeWidget;
+        if (!showWorkspace) {
+          homeWidget = AuthScreen(
+            controller: _authController,
+            themeController: _themeController,
+            onPreviewWithoutBackend: widget.allowDemoPreview
+                ? _enterDemoPreview
+                : null,
+          );
+        } else if (isOfflinePreview) {
+          homeWidget = AppShell(
+            router: _router,
+            themeController: _themeController,
+            isAuthenticated: true,
+            userLabel: 'Offline Demo Preview',
+            signOutLabel: 'Exit Preview',
+            onSignOut: _exitDemoPreview,
+            body: _buildProtectedBody(
+              context,
+              isOfflinePreview: true,
+            ),
+          );
+        } else if (_authController.currentUserState == null) {
+          homeWidget = _RoleVerificationGateScreen(
+            controller: _authController,
+            themeController: _themeController,
+          );
+        } else if (_authController.verifiedRole == AppRole.admin) {
+          homeWidget = _AdminRoleRestrictedScreen(
+            controller: _authController,
+            themeController: _themeController,
+          );
+        } else if (_authController.requiresOnboarding) {
+          homeWidget = OnboardingScreen(
+            controller: _authController,
+            themeController: _themeController,
+          );
+        } else {
+          homeWidget = AppShell(
+            router: _router,
+            themeController: _themeController,
+            isAuthenticated: true,
+            userLabel: _authController.accountDisplayLabel,
+            signOutLabel: 'Sign out',
+            onSignOut: _authController.isBusy ? null : _authController.signOut,
+            body: _buildProtectedBody(
+              context,
+              isOfflinePreview: false,
+            ),
+          );
+        }
 
         return MaterialApp(
           title: 'LearnPulse',
@@ -298,32 +383,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: _themeController.themeMode,
-          home: showWorkspace
-              ? AppShell(
-                  router: _router,
-                  themeController: _themeController,
-                  isAuthenticated: true,
-                  userLabel: isOfflinePreview
-                      ? 'Offline Demo Preview'
-                      : _authController.accountDisplayLabel,
-                  signOutLabel: isOfflinePreview ? 'Exit Preview' : 'Sign out',
-                  onSignOut: isOfflinePreview
-                      ? _exitDemoPreview
-                      : (_authController.isBusy
-                            ? null
-                            : _authController.signOut),
-                  body: _buildProtectedBody(
-                    context,
-                    isOfflinePreview: isOfflinePreview,
-                  ),
-                )
-              : AuthScreen(
-                  controller: _authController,
-                  themeController: _themeController,
-                  onPreviewWithoutBackend: widget.allowDemoPreview
-                      ? _enterDemoPreview
-                      : null,
-                ),
+          home: homeWidget,
         );
       },
     );
@@ -333,7 +393,22 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     BuildContext context, {
     required bool isOfflinePreview,
   }) {
-    if (_router.currentRoute == AppRoute.studentDashboard) {
+    final currentRoute = _router.currentRoute;
+    if (!isOfflinePreview && !_router.isRouteAllowed(currentRoute)) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: StatusBanner(
+            tone: BannerTone.danger,
+            title: 'Unauthorized Workspace Route',
+            message:
+                'Your server-verified role does not grant access to ${currentRoute.label}.',
+          ),
+        ),
+      );
+    }
+
+    if (currentRoute == AppRoute.studentDashboard) {
       return StudentDashboardScreen(
         controller: _studentDashboardController,
         onNavigate: _router.goTo,
@@ -406,6 +481,126 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       accountLabel: isOfflinePreview
           ? 'Offline Demo Preview'
           : _authController.accountDisplayLabel,
+    );
+  }
+}
+
+class _RoleVerificationGateScreen extends StatelessWidget {
+  const _RoleVerificationGateScreen({
+    required this.controller,
+    required this.themeController,
+  });
+
+  final AuthController controller;
+  final ThemeController themeController;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.lpColors;
+    return Scaffold(
+      backgroundColor: colors.background,
+      appBar: AppBar(
+        backgroundColor: colors.surface,
+        elevation: 0,
+        title: Text('LearnPulse', style: context.textStyles.titleLarge),
+        actions: [
+          TextButton.icon(
+            onPressed: controller.isBusy ? null : controller.signOut,
+            icon: const Icon(Icons.logout, size: 18),
+            label: const Text('Sign out'),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
+      ),
+      body: PageContainer(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: AppCard(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: controller.userStateError != null
+                  ? ErrorStateView(
+                      title: 'Unable to verify account role',
+                      message: controller.userStateError!,
+                      retryLabel: 'Retry Verification',
+                      onRetry: controller.refreshCurrentUserState,
+                    )
+                  : const LoadingStateView(
+                      message:
+                          'Verifying account role and onboarding status...',
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AdminRoleRestrictedScreen extends StatelessWidget {
+  const _AdminRoleRestrictedScreen({
+    required this.controller,
+    required this.themeController,
+  });
+
+  final AuthController controller;
+  final ThemeController themeController;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.lpColors;
+    final isDark = themeController.isDark(context);
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      appBar: AppBar(
+        backgroundColor: colors.surface,
+        elevation: 0,
+        title: Text('LearnPulse · Admin', style: context.textStyles.titleLarge),
+        actions: [
+          IconButton(
+            tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+            onPressed: () => themeController.toggleBrightness(context),
+            icon: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            ),
+          ),
+          TextButton.icon(
+            onPressed: controller.isBusy ? null : controller.signOut,
+            icon: const Icon(Icons.logout, size: 18),
+            label: const Text('Sign out'),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
+      ),
+      body: PageContainer(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: AppCard(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const StatusBanner(
+                    tone: BannerTone.warning,
+                    title: 'Admin Workspace Not Enabled',
+                    message:
+                        'Your account has server-verified admin privileges. Admin accounts do not automatically inherit teacher or student permissions, and admin management portals are outside this workspace.',
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  OutlinedButton.icon(
+                    onPressed: controller.isBusy ? null : controller.signOut,
+                    icon: const Icon(Icons.logout, size: 18),
+                    label: const Text('Sign out'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

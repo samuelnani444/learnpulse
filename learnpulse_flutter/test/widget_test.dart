@@ -9,6 +9,7 @@ import 'package:learnpulse/core/routing/app_router.dart';
 import 'package:learnpulse/core/theme/app_colors.dart';
 import 'package:learnpulse/core/theme/theme_controller.dart';
 import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
+import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 import 'package:learnpulse/shared/states/empty_state_view.dart';
 import 'package:learnpulse/shared/states/error_state_view.dart';
 import 'package:learnpulse/shared/states/loading_state_view.dart';
@@ -74,7 +75,52 @@ void main() {
     expect(router.currentRoute, AppRoute.studentAssessments);
   });
 
-  testWidgets('switches between student and teacher workspaces', (
+  testWidgets(
+    'switches between student and teacher workspaces in demo preview mode',
+    (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1366, 860);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final router = AppRouter();
+      final themeController = ThemeController();
+      final gateway = FakeAuthGateway();
+      final authController = AuthController(gateway: gateway);
+      addTearDown(() {
+        router.dispose();
+        themeController.dispose();
+        authController.dispose();
+        gateway.dispose();
+      });
+
+      await tester.pumpWidget(
+        LearnPulseApp(
+          router: router,
+          themeController: themeController,
+          authController: authController,
+          allowDemoPreview: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('auth_demo_preview_button')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Teacher'));
+      await tester.pumpAndSettle();
+
+      expect(router.role, AppWorkspaceRole.teacher);
+      expect(router.currentRoute, AppRoute.teacherDashboard);
+      expect(find.text('TEACHER WORKSPACE'), findsOneWidget);
+      expect(find.text('Materials & PDFs'), findsOneWidget);
+      expect(find.text('Class Analytics'), findsOneWidget);
+    },
+  );
+
+  testWidgets('renders verified teacher shell when role is teacher', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1366, 860);
@@ -82,11 +128,19 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final router = AppRouter();
+    final gateway = FakeAuthGateway(
+      initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(role: AppRole.teacher),
+      verifiedRole: AppRole.teacher,
+    );
+    final authController = AuthController(gateway: gateway);
+    final router = AppRouter(initialRole: AppWorkspaceRole.teacher);
     final themeController = ThemeController();
-    final authController = createAuthenticatedController();
-    addTearDown(router.dispose);
-    addTearDown(themeController.dispose);
+    addTearDown(() {
+      gateway.dispose();
+      authController.dispose();
+      router.dispose();
+      themeController.dispose();
+    });
 
     await tester.pumpWidget(
       LearnPulseApp(
@@ -97,12 +151,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Teacher'));
-    await tester.pumpAndSettle();
-
     expect(router.role, AppWorkspaceRole.teacher);
-    expect(router.currentRoute, AppRoute.teacherDashboard);
     expect(find.text('TEACHER WORKSPACE'), findsOneWidget);
+    expect(find.text('Verified Teacher'), findsOneWidget);
     expect(find.text('Materials & PDFs'), findsOneWidget);
     expect(find.text('Class Analytics'), findsOneWidget);
   });

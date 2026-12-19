@@ -20,7 +20,7 @@ import 'package:learnpulse/features/recovery/domain/repositories/recovery_reposi
 import 'package:learnpulse/features/recovery/presentation/controllers/student_recovery_controller.dart';
 import 'package:learnpulse/features/recovery/presentation/controllers/teacher_recovery_controller.dart';
 import 'package:learnpulse/features/recovery/presentation/screens/student_recovery_screen.dart';
-import 'package:learnpulse_client/learnpulse_client.dart';
+import 'package:learnpulse_client/learnpulse_client.dart' hide MasteryBand;
 
 import 'helpers/fake_auth_gateway.dart';
 
@@ -328,11 +328,13 @@ void main() {
       'teacher monitoring assigns task & guidance note that reflect in shared Student Recovery workspace and 5-tab mobile nav works cleanly',
       (tester) async {
         final router = AppRouter(initialRoute: AppRoute.teacherRecovery);
-        final authController = AuthController(
-          gateway: FakeAuthGateway(
-            initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(
+            role: AppRole.teacher,
           ),
+          verifiedRole: AppRole.teacher,
         );
+        final authController = AuthController(gateway: gateway);
         final sharedRecoveryRepo = MockRecoveryRepository(
           simulatedLatency: Duration.zero,
         );
@@ -347,6 +349,7 @@ void main() {
         addTearDown(() {
           router.dispose();
           authController.dispose();
+          gateway.dispose();
           studentController.dispose();
           teacherController.dispose();
           themeController.dispose();
@@ -415,7 +418,10 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, 'Save Note'));
         await tester.pumpAndSettle();
 
-        // Switch to Student Recovery workspace and verify shared intervention & note appear
+        // Switch to verified Student session and verify shared intervention & note appear
+        gateway.verifiedRole = AppRole.student;
+        await authController.refreshCurrentUserState();
+        await tester.pumpAndSettle();
         router.goTo(AppRoute.studentRecovery);
         await tester.pumpAndSettle();
         expect(

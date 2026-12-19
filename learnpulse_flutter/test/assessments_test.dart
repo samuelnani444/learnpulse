@@ -18,7 +18,7 @@ import 'package:learnpulse/features/assessments/presentation/controllers/student
 import 'package:learnpulse/features/assessments/presentation/controllers/teacher_assessments_controller.dart';
 import 'package:learnpulse/features/assessments/presentation/screens/student_assessments_screen.dart';
 import 'package:learnpulse/features/assessments/presentation/screens/teacher_assessments_screen.dart';
-import 'package:learnpulse_client/learnpulse_client.dart';
+import 'package:learnpulse_client/learnpulse_client.dart' hide AssessmentStatus;
 import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
 
 import 'helpers/fake_auth_gateway.dart';
@@ -478,11 +478,11 @@ void main() {
       'renders responsively across desktop, tablet, mobile, dark theme, and AppShell routes',
       (tester) async {
         final router = AppRouter(initialRoute: AppRoute.studentAssessments);
-        final authController = AuthController(
-          gateway: FakeAuthGateway(
-            initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
-          ),
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(),
+          verifiedRole: AppRole.student,
         );
+        final authController = AuthController(gateway: gateway);
         final studentController = StudentAssessmentsController(
           repository: MockAssessmentsRepository(
             simulatedLatency: Duration.zero,
@@ -498,6 +498,7 @@ void main() {
         addTearDown(() {
           router.dispose();
           authController.dispose();
+          gateway.dispose();
           studentController.dispose();
           teacherController.dispose();
         });
@@ -515,6 +516,9 @@ void main() {
           );
           addTearDown(themeController.dispose);
 
+          gateway.verifiedRole = AppRole.student;
+          await authController.refreshCurrentUserState();
+
           await tester.pumpWidget(
             LearnPulseApp(
               router: router,
@@ -525,16 +529,17 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
-
-          router.goTo(AppRoute.teacherAssessments);
-          await tester.pumpAndSettle();
-          expect(find.text('Assessments & Quiz Management'), findsOneWidget);
-          expect(tester.takeException(), isNull);
-
           router.goTo(AppRoute.studentAssessments);
           await tester.pumpAndSettle();
           expect(find.text('Student Assessments & Quizzes'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          gateway.verifiedRole = AppRole.teacher;
+          await authController.refreshCurrentUserState();
+          await tester.pumpAndSettle();
+          router.goTo(AppRoute.teacherAssessments);
+          await tester.pumpAndSettle();
+          expect(find.text('Assessments & Quiz Management'), findsOneWidget);
           expect(tester.takeException(), isNull);
         }
 

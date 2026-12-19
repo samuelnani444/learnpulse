@@ -8,6 +8,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_controller.dart';
+import '../states/status_banner.dart';
 
 /// Responsive application shell providing desktop sidebar, tablet navigation
 /// rail, and mobile drawer + bottom navigation bar.
@@ -37,6 +38,30 @@ class AppShell extends StatelessWidget {
     final colors = context.lpColors;
     final destinations = router.destinations;
     final selectedIndex = router.currentIndex;
+    final effectiveBody = router.forbiddenNotice == null
+        ? body
+        : Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: StatusBanner(
+                  tone: BannerTone.danger,
+                  title: 'Access Restricted',
+                  message: router.forbiddenNotice!,
+                  action: TextButton(
+                    onPressed: router.clearForbiddenNotice,
+                    child: const Text('Dismiss'),
+                  ),
+                ),
+              ),
+              Expanded(child: body),
+            ],
+          );
 
     return switch (viewport) {
       ViewportSize.desktop => Scaffold(
@@ -60,7 +85,7 @@ class AppShell extends StatelessWidget {
                     signOutLabel: signOutLabel,
                     showBrandInHeader: false,
                   ),
-                  Expanded(child: body),
+                  Expanded(child: effectiveBody),
                 ],
               ),
             ),
@@ -71,12 +96,14 @@ class AppShell extends StatelessWidget {
         backgroundColor: colors.background,
         body: Row(
           children: [
-            _TabletNavRail(
-              router: router,
-              destinations: destinations,
-              selectedIndex: selectedIndex,
-            ),
-            VerticalDivider(width: 1, color: colors.border),
+            if (destinations.length >= 2) ...[
+              _TabletNavRail(
+                router: router,
+                destinations: destinations,
+                selectedIndex: selectedIndex,
+              ),
+              VerticalDivider(width: 1, color: colors.border),
+            ],
             Expanded(
               child: Column(
                 children: [
@@ -87,9 +114,9 @@ class AppShell extends StatelessWidget {
                     userLabel: userLabel,
                     onSignOut: onSignOut,
                     signOutLabel: signOutLabel,
-                    showBrandInHeader: false,
+                    showBrandInHeader: destinations.length < 2,
                   ),
-                  Expanded(child: body),
+                  Expanded(child: effectiveBody),
                 ],
               ),
             ),
@@ -110,19 +137,21 @@ class AppShell extends StatelessWidget {
             showBrandInHeader: true,
           ),
         ),
-        body: body,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: selectedIndex,
-          onDestinationSelected: router.goToIndex,
-          destinations: [
-            for (final route in destinations)
-              NavigationDestination(
-                icon: Icon(route.icon),
-                selectedIcon: Icon(route.selectedIcon),
-                label: route.label,
+        body: effectiveBody,
+        bottomNavigationBar: destinations.length < 2
+            ? null
+            : NavigationBar(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: router.goToIndex,
+                destinations: [
+                  for (final route in destinations)
+                    NavigationDestination(
+                      icon: Icon(route.icon),
+                      selectedIcon: Icon(route.selectedIcon),
+                      label: route.label,
+                    ),
+                ],
               ),
-          ],
-        ),
       ),
     };
   }
@@ -216,10 +245,12 @@ class _DesktopSidebar extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: _WorkspaceRoleSwitcher(
-                activeRole: router.role,
-                onChanged: router.setRole,
-              ),
+              child: router.canSwitchWorkspace
+                  ? _WorkspaceRoleSwitcher(
+                      activeRole: router.role,
+                      onChanged: router.setRole,
+                    )
+                  : _LockedWorkspaceBadge(role: router.role),
             ),
             const SizedBox(height: AppSpacing.md),
             Padding(
@@ -413,10 +444,13 @@ class _TopHeaderBar extends StatelessWidget {
               ),
             ),
             if (!Breakpoints.isDesktop(context)) ...[
-              _CompactRoleButton(
-                role: router.role,
-                onChanged: router.setRole,
-              ),
+              if (router.canSwitchWorkspace)
+                _CompactRoleButton(
+                  role: router.role,
+                  onChanged: router.setRole,
+                )
+              else
+                _LockedWorkspaceBadge(role: router.role, compact: true),
               const SizedBox(width: AppSpacing.xs),
             ],
             Tooltip(
@@ -631,6 +665,57 @@ class _CompactRoleButton extends StatelessWidget {
             const Icon(Icons.arrow_drop_down, size: 18),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LockedWorkspaceBadge extends StatelessWidget {
+  const _LockedWorkspaceBadge({
+    required this.role,
+    this.compact = false,
+  });
+
+  final AppWorkspaceRole role;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.lpColors;
+    final label = role == AppWorkspaceRole.student
+        ? (compact ? 'Student' : 'Verified Student')
+        : (compact ? 'Teacher' : 'Verified Teacher');
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: compact ? 6 : 8,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            role == AppWorkspaceRole.student
+                ? Icons.school_outlined
+                : Icons.co_present_outlined,
+            size: 16,
+            color: colors.brand,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.labelMedium,
+            ),
+          ),
+        ],
       ),
     );
   }

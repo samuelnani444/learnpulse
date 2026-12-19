@@ -1,4 +1,4 @@
-import 'package:learnpulse_client/learnpulse_client.dart';
+import 'package:learnpulse_client/learnpulse_client.dart' hide AssessmentStatus;
 
 import '../../domain/models/assessment_models.dart';
 import '../../domain/repositories/assessments_repository.dart';

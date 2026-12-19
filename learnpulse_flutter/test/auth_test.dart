@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:learnpulse/app.dart';
+import 'package:learnpulse/core/routing/app_route.dart';
 import 'package:learnpulse/core/routing/app_router.dart';
 import 'package:learnpulse/core/theme/theme_controller.dart';
+import 'package:learnpulse/features/authentication/data/auth_error_mapper.dart';
 import 'package:learnpulse/features/authentication/presentation/auth_controller.dart';
+import 'package:learnpulse_client/learnpulse_client.dart';
 // ignore: depend_on_referenced_packages
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart';
 
@@ -210,8 +213,52 @@ void main() {
 
         gateway.simulateSessionExpired();
         expect(controller.isAuthenticated, isFalse);
+        expect(controller.currentUserState, isNull);
         expect(controller.step, AuthStep.enterEmail);
         expect(controller.errorMessage, contains('session has expired'));
+      },
+    );
+
+    test(
+      'restores session and verified role on browser refresh and maps forbidden/profile errors',
+      () async {
+        final persistedGateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(
+            role: AppRole.teacher,
+          ),
+          sessionInitiallyValid: true,
+          verifiedRole: AppRole.teacher,
+          onboardingComplete: true,
+        );
+        final controller = AuthController(gateway: persistedGateway);
+        addTearDown(() {
+          controller.dispose();
+          persistedGateway.dispose();
+        });
+
+        await controller.initialize();
+        expect(controller.isAuthenticated, isTrue);
+        expect(controller.verifiedRole, AppRole.teacher);
+        expect(persistedGateway.getCurrentUserCalls, 1);
+
+        expect(
+          AuthErrorMapper.toUserMessage(
+            ProfileException(
+              reason: ProfileErrorReason.forbidden,
+              message: 'Forbidden',
+            ),
+          ),
+          contains('permission'),
+        );
+        expect(
+          AuthErrorMapper.toUserMessage(
+            ProfileException(
+              reason: ProfileErrorReason.alreadyExists,
+              message: 'Exists',
+            ),
+          ),
+          contains('already been completed'),
+        );
       },
     );
   });
@@ -413,5 +460,148 @@ void main() {
 
       expect(find.text('Sign in to LearnPulse'), findsOneWidget);
     });
+
+    testWidgets(
+      'enforces student role gating and blocks unauthorized teacher route navigation',
+      (tester) async {
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(
+            role: AppRole.student,
+          ),
+          verifiedRole: AppRole.student,
+          onboardingComplete: true,
+        );
+        final authController = AuthController(gateway: gateway);
+        final router = AppRouter(initialRole: AppWorkspaceRole.teacher);
+        addTearDown(() {
+          authController.dispose();
+          router.dispose();
+          gateway.dispose();
+        });
+
+        await tester.pumpWidget(
+          LearnPulseApp(
+            authController: authController,
+            router: router,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Student role automatically overrides unauthorized initial teacher route.
+        expect(router.role, AppWorkspaceRole.student);
+        expect(find.text('STUDENT WORKSPACE'), findsOneWidget);
+        expect(find.text('Verified Student'), findsOneWidget);
+        expect(find.text('Teacher'), findsNothing);
+
+        // Programmatic attempt to navigate to Teacher Dashboard is blocked.
+        router.goTo(AppRoute.teacherDashboard);
+        await tester.pumpAndSettle();
+        expect(router.role, AppWorkspaceRole.student);
+        expect(find.text('Access Restricted'), findsOneWidget);
+        expect(
+          find.textContaining('Unauthorized navigation blocked'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'restricts admin role without automatically granting teacher or student permissions',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(
+            role: AppRole.admin,
+          ),
+          verifiedRole: AppRole.admin,
+        );
+        final authController = AuthController(gateway: gateway);
+        addTearDown(() {
+          authController.dispose();
+          gateway.dispose();
+        });
+
+        await tester.pumpWidget(LearnPulseApp(authController: authController));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Admin Workspace Not Enabled'), findsOneWidget);
+        expect(find.text('STUDENT WORKSPACE'), findsNothing);
+        expect(find.text('TEACHER WORKSPACE'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'gates incomplete student profiles behind OnboardingScreen and enters dashboard after completion',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 860);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final gateway = FakeAuthGateway(
+          initialAuthInfo: FakeAuthGateway.sampleAuthSuccess(
+            role: AppRole.student,
+          ),
+          verifiedRole: AppRole.student,
+          onboardingComplete: false,
+        );
+        final authController = AuthController(gateway: gateway);
+        addTearDown(() {
+          authController.dispose();
+          gateway.dispose();
+        });
+
+        await tester.pumpWidget(LearnPulseApp(authController: authController));
+        await tester.pumpAndSettle();
+
+        // Dashboard is gated behind mandatory profile completion.
+        expect(find.text('Complete Your Student Profile'), findsOneWidget);
+        expect(find.text('STUDENT WORKSPACE'), findsNothing);
+
+        // Submit empty display name -> client-side validation error.
+        await tester.tap(find.text('Complete Profile & Continue'));
+        await tester.pumpAndSettle();
+        expect(find.text('Display name is required.'), findsOneWidget);
+        expect(gateway.completeProfileCalls, 0);
+
+        // Fill out profile fields and submit via completeProfile.
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Full / Display Name *'),
+          'Jordan Patel',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Institution (optional)'),
+          'Tech Institute',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Academic Program (optional)'),
+          'B.S. Data Science',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Year of Study (optional)'),
+          '3',
+        );
+        await tester.tap(find.text('Complete Profile & Continue'));
+        await tester.pumpAndSettle();
+
+        expect(gateway.completeProfileCalls, 1);
+        expect(
+          gateway.lastCompletedProfileRequest?.displayName,
+          'Jordan Patel',
+        );
+        expect(gateway.lastCompletedProfileRequest?.yearOfStudy, 3);
+        expect(find.text('STUDENT WORKSPACE'), findsOneWidget);
+        expect(find.text('Jordan Patel'), findsOneWidget);
+      },
+    );
   });
 }
