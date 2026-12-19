@@ -27,16 +27,20 @@ class DocumentReviewPanel extends StatelessWidget {
     BuildContext context,
     ConceptDraftItem draft,
   ) async {
-    final updated = await showDialog<({String label, String objective})>(
-      context: context,
-      builder: (_) => _EditDraftDialog(draft: draft),
-    );
+    final updated =
+        await showDialog<
+          ({String label, String objective, ConceptDifficulty? difficulty})
+        >(
+          context: context,
+          builder: (_) => _EditDraftDialog(draft: draft),
+        );
 
     if (updated != null) {
       controller.updateDraftConcept(
         draft.draftId,
         label: updated.label,
         learningObjective: updated.objective,
+        difficulty: updated.difficulty,
       );
     }
   }
@@ -88,15 +92,52 @@ class DocumentReviewPanel extends StatelessWidget {
           Text(
             '${doc.courseCode} — ${doc.courseTitle} • ${doc.subject} • '
             '${doc.fileType} (${doc.formattedSize})'
-            '${doc.pageCount != null ? ' • ${doc.pageCount} pages' : ''}',
+            '${doc.pageCount != null ? ' • ${doc.pageCount} pages' : ''}'
+            '${doc.chunkCount != null ? ' • ${doc.chunkCount} chunks' : ''}',
             style: context.textStyles.bodyMedium,
           ),
+          if (!doc.isSimulatedLocal &&
+              doc.processingStage != DocumentProcessingStage.failed &&
+              doc.processingStage.stepNumber >=
+                  DocumentProcessingStage.documentReceived.stepNumber) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const ValueKey('teacher_materials_download_pdf_button'),
+                onPressed: controller.isDownloadingDocument
+                    ? null
+                    : () => controller.openSignedDownload(doc),
+                icon: const Icon(Icons.download_outlined, size: 16),
+                label: Text(
+                  controller.isDownloadingDocument
+                      ? 'Preparing Download...'
+                      : 'Open Signed PDF',
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           ProcessingPipelineStepper(
             document: doc,
             isRetrying: controller.isUploading,
-            onRetry: () => controller.retryDocument(doc),
+            onRetry: doc.supportsProcessingRetry
+                ? () => controller.retryDocument(doc)
+                : null,
           ),
+          if (!doc.isSimulatedLocal &&
+              doc.processingStage != DocumentProcessingStage.failed &&
+              doc.processingStage.stepNumber >=
+                  DocumentProcessingStage.extractionCompleted.stepNumber) ...[
+            const SizedBox(height: AppSpacing.md),
+            _AiExtractionCard(
+              document: doc,
+              isTriggering: controller.isTriggeringExtraction,
+              onTriggerExtraction: () =>
+                  controller.triggerConceptExtraction(doc),
+              onRefresh: controller.load,
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           if (doc.isSimulatedLocal)
             const StatusBanner(
@@ -139,13 +180,17 @@ class DocumentReviewPanel extends StatelessWidget {
             )
           else if (bundle != null) ...[
             Text(
-              'Extracted Text Excerpts (${bundle.excerpts.length})',
+              bundle.supportsStandaloneExcerpts
+                  ? 'Extracted Text Excerpts (${bundle.excerpts.length})'
+                  : 'Source Citations from Extracted Concepts (${bundle.excerpts.length})',
               style: context.textStyles.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
             if (bundle.excerpts.isEmpty)
               Text(
-                'No text excerpts present in fixture.',
+                bundle.supportsStandaloneExcerpts
+                    ? 'No text excerpts present in fixture.'
+                    : 'No concept source citations attached to this document yet.',
                 style: context.textStyles.bodyMedium,
               )
             else
@@ -223,6 +268,16 @@ class DocumentReviewPanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (drafts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Text(
+                  doc.isSimulatedLocal
+                      ? 'No concept drafts generated yet.'
+                      : 'No extracted concepts are linked to this document yet. Trigger AI extraction above once PDF processing finishes.',
+                  style: context.textStyles.bodyMedium,
+                ),
+              ),
             for (final draft in drafts) ...[
               _ConceptDraftCard(
                 draft: draft,
@@ -239,28 +294,33 @@ class DocumentReviewPanel extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
-            const SizedBox(height: AppSpacing.xs),
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  FilledButton.icon(
-                    onPressed: controller.isSavingReview
-                        ? null
-                        : controller.saveReview,
-                    icon: const Icon(Icons.save_outlined, size: 18),
-                    label: Text(
-                      controller.isSavingReview
-                          ? 'Saving Review...'
-                          : 'Save Review Changes',
+            if (drafts.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    FilledButton.icon(
+                      key: const ValueKey(
+                        'teacher_materials_save_review_button',
+                      ),
+                      onPressed: controller.isSavingReview
+                          ? null
+                          : controller.saveReview,
+                      icon: const Icon(Icons.save_outlined, size: 18),
+                      label: Text(
+                        controller.isSavingReview
+                            ? 'Saving Review...'
+                            : 'Save Review Changes',
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ],
       ),
@@ -353,7 +413,10 @@ class _ConceptDraftCard extends StatelessWidget {
                   border: Border.all(color: colors.border),
                 ),
                 child: Text(
-                  '${draft.formattedPages} • ${draft.confidencePercent.toStringAsFixed(0)}% confidence',
+                  draft.confidencePercent != null
+                      ? '${draft.formattedPages} • ${draft.confidencePercent!.toStringAsFixed(0)}% confidence'
+                      : '${draft.formattedPages}'
+                            '${draft.difficulty != null ? ' • ${draft.difficulty!.label}' : ''}',
                   style: context.textStyles.labelSmall,
                 ),
               ),
@@ -364,6 +427,20 @@ class _ConceptDraftCard extends StatelessWidget {
             draft.learningObjective,
             style: context.textStyles.bodyMedium,
           ),
+          if (draft.prerequisiteTitles.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              children: [
+                for (final prereq in draft.prerequisiteTitles)
+                  Chip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text('Prereq: $prereq'),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.xs,
@@ -412,6 +489,8 @@ class _EditDraftDialog extends StatefulWidget {
 class _EditDraftDialogState extends State<_EditDraftDialog> {
   late final TextEditingController _labelController;
   late final TextEditingController _objectiveController;
+  ConceptDifficulty? _difficulty;
+  String? _validationError;
 
   @override
   void initState() {
@@ -420,6 +499,7 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
     _objectiveController = TextEditingController(
       text: widget.draft.learningObjective,
     );
+    _difficulty = widget.draft.difficulty;
   }
 
   @override
@@ -438,6 +518,7 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
           width: 440,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextField(
                 controller: _labelController,
@@ -453,6 +534,29 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
                   labelText: 'Learning Objective',
                 ),
               ),
+              if (_difficulty != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<ConceptDifficulty>(
+                  initialValue: _difficulty,
+                  decoration: const InputDecoration(labelText: 'Difficulty'),
+                  items: [
+                    for (final level in ConceptDifficulty.values)
+                      DropdownMenuItem(value: level, child: Text(level.label)),
+                  ],
+                  onChanged: (next) {
+                    if (next != null) setState(() => _difficulty = next);
+                  },
+                ),
+              ],
+              if (_validationError != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  _validationError!,
+                  style: context.textStyles.bodySmall?.copyWith(
+                    color: context.lpColors.danger,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -466,17 +570,108 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
           onPressed: () {
             final nextLabel = _labelController.text.trim();
             final nextObjective = _objectiveController.text.trim();
-            if (nextLabel.isEmpty) return;
+            if (nextLabel.length < 2 || nextLabel.length > 100) {
+              setState(
+                () => _validationError =
+                    'Concept label must be 2 to 100 characters.',
+              );
+              return;
+            }
+            if (nextObjective.isNotEmpty &&
+                (nextObjective.length < 10 || nextObjective.length > 1000)) {
+              setState(
+                () => _validationError =
+                    'Learning objective must be 10 to 1000 characters.',
+              );
+              return;
+            }
             Navigator.of(context).pop((
               label: nextLabel,
               objective: nextObjective.isEmpty
                   ? widget.draft.learningObjective
                   : nextObjective,
+              difficulty: _difficulty,
             ));
           },
           child: const Text('Apply'),
         ),
       ],
+    );
+  }
+}
+
+class _AiExtractionCard extends StatelessWidget {
+  const _AiExtractionCard({
+    required this.document,
+    required this.isTriggering,
+    required this.onTriggerExtraction,
+    required this.onRefresh,
+  });
+
+  final MaterialDocument document;
+  final bool isTriggering;
+  final VoidCallback onTriggerExtraction;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.lpColors;
+    final job = document.aiExtractionJob;
+    final canTrigger =
+        !isTriggering &&
+        (job == null || job.status == AiExtractionStatus.failed);
+
+    final statusText = job == null
+        ? (document.identifiedConceptCount > 0
+              ? 'Concepts already persisted (${document.identifiedConceptCount}).'
+              : 'PDF text extracted (${document.chunkCount ?? 0} chunks). Ready for concept extraction.')
+        : '${job.status.label} (Job ${job.jobId}'
+              '${job.errorMessage != null ? ' — ${job.errorMessage}' : ''})';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('AI Concept Extraction', style: context.textStyles.titleSmall),
+          const SizedBox(height: 4),
+          Text(statusText, style: context.textStyles.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              FilledButton.icon(
+                key: const ValueKey(
+                  'teacher_materials_extract_concepts_button',
+                ),
+                onPressed: canTrigger ? onTriggerExtraction : null,
+                icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                label: Text(
+                  isTriggering
+                      ? 'Submitting Extraction...'
+                      : (job?.status == AiExtractionStatus.failed
+                            ? 'Retry AI Extraction'
+                            : (job != null
+                                  ? job.status.label
+                                  : 'Extract Concepts')),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: onRefresh,
+                icon: const Icon(Icons.refresh, size: 16),
+                label: const Text('Refresh Status'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

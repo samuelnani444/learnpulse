@@ -11,7 +11,18 @@ enum ConceptDraftDecision {
   final String label;
 }
 
-/// Representative text excerpt extracted from a PDF document with page citation.
+/// Concept difficulty level matching backend `DifficultyLevel`.
+enum ConceptDifficulty {
+  easy('Easy'),
+  medium('Medium'),
+  hard('Hard');
+
+  const ConceptDifficulty(this.label);
+
+  final String label;
+}
+
+/// Representative text excerpt grounded from a PDF document with page citation.
 @immutable
 class ExtractedTextExcerpt {
   const ExtractedTextExcerpt({
@@ -27,7 +38,10 @@ class ExtractedTextExcerpt {
   final String content;
 }
 
-/// Candidate concept extracted from document text awaiting teacher approval.
+/// Candidate or reviewed concept grounded in a document.
+///
+/// [confidencePercent] is `null` in production since backend `ConceptDto` does
+/// not compute or expose numeric extraction confidence scores.
 @immutable
 class ConceptDraftItem {
   const ConceptDraftItem({
@@ -35,16 +49,20 @@ class ConceptDraftItem {
     required this.label,
     required this.learningObjective,
     required this.pageReferences,
-    required this.confidencePercent,
+    this.confidencePercent,
     required this.decision,
+    this.difficulty,
+    this.prerequisiteTitles = const [],
   });
 
   final String draftId;
   final String label;
   final String learningObjective;
   final List<int> pageReferences;
-  final double confidencePercent;
+  final double? confidencePercent;
   final ConceptDraftDecision decision;
+  final ConceptDifficulty? difficulty;
+  final List<String> prerequisiteTitles;
 
   String get formattedPages {
     if (pageReferences.isEmpty) return 'No page ref';
@@ -56,6 +74,8 @@ class ConceptDraftItem {
     String? label,
     String? learningObjective,
     ConceptDraftDecision? decision,
+    ConceptDifficulty? difficulty,
+    List<String>? prerequisiteTitles,
   }) {
     return ConceptDraftItem(
       draftId: draftId,
@@ -64,11 +84,13 @@ class ConceptDraftItem {
       pageReferences: pageReferences,
       confidencePercent: confidencePercent,
       decision: decision ?? this.decision,
+      difficulty: difficulty ?? this.difficulty,
+      prerequisiteTitles: prerequisiteTitles ?? this.prerequisiteTitles,
     );
   }
 }
 
-/// Bundle of extracted excerpts and concept drafts for teacher review.
+/// Bundle of source-grounded excerpts and course concepts for teacher review.
 @immutable
 class DocumentReviewBundle {
   const DocumentReviewBundle({
@@ -77,6 +99,7 @@ class DocumentReviewBundle {
     required this.conceptDrafts,
     required this.isSimulatedFixture,
     this.lastReviewedAt,
+    this.supportsStandaloneExcerpts = true,
   });
 
   final String documentId;
@@ -84,4 +107,5 @@ class DocumentReviewBundle {
   final List<ConceptDraftItem> conceptDrafts;
   final bool isSimulatedFixture;
   final DateTime? lastReviewedAt;
+  final bool supportsStandaloneExcerpts;
 }

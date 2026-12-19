@@ -115,11 +115,12 @@ class _TeacherMaterialsScreenState extends State<TeacherMaterialsScreen> {
                   TeacherMaterialsStatus.empty => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const EmptyStateView(
+                      EmptyStateView(
                         icon: Icons.upload_file_outlined,
                         title: 'No course documents yet',
-                        message:
-                            'Select a PDF file below to run the simulated upload and 8-stage concept extraction workflow.',
+                        message: controller.isDevelopmentFixture
+                            ? 'Select a PDF file below to run the simulated upload and 8-stage concept extraction workflow.'
+                            : 'Select a PDF file below to upload it to private course storage and run text extraction.',
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PdfUploadPanel(controller: controller),

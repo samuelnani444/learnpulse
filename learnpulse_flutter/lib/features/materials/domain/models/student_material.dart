@@ -30,6 +30,8 @@ class StudentMaterialItem {
     required this.approvedConceptLabels,
     required this.previewExcerpts,
     this.pageCount,
+    this.prerequisiteConceptLabels = const [],
+    this.supportsSignedDownload = false,
   });
 
   final String documentId;
@@ -46,6 +48,8 @@ class StudentMaterialItem {
   final List<String> approvedConceptLabels;
   final List<ExtractedTextExcerpt> previewExcerpts;
   final int? pageCount;
+  final List<String> prerequisiteConceptLabels;
+  final bool supportsSignedDownload;
 
   String get formattedSize {
     if (byteSize < 1024) return '$byteSize B';

@@ -68,8 +68,10 @@ class ProcessingPipelineStepper extends StatelessWidget {
             title: 'Processing failed',
             message:
                 document.failureReason ??
-                'PDF extraction failed during simulated processing.',
-            action: onRetry == null
+                (document.isSimulatedLocal
+                    ? 'PDF extraction failed during simulated processing.'
+                    : 'PDF validation or text extraction failed on the server.'),
+            action: (!document.supportsProcessingRetry || onRetry == null)
                 ? null
                 : FilledButton.icon(
                     onPressed: isRetrying ? null : onRetry,

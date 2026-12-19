@@ -77,6 +77,7 @@ class MockMaterialsRepository implements MaterialsRepository {
   Stream<MaterialDocument> uploadAndProcessPdf({
     required PickedPdfFile file,
     required MaterialCourseOption course,
+    String? subjectId,
     bool simulateUploadFailure = false,
   }) async* {
     final validation = PdfValidator.validate(
@@ -311,6 +312,35 @@ class MockMaterialsRepository implements MaterialsRepository {
       notice:
           'Development Preview Materials — Displaying simulated course '
           'documents and excerpts until backend Document endpoints are connected.',
+    );
+  }
+
+  @override
+  Future<AiExtractionJobSummary> triggerConceptExtraction(
+    String documentId,
+  ) async {
+    await _pause();
+    final doc = await getDocumentDetail(documentId);
+    final review = await getExtractedContentForReview(documentId);
+    _reviews[documentId] = review;
+    return AiExtractionJobSummary(
+      jobId: 'mock-ai-job-$documentId',
+      documentId: doc.documentId,
+      status: AiExtractionStatus.completed,
+      attemptCount: 1,
+      completedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<DocumentDownloadLink> getDocumentDownloadUrl(String documentId) async {
+    await _pause();
+    final doc = await getDocumentDetail(documentId);
+    return DocumentDownloadLink(
+      documentId: doc.documentId,
+      url:
+          'https://demo-preview.learnpulse.invalid/documents/${doc.documentId}.pdf',
+      expiresInSeconds: 300,
     );
   }
 

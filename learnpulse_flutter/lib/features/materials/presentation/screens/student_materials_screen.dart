@@ -103,6 +103,22 @@ class _StudentMaterialsScreenState extends State<StudentMaterialsScreen> {
                       ],
                     ),
                   ],
+                  if (item.prerequisiteConceptLabels.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'Concept Prerequisites',
+                      style: dialogContext.textStyles.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final prereq in item.prerequisiteConceptLabels)
+                          Chip(label: Text(prereq)),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   if (item.availability ==
                       StudentMaterialAvailability.processing)
@@ -112,16 +128,24 @@ class _StudentMaterialsScreenState extends State<StudentMaterialsScreen> {
                       message:
                           'Your instructor is finalizing concept review for this PDF. Preview excerpts will appear once published.',
                     )
-                  else if (item.previewExcerpts.isEmpty)
+                  else if (item.previewExcerpts.isEmpty &&
+                      widget.controller.isDevelopmentFixture)
                     const StatusBanner(
                       tone: BannerTone.info,
                       title: 'Development Preview Notice',
                       message:
                           'Simulated preview: full PDF streaming will connect to signed Serverpod download URLs in backend integration.',
                     )
+                  else if (item.previewExcerpts.isEmpty)
+                    Text(
+                      'No text citations attached to approved concepts yet. Download the PDF below to view full material.',
+                      style: dialogContext.textStyles.bodyMedium,
+                    )
                   else ...[
                     Text(
-                      'Representative Excerpts (Development Fixture)',
+                      widget.controller.isDevelopmentFixture
+                          ? 'Representative Excerpts (Development Fixture)'
+                          : 'Cited Excerpts from Approved Concepts',
                       style: dialogContext.textStyles.titleSmall,
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -160,6 +184,20 @@ class _StudentMaterialsScreenState extends State<StudentMaterialsScreen> {
             ),
           ),
           actions: [
+            if (item.supportsSignedDownload)
+              OutlinedButton.icon(
+                key: const ValueKey('student_material_dialog_download_button'),
+                onPressed:
+                    widget.controller.downloadingDocumentId == item.documentId
+                    ? null
+                    : () => widget.controller.downloadMaterial(item),
+                icon: const Icon(Icons.download_outlined, size: 18),
+                label: Text(
+                  widget.controller.downloadingDocumentId == item.documentId
+                      ? 'Preparing PDF...'
+                      : 'Download PDF',
+                ),
+              ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('Close Preview'),
@@ -207,6 +245,22 @@ class _StudentMaterialsScreenState extends State<StudentMaterialsScreen> {
                     tone: BannerTone.info,
                     title: 'Development Fixture Data',
                     message: controller.notice!,
+                  ),
+                ],
+                if (controller.downloadError != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  StatusBanner(
+                    tone: BannerTone.danger,
+                    title: 'Download issue',
+                    message: controller.downloadError!,
+                  ),
+                ],
+                if (controller.downloadFeedback != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  StatusBanner(
+                    tone: BannerTone.success,
+                    title: 'Download ready',
+                    message: controller.downloadFeedback!,
                   ),
                 ],
                 const SizedBox(height: AppSpacing.lg),
@@ -326,7 +380,13 @@ class _StudentMaterialsScreenState extends State<StudentMaterialsScreen> {
                             for (final item in controller.materials)
                               _StudentMaterialCard(
                                 item: item,
+                                isDownloading:
+                                    controller.downloadingDocumentId ==
+                                    item.documentId,
                                 onOpenPreview: () => _openMaterialPreview(item),
+                                onDownload: item.supportsSignedDownload
+                                    ? () => controller.downloadMaterial(item)
+                                    : null,
                               ),
                           ],
                         ),
@@ -346,10 +406,14 @@ class _StudentMaterialCard extends StatelessWidget {
   const _StudentMaterialCard({
     required this.item,
     required this.onOpenPreview,
+    this.isDownloading = false,
+    this.onDownload,
   });
 
   final StudentMaterialItem item;
   final VoidCallback onOpenPreview;
+  final bool isDownloading;
+  final VoidCallback? onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -457,15 +521,25 @@ class _StudentMaterialCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.tonalIcon(
-              onPressed: onOpenPreview,
-              icon: const Icon(Icons.visibility_outlined, size: 18),
-              label: Text(
-                isAvailable ? 'Open Material Preview' : 'View Status',
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: onOpenPreview,
+                icon: const Icon(Icons.visibility_outlined, size: 18),
+                label: Text(
+                  isAvailable ? 'Open Material Preview' : 'View Status',
+                ),
               ),
-            ),
+              if (onDownload != null)
+                OutlinedButton.icon(
+                  key: ValueKey('student_download_pdf_${item.documentId}'),
+                  onPressed: isDownloading ? null : onDownload,
+                  icon: const Icon(Icons.download_outlined, size: 18),
+                  label: Text(isDownloading ? 'Preparing...' : 'Download PDF'),
+                ),
+            ],
           ),
         ],
       ),

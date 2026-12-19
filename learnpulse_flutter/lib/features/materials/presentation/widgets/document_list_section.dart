@@ -58,8 +58,10 @@ class _DocumentListSectionState extends State<DocumentListSection> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Document?'),
         content: Text(
-          'Remove "${doc.fileName}" from ${doc.courseCode} (${doc.courseTitle})? '
-          'In development mode this updates local state only.',
+          doc.isSimulatedLocal
+              ? 'Remove "${doc.fileName}" from ${doc.courseCode} (${doc.courseTitle})? '
+                    'In development mode this updates local state only.'
+              : 'Permanently delete "${doc.fileName}" from ${doc.courseCode} (${doc.courseTitle}) and remove its stored PDF and extracted chunks?',
         ),
         actions: [
           TextButton(
@@ -408,7 +410,9 @@ class _DocumentRowCard extends StatelessWidget {
                   icon: const Icon(Icons.rate_review_outlined, size: 16),
                   label: const Text('Inspect & Review'),
                 ),
-                if (document.processingStage == DocumentProcessingStage.failed)
+                if (document.processingStage ==
+                        DocumentProcessingStage.failed &&
+                    document.supportsProcessingRetry)
                   FilledButton.icon(
                     onPressed: isBusy ? null : onRetry,
                     icon: const Icon(Icons.refresh, size: 16),

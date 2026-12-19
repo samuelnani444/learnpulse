@@ -45,6 +45,47 @@ enum DocumentExtractionStatus {
   final String label;
 }
 
+/// Backend AI concept extraction job status for a completed document.
+enum AiExtractionStatus {
+  notRequested('Not extracted'),
+  pending('Queued'),
+  running('Extracting concepts'),
+  completed('Extraction completed'),
+  failed('Extraction failed');
+
+  const AiExtractionStatus(this.label);
+
+  final String label;
+}
+
+/// Snapshot of an AI concept extraction job associated with a document.
+@immutable
+class AiExtractionJobSummary {
+  const AiExtractionJobSummary({
+    required this.jobId,
+    required this.documentId,
+    required this.status,
+    required this.attemptCount,
+    this.errorCode,
+    this.errorMessage,
+    this.startedAt,
+    this.completedAt,
+  });
+
+  final String jobId;
+  final String documentId;
+  final AiExtractionStatus status;
+  final int attemptCount;
+  final String? errorCode;
+  final String? errorMessage;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+
+  bool get isInFlight =>
+      status == AiExtractionStatus.pending ||
+      status == AiExtractionStatus.running;
+}
+
 /// Represents a course learning material document managed by a teacher.
 @immutable
 class MaterialDocument {
@@ -61,11 +102,16 @@ class MaterialDocument {
     required this.processingStage,
     required this.extractionStatus,
     required this.isSimulatedLocal,
+    this.subjectId,
     this.pageCount,
+    this.chunkCount,
     this.uploadProgress = 1.0,
     this.identifiedConceptCount = 0,
     this.approvedConceptCount = 0,
+    this.errorCode,
     this.failureReason,
+    this.supportsProcessingRetry = true,
+    this.aiExtractionJob,
   });
 
   final String documentId;
@@ -80,11 +126,16 @@ class MaterialDocument {
   final DocumentProcessingStage processingStage;
   final DocumentExtractionStatus extractionStatus;
   final bool isSimulatedLocal;
+  final String? subjectId;
   final int? pageCount;
+  final int? chunkCount;
   final double uploadProgress;
   final int identifiedConceptCount;
   final int approvedConceptCount;
+  final String? errorCode;
   final String? failureReason;
+  final bool supportsProcessingRetry;
+  final AiExtractionJobSummary? aiExtractionJob;
 
   String get formattedSize {
     if (byteSize < 1024) return '$byteSize B';
@@ -98,11 +149,15 @@ class MaterialDocument {
     DocumentProcessingStage? processingStage,
     DocumentExtractionStatus? extractionStatus,
     int? pageCount,
+    int? chunkCount,
     double? uploadProgress,
     int? identifiedConceptCount,
     int? approvedConceptCount,
+    String? errorCode,
     String? failureReason,
     bool clearFailureReason = false,
+    bool? supportsProcessingRetry,
+    AiExtractionJobSummary? aiExtractionJob,
   }) {
     return MaterialDocument(
       documentId: documentId,
@@ -117,14 +172,20 @@ class MaterialDocument {
       processingStage: processingStage ?? this.processingStage,
       extractionStatus: extractionStatus ?? this.extractionStatus,
       isSimulatedLocal: isSimulatedLocal,
+      subjectId: subjectId,
       pageCount: pageCount ?? this.pageCount,
+      chunkCount: chunkCount ?? this.chunkCount,
       uploadProgress: uploadProgress ?? this.uploadProgress,
       identifiedConceptCount:
           identifiedConceptCount ?? this.identifiedConceptCount,
       approvedConceptCount: approvedConceptCount ?? this.approvedConceptCount,
+      errorCode: clearFailureReason ? null : (errorCode ?? this.errorCode),
       failureReason: clearFailureReason
           ? null
           : (failureReason ?? this.failureReason),
+      supportsProcessingRetry:
+          supportsProcessingRetry ?? this.supportsProcessingRetry,
+      aiExtractionJob: aiExtractionJob ?? this.aiExtractionJob,
     );
   }
 }

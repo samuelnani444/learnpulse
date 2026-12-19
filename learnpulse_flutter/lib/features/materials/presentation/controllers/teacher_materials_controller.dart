@@ -3,9 +3,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../data/services/pdf_download_launcher.dart';
 import '../../data/services/pdf_file_picker.dart';
 import '../../domain/models/extracted_content.dart';
 import '../../domain/models/material_document.dart';
+import '../../domain/models/materials_error.dart';
 import '../../domain/models/picked_pdf_file.dart';
 import '../../domain/repositories/materials_repository.dart';
 
@@ -19,18 +21,22 @@ enum TeacherMaterialsStatus {
 }
 
 typedef PdfPickerCallback = Future<PickedPdfFile?> Function();
+typedef SignedUrlOpener = Future<bool> Function(String url);
 
 /// Manages Teacher Materials listing, filters, PDF selection/validation,
-/// simulated upload & 8-stage processing transitions, retry, deletion, and
-/// extracted concept review.
+/// upload & ingestion tracking, AI concept extraction triggering, deletion,
+/// signed downloads, and teacher concept review.
 class TeacherMaterialsController extends ChangeNotifier {
   TeacherMaterialsController({
     required this.repository,
     PdfPickerCallback? pdfPicker,
-  }) : _pdfPicker = pdfPicker ?? PdfFilePicker.pickPdf;
+    SignedUrlOpener? urlOpener,
+  }) : _pdfPicker = pdfPicker ?? PdfFilePicker.pickPdf,
+       _urlOpener = urlOpener ?? PdfDownloadLauncher.openSignedUrl;
 
   final MaterialsRepository repository;
   final PdfPickerCallback _pdfPicker;
+  final SignedUrlOpener _urlOpener;
 
   TeacherMaterialsStatus _status = TeacherMaterialsStatus.initial;
   List<MaterialDocument> _documents = const [];
@@ -54,6 +60,7 @@ class TeacherMaterialsController extends ChangeNotifier {
   // Upload & processing state
   PickedPdfFile? _selectedFile;
   String? _uploadTargetCourseId;
+  String? _uploadTargetSubjectId;
   String? _uploadValidationError;
   String? _uploadFeedback;
   MaterialDocument? _activeUploadDocument;
@@ -61,15 +68,20 @@ class TeacherMaterialsController extends ChangeNotifier {
   bool _simulateUploadFailure = false;
   StreamSubscription<MaterialDocument>? _uploadSubscription;
 
-  // Detail & review state
+  // Extraction, detail, download & review state
   MaterialDocument? _selectedDocument;
   DocumentReviewBundle? _reviewBundle;
   List<ConceptDraftItem> _editableDrafts = const [];
   bool _isLoadingReview = false;
   bool _isSavingReview = false;
+  bool _isTriggeringExtraction = false;
+  bool _isDownloadingDocument = false;
   String? _reviewError;
   String? _reviewFeedback;
+  DocumentDownloadLink? _lastDownloadLink;
 
+  int _reloadSequence = 0;
+  int _reviewSequence = 0;
   bool _isDeleting = false;
   bool _isDisposed = false;
 
@@ -87,13 +99,34 @@ class TeacherMaterialsController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
 
   List<String> get availableSubjects {
-    final subjects = _courses.map((c) => c.subject).toSet().toList()..sort();
-    return subjects;
+    final subjects = <String>{};
+    for (final course in _courses) {
+      if (course.subjects.isNotEmpty) {
+        subjects.addAll(course.subjects.map((s) => s.title));
+      } else {
+        subjects.add(course.subject);
+      }
+    }
+    return subjects.toList()..sort();
   }
 
   PickedPdfFile? get selectedFile => _selectedFile;
   String? get uploadTargetCourseId =>
       _uploadTargetCourseId ?? _courses.firstOrNull?.courseId;
+
+  MaterialCourseOption? get uploadTargetCourse =>
+      _courses.where((c) => c.courseId == uploadTargetCourseId).firstOrNull;
+
+  String? get uploadTargetSubjectId {
+    final course = uploadTargetCourse;
+    if (course == null || course.subjects.isEmpty) return null;
+    if (_uploadTargetSubjectId != null &&
+        course.subjects.any((s) => s.subjectId == _uploadTargetSubjectId)) {
+      return _uploadTargetSubjectId;
+    }
+    return null;
+  }
+
   String? get uploadValidationError => _uploadValidationError;
   String? get uploadFeedback => _uploadFeedback;
   MaterialDocument? get activeUploadDocument => _activeUploadDocument;
@@ -105,9 +138,14 @@ class TeacherMaterialsController extends ChangeNotifier {
   List<ConceptDraftItem> get editableDrafts => _editableDrafts;
   bool get isLoadingReview => _isLoadingReview;
   bool get isSavingReview => _isSavingReview;
+  bool get isTriggeringExtraction => _isTriggeringExtraction;
+  bool get isDownloadingDocument => _isDownloadingDocument;
   String? get reviewError => _reviewError;
   String? get reviewFeedback => _reviewFeedback;
+  DocumentDownloadLink? get lastDownloadLink => _lastDownloadLink;
   bool get isDeleting => _isDeleting;
+  bool get hasActiveListeners => hasListeners;
+  bool get isDisposed => _isDisposed;
 
   Future<void> load() async {
     if (_status == TeacherMaterialsStatus.loading) return;
@@ -119,6 +157,7 @@ class TeacherMaterialsController extends ChangeNotifier {
   }
 
   Future<void> _reloadDocuments({bool setStatus = false}) async {
+    final seq = ++_reloadSequence;
     try {
       final result = await repository.getTeacherMaterials(
         courseId: _courseFilterId,
@@ -126,14 +165,18 @@ class TeacherMaterialsController extends ChangeNotifier {
         stage: _stageFilter,
         query: _searchQuery,
       );
-      if (_isDisposed) return;
+      if (_isDisposed || seq != _reloadSequence) return;
 
       _documents = result.documents;
       _courses = result.courses;
       _metrics = result.metrics;
       _isDevelopmentFixture = result.isDevelopmentFixture;
       _notice = result.notice;
-      _uploadTargetCourseId ??= _courses.firstOrNull?.courseId;
+      if (_uploadTargetCourseId == null ||
+          !_courses.any((c) => c.courseId == _uploadTargetCourseId)) {
+        _uploadTargetCourseId = _courses.firstOrNull?.courseId;
+        _uploadTargetSubjectId = null;
+      }
       _errorMessage = null;
 
       if (_selectedDocument != null) {
@@ -156,11 +199,13 @@ class TeacherMaterialsController extends ChangeNotifier {
             : TeacherMaterialsStatus.loaded;
       }
     } catch (error) {
-      if (_isDisposed) return;
+      if (_isDisposed || seq != _reloadSequence) return;
       _errorMessage = _toSafeMessage(error);
       _status = TeacherMaterialsStatus.error;
     } finally {
-      _notifySafely();
+      if (!_isDisposed && seq == _reloadSequence) {
+        _notifySafely();
+      }
     }
   }
 
@@ -194,11 +239,17 @@ class TeacherMaterialsController extends ChangeNotifier {
 
   void setUploadTargetCourse(String? courseId) {
     _uploadTargetCourseId = courseId;
+    _uploadTargetSubjectId = null;
     if (_selectedFile != null) {
       _validateSelectedFile();
     } else {
       _notifySafely();
     }
+  }
+
+  void setUploadTargetSubject(String? subjectId) {
+    _uploadTargetSubjectId = subjectId;
+    _notifySafely();
   }
 
   void setSimulateUploadFailure(bool value) {
@@ -257,9 +308,7 @@ class TeacherMaterialsController extends ChangeNotifier {
 
   bool _validateSelectedFile() {
     final file = _selectedFile;
-    final targetCourse = _courses
-        .where((c) => c.courseId == uploadTargetCourseId)
-        .firstOrNull;
+    final targetCourse = uploadTargetCourse;
     if (file == null || targetCourse == null) {
       _uploadValidationError = 'Select a target course and PDF file.';
       _notifySafely();
@@ -276,15 +325,13 @@ class TeacherMaterialsController extends ChangeNotifier {
     return result.isValid;
   }
 
-  /// Starts simulated upload and 8-stage extraction pipeline for the selected PDF.
+  /// Starts upload and processing tracking for the selected PDF.
   Future<void> startUploadAndProcessing() async {
     if (_isUploading) return;
     if (!_validateSelectedFile()) return;
 
     final file = _selectedFile!;
-    final course = _courses
-        .where((c) => c.courseId == uploadTargetCourseId)
-        .firstOrNull;
+    final course = uploadTargetCourse;
     if (course == null) return;
 
     _isUploading = true;
@@ -299,14 +346,20 @@ class TeacherMaterialsController extends ChangeNotifier {
         .uploadAndProcessPdf(
           file: file,
           course: course,
-          simulateUploadFailure: _simulateUploadFailure,
+          subjectId: uploadTargetSubjectId,
+          simulateUploadFailure:
+              _isDevelopmentFixture && _simulateUploadFailure,
         )
         .listen(
           (docSnapshot) async {
             if (_isDisposed) return;
             _activeUploadDocument = docSnapshot;
             _selectedDocument = docSnapshot;
-            await _reloadDocuments();
+            if (_isDevelopmentFixture) {
+              await _reloadDocuments();
+            } else {
+              _notifySafely();
+            }
           },
           onError: (Object error) {
             if (_isDisposed) return;
@@ -322,12 +375,21 @@ class TeacherMaterialsController extends ChangeNotifier {
             if (finalDoc != null &&
                 finalDoc.processingStage == DocumentProcessingStage.failed) {
               _uploadValidationError =
-                  finalDoc.failureReason ?? 'Simulated processing failed.';
+                  finalDoc.failureReason ?? 'PDF processing failed.';
             } else if (finalDoc != null) {
-              _uploadFeedback =
-                  'Simulated upload & extraction finished for "${finalDoc.fileName}". Ready for review.';
+              _uploadFeedback = finalDoc.isSimulatedLocal
+                  ? 'Simulated upload & extraction finished for "${finalDoc.fileName}". Ready for review.'
+                  : 'Uploaded and processed "${finalDoc.fileName}". Trigger AI concept extraction or inspect details below.';
               _selectedFile = null;
-              await openDocumentForReview(finalDoc);
+              if (!finalDoc.isSimulatedLocal) {
+                await _reloadDocuments(setStatus: true);
+                final refreshed = _documents
+                    .where((d) => d.documentId == finalDoc.documentId)
+                    .firstOrNull;
+                await openDocumentForReview(refreshed ?? finalDoc);
+              } else {
+                await openDocumentForReview(finalDoc);
+              }
             }
             _notifySafely();
             if (!completer.isCompleted) completer.complete();
@@ -337,9 +399,16 @@ class TeacherMaterialsController extends ChangeNotifier {
     return completer.future;
   }
 
-  /// Retries processing for a failed document.
+  /// Retries processing for a failed simulated document (unavailable in prod).
   Future<void> retryDocument(MaterialDocument doc) async {
     if (_isUploading) return;
+    if (!doc.supportsProcessingRetry) {
+      _reviewError =
+          'Failed PDF ingestion cannot be retried on the backend. Delete the failed document and upload a valid PDF.';
+      _notifySafely();
+      return;
+    }
+
     _isUploading = true;
     _uploadValidationError = null;
     _uploadFeedback = null;
@@ -383,6 +452,96 @@ class TeacherMaterialsController extends ChangeNotifier {
     return completer.future;
   }
 
+  /// Explicitly triggers backend AI concept extraction once for a completed PDF.
+  Future<void> triggerConceptExtraction(MaterialDocument doc) async {
+    if (_isTriggeringExtraction) return;
+    final currentJob = doc.aiExtractionJob;
+    if (currentJob != null && currentJob.status != AiExtractionStatus.failed) {
+      return;
+    }
+
+    _isTriggeringExtraction = true;
+    _reviewError = null;
+    _reviewFeedback = null;
+    _notifySafely();
+
+    try {
+      final job = await repository.triggerConceptExtraction(doc.documentId);
+      if (_isDisposed) return;
+
+      final nextStage = job.isInFlight
+          ? DocumentProcessingStage.conceptIdentification
+          : DocumentProcessingStage.extractionCompleted;
+      final nextExtraction = job.isInFlight
+          ? DocumentExtractionStatus.extracting
+          : (job.status == AiExtractionStatus.failed
+                ? DocumentExtractionStatus.failed
+                : doc.extractionStatus);
+
+      final updated = doc.copyWith(
+        processingStage: nextStage,
+        extractionStatus: nextExtraction,
+        aiExtractionJob: job,
+        failureReason: job.errorMessage,
+        clearFailureReason: job.errorMessage == null,
+      );
+      if (_selectedDocument?.documentId == doc.documentId) {
+        _selectedDocument = updated;
+      }
+      _documents = [
+        for (final item in _documents)
+          if (item.documentId == doc.documentId) updated else item,
+      ];
+
+      _reviewFeedback = switch (job.status) {
+        AiExtractionStatus.pending =>
+          'AI concept extraction queued (Job ${job.jobId}). Use Refresh later to load extracted concept drafts.',
+        AiExtractionStatus.running =>
+          'AI concept extraction is running. Use Refresh later to check draft concepts.',
+        AiExtractionStatus.completed => 'AI concept extraction completed.',
+        AiExtractionStatus.failed => null,
+        AiExtractionStatus.notRequested => null,
+      };
+      if (job.status == AiExtractionStatus.failed) {
+        _reviewError =
+            job.errorMessage ?? 'AI concept extraction failed on the server.';
+      } else if (job.status == AiExtractionStatus.completed) {
+        await openDocumentForReview(updated);
+      }
+    } catch (error) {
+      if (_isDisposed) return;
+      _reviewError = _toSafeMessage(error);
+    } finally {
+      _isTriggeringExtraction = false;
+      _notifySafely();
+    }
+  }
+
+  Future<void> openSignedDownload(MaterialDocument doc) async {
+    if (_isDownloadingDocument) return;
+    _isDownloadingDocument = true;
+    _reviewError = null;
+    _notifySafely();
+
+    try {
+      final link = await repository.getDocumentDownloadUrl(doc.documentId);
+      if (_isDisposed) return;
+      _lastDownloadLink = link;
+      final opened = await _urlOpener(link.url);
+      if (_isDisposed) return;
+      if (!opened) {
+        _reviewFeedback =
+            'Temporary download link ready (expires in ${link.expiresInSeconds}s): ${link.url}';
+      }
+    } catch (error) {
+      if (_isDisposed) return;
+      _reviewError = _toSafeMessage(error);
+    } finally {
+      _isDownloadingDocument = false;
+      _notifySafely();
+    }
+  }
+
   Future<void> deleteDocument(MaterialDocument doc) async {
     if (_isDeleting) return;
     _isDeleting = true;
@@ -411,6 +570,7 @@ class TeacherMaterialsController extends ChangeNotifier {
   }
 
   Future<void> openDocumentForReview(MaterialDocument doc) async {
+    final seq = ++_reviewSequence;
     _selectedDocument = doc;
     _reviewError = null;
     _reviewFeedback = null;
@@ -431,15 +591,17 @@ class TeacherMaterialsController extends ChangeNotifier {
       final bundle = await repository.getExtractedContentForReview(
         doc.documentId,
       );
-      if (_isDisposed) return;
+      if (_isDisposed || seq != _reviewSequence) return;
       _reviewBundle = bundle;
       _editableDrafts = List<ConceptDraftItem>.from(bundle.conceptDrafts);
     } catch (error) {
-      if (_isDisposed) return;
+      if (_isDisposed || seq != _reviewSequence) return;
       _reviewError = _toSafeMessage(error);
     } finally {
-      _isLoadingReview = false;
-      _notifySafely();
+      if (!_isDisposed && seq == _reviewSequence) {
+        _isLoadingReview = false;
+        _notifySafely();
+      }
     }
   }
 
@@ -448,6 +610,7 @@ class TeacherMaterialsController extends ChangeNotifier {
     String? label,
     String? learningObjective,
     ConceptDraftDecision? decision,
+    ConceptDifficulty? difficulty,
   }) {
     _editableDrafts = [
       for (final item in _editableDrafts)
@@ -456,6 +619,7 @@ class TeacherMaterialsController extends ChangeNotifier {
             label: label,
             learningObjective: learningObjective,
             decision: decision,
+            difficulty: difficulty,
           )
         else
           item,
@@ -481,8 +645,9 @@ class TeacherMaterialsController extends ChangeNotifier {
       if (_isDisposed) return;
       _reviewBundle = saved;
       _editableDrafts = List<ConceptDraftItem>.from(saved.conceptDrafts);
-      _reviewFeedback =
-          'Saved concept review decisions in local development state.';
+      _reviewFeedback = doc.isSimulatedLocal
+          ? 'Saved concept review decisions in local development state.'
+          : 'Saved concept review decisions to LearnPulse backend.';
       await _reloadDocuments();
     } catch (error) {
       if (_isDisposed) return;
@@ -494,6 +659,9 @@ class TeacherMaterialsController extends ChangeNotifier {
   }
 
   String _toSafeMessage(Object error) {
+    if (error is MaterialsRepositoryException) {
+      return error.userMessage;
+    }
     if (error is UnimplementedError) {
       return error.message ??
           'Required materials backend endpoint is not yet connected.';

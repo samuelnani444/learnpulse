@@ -25,6 +25,9 @@ class PdfUploadPanel extends StatelessWidget {
     final courses = controller.courses;
     final selectedFile = controller.selectedFile;
     final activeDoc = controller.activeUploadDocument;
+    final targetCourse = controller.uploadTargetCourse;
+    final courseSubjects = targetCourse?.subjects ?? const [];
+    final isDemo = controller.isDevelopmentFixture;
     final hasValidFile =
         selectedFile != null && controller.uploadValidationError == null;
 
@@ -49,16 +52,19 @@ class PdfUploadPanel extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.warningBackground,
+                  color: isDemo
+                      ? colors.warningBackground
+                      : colors.successBackground,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
                   border: Border.all(
-                    color: colors.warning.withValues(alpha: 0.35),
+                    color: (isDemo ? colors.warning : colors.success)
+                        .withValues(alpha: 0.35),
                   ),
                 ),
                 child: Text(
-                  'Simulated Local Upload',
+                  isDemo ? 'Simulated Local Upload' : 'Private Server Storage',
                   style: context.textStyles.labelSmall?.copyWith(
-                    color: colors.warning,
+                    color: isDemo ? colors.warning : colors.success,
                   ),
                 ),
               ),
@@ -66,13 +72,17 @@ class PdfUploadPanel extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Select a PDF up to 10 MB (.pdf extension and %PDF- signature checked). '
-            'Files are processed in local development state until Serverpod cloud storage endpoints are connected.',
+            isDemo
+                ? 'Select a PDF up to 10 MB (.pdf extension and %PDF- signature checked). '
+                      'Files are processed in local development state until Serverpod cloud storage endpoints are connected.'
+                : 'Select a PDF up to 10 MB (.pdf extension, %PDF- header, and SHA-256 checksum verified). '
+                      'Files upload directly to private Serverpod storage before background text extraction.',
             style: context.textStyles.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.md),
           if (courses.isNotEmpty)
             DropdownButtonFormField<String>(
+              key: ValueKey('upload-course-${controller.uploadTargetCourseId}'),
               initialValue: controller.uploadTargetCourseId,
               isExpanded: true,
               decoration: const InputDecoration(
@@ -92,36 +102,76 @@ class PdfUploadPanel extends StatelessWidget {
               onChanged: controller.isUploading
                   ? null
                   : controller.setUploadTargetCourse,
+            )
+          else
+            const StatusBanner(
+              tone: BannerTone.warning,
+              title: 'No owned courses found',
+              message:
+                  'Create a course in Course Management before uploading course PDFs.',
             ),
+          if (courseSubjects.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            DropdownButtonFormField<String?>(
+              key: ValueKey(
+                'upload-subject-${controller.uploadTargetCourseId}-${controller.uploadTargetSubjectId}',
+              ),
+              initialValue: controller.uploadTargetSubjectId,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Subject (Optional)',
+                prefixIcon: Icon(Icons.topic_outlined),
+              ),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('General Course Material'),
+                ),
+                for (final subject in courseSubjects)
+                  DropdownMenuItem<String?>(
+                    value: subject.subjectId,
+                    child: Text(
+                      '${subject.code} — ${subject.title}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: controller.isUploading
+                  ? null
+                  : controller.setUploadTargetSubject,
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               FilledButton.icon(
-                onPressed: controller.isUploading
+                onPressed: controller.isUploading || courses.isEmpty
                     ? null
                     : controller.pickPdfFromDevice,
                 icon: const Icon(Icons.folder_open_outlined, size: 18),
                 label: const Text('Select PDF File'),
               ),
-              OutlinedButton.icon(
-                onPressed: controller.isUploading
-                    ? null
-                    : controller.loadSamplePdfFixture,
-                icon: const Icon(Icons.description_outlined, size: 18),
-                label: const Text('Use Sample PDF Fixture'),
-              ),
+              if (isDemo)
+                OutlinedButton.icon(
+                  onPressed: controller.isUploading
+                      ? null
+                      : controller.loadSamplePdfFixture,
+                  icon: const Icon(Icons.description_outlined, size: 18),
+                  label: const Text('Use Sample PDF Fixture'),
+                ),
               if (selectedFile != null) ...[
                 FilledButton.icon(
+                  key: const ValueKey('teacher_materials_upload_submit_button'),
                   onPressed: controller.isUploading || !hasValidFile
                       ? null
                       : controller.startUploadAndProcessing,
                   icon: const Icon(Icons.cloud_upload_outlined, size: 18),
                   label: Text(
                     controller.isUploading
-                        ? 'Simulating Upload...'
-                        : 'Start Simulated Upload',
+                        ? (isDemo ? 'Simulating Upload...' : 'Uploading...')
+                        : (isDemo ? 'Start Simulated Upload' : 'Upload PDF'),
                   ),
                 ),
                 TextButton(
@@ -133,21 +183,23 @@ class PdfUploadPanel extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: controller.simulateUploadFailure,
-            onChanged: controller.isUploading
-                ? null
-                : (value) =>
-                      controller.setSimulateUploadFailure(value ?? false),
-            title: Text(
-              'Simulate processing failure (for testing retry state)',
-              style: context.textStyles.bodyMedium,
+          if (isDemo) ...[
+            const SizedBox(height: AppSpacing.xs),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: controller.simulateUploadFailure,
+              onChanged: controller.isUploading
+                  ? null
+                  : (value) =>
+                        controller.setSimulateUploadFailure(value ?? false),
+              title: Text(
+                'Simulate processing failure (for testing retry state)',
+                style: context.textStyles.bodyMedium,
+              ),
             ),
-          ),
+          ],
           if (selectedFile != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Container(
@@ -199,7 +251,7 @@ class PdfUploadPanel extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             StatusBanner(
               tone: BannerTone.success,
-              title: 'Simulated upload complete',
+              title: isDemo ? 'Simulated upload complete' : 'Upload complete',
               message: controller.uploadFeedback!,
             ),
           ],

@@ -3,6 +3,19 @@ import '../models/material_document.dart';
 import '../models/picked_pdf_file.dart';
 import '../models/student_material.dart';
 
+/// Subject option under a course for upload classification when present.
+class MaterialSubjectOption {
+  const MaterialSubjectOption({
+    required this.subjectId,
+    required this.code,
+    required this.title,
+  });
+
+  final String subjectId;
+  final String code;
+  final String title;
+}
+
 /// Course option available when uploading or filtering learning materials.
 class MaterialCourseOption {
   const MaterialCourseOption({
@@ -10,12 +23,29 @@ class MaterialCourseOption {
     required this.code,
     required this.title,
     required this.subject,
+    this.subjectId,
+    this.subjects = const [],
   });
 
   final String courseId;
   final String code;
   final String title;
   final String subject;
+  final String? subjectId;
+  final List<MaterialSubjectOption> subjects;
+}
+
+/// Short-lived signed PDF download metadata returned by `document.getDownloadUrl`.
+class DocumentDownloadLink {
+  const DocumentDownloadLink({
+    required this.documentId,
+    required this.url,
+    required this.expiresInSeconds,
+  });
+
+  final String documentId;
+  final String url;
+  final int expiresInSeconds;
 }
 
 /// Snapshot returned for teacher materials management views.
@@ -51,9 +81,10 @@ class StudentMaterialsOverview {
 }
 
 /// Repository abstraction separating Materials UI from data sources
-/// (simulated local fixtures vs. future Serverpod Document/Draft endpoints).
+/// (simulated local fixtures vs. Serverpod Document/Concept/Course RPCs).
 abstract interface class MaterialsRepository {
-  /// Maps to proposed `document.listDocuments({courseId, query, status})`.
+  /// Maps to `course.getTeacherCourses()`, `document.getCourseDocuments(courseId)`,
+  /// `course.getCourseSubjects(courseId)`, and `concept.getCourseConcepts(courseId, includeDrafts: true)`.
   Future<TeacherMaterialsOverview> getTeacherMaterials({
     String? courseId,
     String? subject,
@@ -61,37 +92,48 @@ abstract interface class MaterialsRepository {
     String? query,
   });
 
-  /// Maps to proposed `document.getDocumentDetails(documentId)`.
+  /// Maps to `document.getDocumentStatus(documentId)` paired with cached/loaded metadata.
   Future<MaterialDocument> getDocumentDetail(String documentId);
 
-  /// Maps to proposed direct upload (`requestDocumentUpload` + `FileUploader`
-  /// + `finalizeDocumentUpload`). In development, emits simulated upload and
-  /// 8-stage pipeline progress snapshots without claiming server persistence.
+  /// Executes SHA-256 checksum calculation -> `document.requestUpload` ->
+  /// `FileUploader.uploadByteData` -> `document.finalizeUpload` ->
+  /// bounded `document.getDocumentStatus` polling until terminal state.
   Stream<MaterialDocument> uploadAndProcessPdf({
     required PickedPdfFile file,
     required MaterialCourseOption course,
+    String? subjectId,
     bool simulateUploadFailure = false,
   });
 
-  /// Maps to proposed `document.retryProcessing(documentId)`.
+  /// Development-only retry stream; in production backend PDF ingestion failures
+  /// cannot be retried via `finalizeUpload`.
   Stream<MaterialDocument> retryProcessing(String documentId);
 
-  /// Maps to proposed `document.deleteDocument(documentId)`.
+  /// Triggers AI concept extraction (`concept.triggerExtraction(documentId)`)
+  /// once per completed document (preventing duplicate concurrent/pending calls).
+  Future<AiExtractionJobSummary> triggerConceptExtraction(String documentId);
+
+  /// Maps to `document.deleteDocument(documentId)`.
   Future<void> deleteDocument(String documentId);
 
-  /// Maps to proposed `document.getExtractedContent(documentId)` +
-  /// `conceptDraft.listForDocument(documentId)`.
+  /// Maps to `concept.getCourseConcepts(courseId, includeDrafts: true)` +
+  /// `concept.getConceptGraph(courseId)`.
   Future<DocumentReviewBundle> getExtractedContentForReview(String documentId);
 
-  /// Maps to proposed `conceptDraft.saveReview(documentId, decisions)`.
+  /// Maps changed decisions/edits to `concept.reviewConcept(...)`.
   Future<DocumentReviewBundle> saveConceptReview({
     required String documentId,
     required List<ConceptDraftItem> updatedDrafts,
   });
 
-  /// Maps to proposed `studentMaterials.listCourseMaterials({courseId, query})`.
+  /// Maps to `course.getMyCourses()`, `document.getCourseDocuments(courseId)`,
+  /// `concept.getCourseConcepts(courseId, includeDrafts: false)`, and
+  /// `concept.getConceptGraph(courseId)`.
   Future<StudentMaterialsOverview> getStudentMaterials({
     String? courseId,
     String? query,
   });
+
+  /// Maps to `document.getDownloadUrl(documentId)` returning a temporary signed URL.
+  Future<DocumentDownloadLink> getDocumentDownloadUrl(String documentId);
 }
