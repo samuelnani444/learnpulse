@@ -22,6 +22,12 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
 
   final _textEditingController = TextEditingController();
 
+  @override
+  void dispose() {
+    _textEditingController.dispose();
+    super.dispose();
+  }
+
   /// Calls the `hello` method of the `greeting` endpoint. Will set either the
   /// `_resultMessage` or `_errorMessage` field, depending on if the call
   /// is successful.
