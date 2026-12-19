@@ -202,9 +202,13 @@ class MasteryDistributionBar extends StatelessWidget {
   const MasteryDistributionBar({
     super.key,
     required this.distribution,
+    this.countUnitLabel,
+    this.emptyMessage = 'No concepts assessed yet.',
   });
 
   final Map<MasteryBand, int> distribution;
+  final String? countUnitLabel;
+  final String emptyMessage;
 
   static const List<MasteryBand> _orderedBands = [
     MasteryBand.mastered,
@@ -221,7 +225,7 @@ class MasteryDistributionBar extends StatelessWidget {
 
     if (total == 0) {
       return Text(
-        'No concepts assessed yet.',
+        emptyMessage,
         style: context.textStyles.bodySmall,
       );
     }
@@ -267,7 +271,9 @@ class MasteryDistributionBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '${_bandLabel(band)}: ${distribution[band]}',
+                      countUnitLabel != null && countUnitLabel!.isNotEmpty
+                          ? '${_bandLabel(band)}: ${distribution[band]} $countUnitLabel'
+                          : '${_bandLabel(band)}: ${distribution[band]}',
                       style: context.textStyles.labelMedium,
                     ),
                   ],

@@ -26,6 +26,7 @@ class TeacherCourseSummary {
     this.assessedStudentCount = 0,
     this.unassessedStudentCount = 0,
     this.averageImprovementDelta,
+    this.atRiskRepresentsActiveGaps = false,
   });
 
   final String courseId;
@@ -47,6 +48,7 @@ class TeacherCourseSummary {
   final int assessedStudentCount;
   final int unassessedStudentCount;
   final double? averageImprovementDelta;
+  final bool atRiskRepresentsActiveGaps;
 }
 
 /// Expanded course overview returned by `teacherDashboard.getCourseAnalytics(courseId)`.

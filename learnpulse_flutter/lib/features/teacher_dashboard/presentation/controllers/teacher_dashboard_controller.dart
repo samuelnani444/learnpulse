@@ -358,6 +358,8 @@ class TeacherDashboardController extends ChangeNotifier {
             offset: page.offset,
             totalCount: page.totalCount,
             hasMore: page.hasMore,
+            isProvisional:
+                currentActivities.isProvisional || page.isProvisional,
           ),
         ),
       );

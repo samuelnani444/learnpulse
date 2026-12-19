@@ -78,7 +78,9 @@ class TeacherOverviewSection extends StatelessWidget {
             MetricTile(
               label: 'Need Attention',
               value: '${metrics.studentsRequiringAttention}',
-              caption: 'Critical or active gaps',
+              caption: metrics.usesActiveGapsForAttention
+                  ? 'Active knowledge gaps'
+                  : 'Critical or declining',
               icon: Icons.notification_important_outlined,
               trendLabel: metrics.studentsRequiringAttention > 0
                   ? 'Review'
@@ -113,11 +115,31 @@ class TeacherOverviewSection extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
-                'Cohort Mastery Distribution',
+                metrics.isBandDistributionProvisional
+                    ? 'Cohort Mastery Distribution · Provisional Snapshot'
+                    : 'Cohort Mastery Distribution',
                 style: context.textStyles.titleSmall,
               ),
+              if (metrics.isBandDistributionProvisional) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Provisional / unavailable for unique student counts — snapshot distribution only.',
+                  key: const ValueKey(
+                    'teacher_band_distribution_provisional_notice',
+                  ),
+                  style: context.textStyles.bodySmall,
+                ),
+              ],
               const SizedBox(height: AppSpacing.sm),
-              MasteryDistributionBar(distribution: metrics.bandDistribution),
+              MasteryDistributionBar(
+                distribution: metrics.bandDistribution,
+                countUnitLabel: metrics.isBandDistributionProvisional
+                    ? 'snapshots'
+                    : null,
+                emptyMessage: metrics.isBandDistributionProvisional
+                    ? 'Provisional mastery distribution unavailable (no snapshot entries).'
+                    : 'No concepts assessed yet.',
+              ),
             ],
           ),
         ),

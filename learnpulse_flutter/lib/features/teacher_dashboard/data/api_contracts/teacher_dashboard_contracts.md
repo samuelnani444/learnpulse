@@ -1,145 +1,42 @@
-# Teacher Dashboard — Proposed Serverpod API Contracts
+# Teacher Dashboard — Serverpod Integration & Contract Limitations
 
-These contracts document the backend endpoints expected by `ServerpodTeacherDashboardRepository` (`learnpulse_flutter/lib/features/teacher_dashboard/data/repositories/serverpod_teacher_dashboard_repository.dart`). None of these endpoints exist in `learnpulse_client` yet.
-
-All endpoints must enforce `requireLogin => true`, `teacher` (or `admin`) scope verification, and strict course-ownership checks (`requireCourseTeacher(session, courseId)`).
+`ServerpodTeacherDashboardRepository` (`learnpulse_flutter/lib/features/teacher_dashboard/data/repositories/serverpod_teacher_dashboard_repository.dart`) connects directly to the generated `EndpointTeacherDashboard` RPCs in `learnpulse_client`. All requests rely on the authenticated session and server-side ownership checks. Student rows use opaque `studentEnrollmentId` values and never expose student email addresses or raw user IDs.
 
 ---
 
-## 1. `teacherDashboard.getDashboard({String? courseId})`
-**Purpose:** Composite endpoint returning teacher profile, owned courses, cohort analytics, and roster overview.  
-**Request:** `{ "courseId": "string?" }`  
-**Response (`TeacherDashboardDto`):**
-```json
-{
-  "profile": {
-    "userId": "uuid",
-    "displayName": "string",
-    "email": "string",
-    "department": "string",
-    "termLabel": "string"
-  },
-  "courses": [ "...TeacherCourseSummaryDto..." ],
-  "analytics": { "...TeacherClassAnalyticsDto..." },
-  "students": [ "...TeacherStudentSummaryDto..." ],
-  "selectedCourseId": "string?"
-}
-```
+## 1. Integrated Endpoints (Phase 2C)
 
-## 2. `teacherCourse.getMyCourses()`
-**Purpose:** List courses owned by the authenticated teacher.  
-**Response (`List<TeacherCourseSummaryDto>`):**
-```json
-[
-  {
-    "courseId": "string",
-    "code": "string",
-    "title": "string",
-    "termLabel": "string",
-    "inviteCode": "string",
-    "enrolledCount": 42,
-    "atRiskCount": 6,
-    "averageMasteryPercent": 74.0,
-    "completionPercent": 79.0,
-    "masteryBand": "proficient",
-    "conceptCount": 10,
-    "publishedAssessmentCount": 5,
-    "pendingDraftCount": 3
-  }
-]
-```
+1. `teacherDashboard.getDashboardSummary()` -> `TeacherDashboardDto`
+2. `teacherDashboard.getMyCoursesOverview()` -> `List<TeacherCourseSummaryDto>`
+3. `teacherDashboard.getCourseAnalytics(courseId)` -> `TeacherCourseAnalyticsDto`
+4. `teacherDashboard.getCourseConceptAnalytics(courseId)` -> `List<TeacherConceptAnalyticsDto>`
+5. `teacherDashboard.getCourseStudentProgress(courseId, page, pageSize)` -> `PaginatedTeacherStudentsDto`
+6. `teacherDashboard.getStudentCourseProgress(courseId, studentEnrollmentId)` -> `TeacherStudentDetailDto`
+7. `teacherDashboard.getCourseImprovementAnalytics(courseId)` -> `TeacherImprovementAnalyticsDto`
+8. `teacherDashboard.getCourseRecoveryAnalytics(courseId)` -> `TeacherRecoverySummaryDto`
+9. `teacherDashboard.getCourseAssessmentAnalytics(courseId)` -> `TeacherAssessmentAnalyticsDto`
+10. `teacherDashboard.getRecentCourseActivities(courseId, limit, offset)` -> `PaginatedActivitiesDto`
 
-## 3. `teacherCourse.getCourseOverview(String courseId)`
-**Purpose:** Detailed course management overview including latest uploaded PDF and top bottleneck concept.  
-**Request:** `{ "courseId": "string" }`  
-**Response (`TeacherCourseOverviewDto`):**
-```json
-{
-  "course": { "...TeacherCourseSummaryDto..." },
-  "description": "string",
-  "activeRecoveryPlanCount": 11,
-  "recentDocumentTitle": "string",
-  "topBottleneckConcept": "string",
-  "upcomingDeadlineTitle": "string"
-}
-```
+---
 
-## 4. `teacherAnalytics.getClassAnalytics({String? courseId})`
-**Purpose:** Cohort mastery distribution, longitudinal trends, and concept bottlenecks for all owned courses or a selected course.  
-**Response (`TeacherClassAnalyticsDto`):**
-```json
-{
-  "metrics": {
-    "activeCoursesCount": 3,
-    "totalStudentsCount": 104,
-    "studentsRequiringAttention": 13,
-    "cohortAverageMasteryPercent": 72.0,
-    "cohortMasteryDeltaPercent": 2.6,
-    "assessmentCompletionPercent": 77.0,
-    "overallBand": "proficient",
-    "bandDistribution": {
-      "mastered": 30,
-      "proficient": 40,
-      "developing": 20,
-      "critical": 10,
-      "unassessed": 4
-    }
-  },
-  "trends": [
-    { "label": "Wk 8", "averageMasteryPercent": 72.0, "completionPercent": 77.0 }
-  ],
-  "conceptBottlenecks": [
-    {
-      "conceptId": "string",
-      "title": "string",
-      "courseId": "string",
-      "courseCode": "string",
-      "averageMasteryPercent": 42.0,
-      "band": "developing",
-      "studentsBelowProficient": 17,
-      "totalAssessedStudents": 28
-    }
-  ]
-}
-```
+## 2. Stabilized Provisional & Unavailable Fields
 
-## 5. `teacherRoster.getStudents({String? courseId, String? query, String? filter})`
-**Purpose:** Searchable and risk-filterable student roster across owned courses.  
-**Response (`List<TeacherStudentSummaryDto>`):**
-```json
-[
-  {
-    "studentId": "uuid",
-    "displayName": "string",
-    "email": "string",
-    "courseId": "string",
-    "courseCode": "string",
-    "overallMasteryPercent": 34.0,
-    "masteryDeltaPercent": -6.2,
-    "completionPercent": 48.0,
-    "masteryBand": "critical",
-    "activeRecoveryTasks": 4,
-    "lastActiveAt": "2026-12-16T10:00:00Z"
-  }
-]
-```
+1. **Mastery band distribution (`bandDistribution`):**
+   - Backend counts represent mastery snapshots rather than deduplicated unique student counts.
+   - Marked provisional/unavailable for unique student counts in the UI; `studentsRequiringAttention` and course gap counts never treat `bandDistribution['critical']` as unique students.
+2. **Reassessment target concept count (`ReassessmentSummaryDto.targetConceptCount`):**
+   - Backend currently supplies a placeholder `0` rather than persisted target concept counts.
+   - Mapped to `targetConceptCount: null` (`isTargetConceptCountAvailable: false`) and rendered as `Target concepts: Unavailable` rather than displaying `0`.
+3. **Assessment analytics (`TeacherAssessmentAnalyticsDto.totalSubmittedAttempts`):**
+   - Displayed verbatim and labeled provisional (`submissions (provisional)`); no frontend replacement totals are computed.
+4. **Recent course activities (`getRecentCourseActivities`):**
+   - Displayed verbatim from the backend pagination response without client-side filtering or fabrication, and labeled provisional (`Recent Course Activity (Provisional)`).
 
-## 6. `teacherRoster.getStudentPerformance(String studentId, String courseId)`
-**Purpose:** Detailed student drill-down showing per-concept mastery, recent graded assessments, recovery plan status, and teacher notes.  
-**Response (`StudentPerformanceDetailDto`):**
-```json
-{
-  "student": { "...TeacherStudentSummaryDto..." },
-  "courseTitle": "string",
-  "conceptScores": [
-    { "conceptTitle": "string", "masteryPercent": 28.0, "confidencePercent": 78.0, "band": "critical" }
-  ],
-  "recentAssessments": [
-    { "assessmentTitle": "string", "scorePercent": 34.0, "submittedAt": "2026-12-17T09:00:00Z" }
-  ],
-  "recoveryPlanStatus": "string",
-  "completedRecoveryTasks": 1,
-  "totalRecoveryTasks": 5,
-  "teacherNote": "string"
-}
-```
+---
+
+## 3. Deferred Backend Capabilities & Contract Limitations
+
+- **Cohort longitudinal trends:** `TeacherDashboardDto` and `TeacherCourseAnalyticsDto` do not return weekly time-series trend arrays yet; the UI renders `"Not enough mastery history yet."`.
+- **Teacher profile metadata:** No dedicated teacher profile endpoint exists yet (`department` and `termLabel` are not returned by backend); local `AuthController` display name/email is used with empty `termLabel`.
+- **Server-side student search, risk filtering, and sorting:** `getCourseStudentProgress(courseId, page, pageSize)` accepts only `courseId`, `page`, and `pageSize` without server-side `query`, risk filter, or sort parameters. Search and risk filters operate only over the currently loaded roster rows.
+- **Unscoped aggregate concept counts:** `getMyCoursesOverview()` (`TeacherCourseSummaryDto`) does not include mastery or concept counts directly, so overview cards query per-course analytics/concept summaries.

@@ -21,6 +21,8 @@ class TeacherCohortMetrics {
     this.assessedStudentsCount = 0,
     this.unassessedStudentsCount = 0,
     this.averageAssessmentScorePercent,
+    this.isBandDistributionProvisional = false,
+    this.usesActiveGapsForAttention = false,
   });
 
   final int activeCoursesCount;
@@ -38,6 +40,8 @@ class TeacherCohortMetrics {
   final int assessedStudentsCount;
   final int unassessedStudentsCount;
   final double? averageAssessmentScorePercent;
+  final bool isBandDistributionProvisional;
+  final bool usesActiveGapsForAttention;
 }
 
 /// Longitudinal cohort mastery snapshot point.
@@ -163,6 +167,7 @@ class TeacherAssessmentAnalytics {
     required this.diagnosticCount,
     required this.practiceCount,
     required this.reassessmentCount,
+    this.areSubmittedAttemptsProvisional = false,
   });
 
   final String courseId;
@@ -175,6 +180,7 @@ class TeacherAssessmentAnalytics {
   final int diagnosticCount;
   final int practiceCount;
   final int reassessmentCount;
+  final bool areSubmittedAttemptsProvisional;
 }
 
 /// Single recent course activity item from
@@ -207,6 +213,7 @@ class PaginatedCourseActivities {
     required this.offset,
     required this.totalCount,
     required this.hasMore,
+    this.isProvisional = false,
   });
 
   final List<TeacherCourseActivity> items;
@@ -214,6 +221,7 @@ class PaginatedCourseActivities {
   final int offset;
   final int totalCount;
   final bool hasMore;
+  final bool isProvisional;
 }
 
 /// Class analytics summary returned by `teacherDashboard` analytics endpoints.

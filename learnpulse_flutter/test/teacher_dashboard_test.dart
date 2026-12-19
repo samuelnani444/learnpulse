@@ -525,7 +525,7 @@ void main() {
                   courseCode: 'CS204',
                   title: 'Trees Reassessment',
                   status: ReassessmentStatus.completed,
-                  targetConceptCount: 1,
+                  targetConceptCount: 0,
                   questionCount: 4,
                   planningVersion: 'v1',
                   createdAt: now,
@@ -584,10 +584,26 @@ void main() {
           4,
         );
         expect(
+          dashboard.analytics.metrics.isBandDistributionProvisional,
+          isTrue,
+        );
+        expect(
+          dashboard.analytics.metrics.studentsRequiringAttention,
+          3,
+        );
+        expect(
           dashboard.analytics.assessmentAnalytics?.publishedAssessments,
           2,
         );
+        expect(
+          dashboard
+              .analytics
+              .assessmentAnalytics
+              ?.areSubmittedAttemptsProvisional,
+          isTrue,
+        );
         expect(dashboard.analytics.recentActivities?.hasMore, isTrue);
+        expect(dashboard.analytics.recentActivities?.isProvisional, isTrue);
         expect(dashboard.hasMoreStudents, isTrue);
 
         // Uses opaque enrollmentId and never exposes student email or raw user ID.
@@ -629,6 +645,11 @@ void main() {
           'Midterm Trees Diagnostic',
         );
         expect(detail.improvedConceptCount, 1);
+        expect(detail.reassessments.single.targetConceptCount, isNull);
+        expect(
+          detail.reassessments.single.isTargetConceptCountAvailable,
+          isFalse,
+        );
         expect(detail.teacherNote, 'Review single vs double rotations.');
 
         final improvement = await repo.getCourseImprovementAnalytics(courseId);
@@ -1338,7 +1359,46 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // 1. Teacher A signs in -> loads production dashboard with Unassessed cohort metrics & no dev banner.
+        fakeClient.handlers['teacherDashboard.getStudentCourseProgress'] =
+            (_) async => TeacherStudentDetailDto(
+              student: TeacherStudentRowDto(
+                studentEnrollmentId: '22222222-2222-4222-8222-222222222101',
+                displayName: 'New Student One',
+                program: 'B.S. Physics',
+                yearOfStudy: 1,
+                enrollmentStatus: EnrollmentStatus.active,
+                assessedConceptCount: 0,
+                averageMasteryPercent: null,
+                overallBand: client_dto.MasteryBand.unassessed,
+                activeGapCount: 0,
+                activeRecoveryProgressPercent: 0,
+                completedReassessments: 1,
+                averageImprovementDelta: null,
+              ),
+              institution: 'State University',
+              courseId: courseAId,
+              courseCode: 'PHYS101',
+              recentAttempts: const [],
+              activeGaps: const [],
+              recoveryPlans: const [],
+              reassessments: [
+                ReassessmentSummaryDto(
+                  reassessmentId: '88888888-8888-4888-8888-888888888802',
+                  courseId: courseAId,
+                  courseCode: 'PHYS101',
+                  title: 'Kinematics Reassessment',
+                  status: ReassessmentStatus.completed,
+                  targetConceptCount: 0,
+                  questionCount: 5,
+                  planningVersion: 'v1',
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              ],
+              improvements: const [],
+            );
+
+        // 1. Teacher A signs in -> loads production dashboard with provisional markers, unassessed cohort metrics, & no dev banner.
         gateway.configureTeacher(
           userKey: 'teacher-a',
           authUserId: '01944c9b-2c45-7000-8000-0000000000t1',
@@ -1350,6 +1410,25 @@ void main() {
           findsNothing,
         );
         expect(find.text('Quantum Foundations'), findsOneWidget);
+        expect(
+          find.text('Cohort Mastery Distribution · Provisional Snapshot'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('teacher_band_distribution_provisional_notice'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('snapshots'), findsWidgets);
+        expect(
+          find.textContaining('0 submissions (provisional)'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Recent Course Activity (Provisional)'),
+          findsOneWidget,
+        );
         expect(find.text('--'), findsWidgets);
         expect(find.text('Not yet assessed'), findsOneWidget);
         expect(find.text('New Student One'), findsOneWidget);
@@ -1357,6 +1436,15 @@ void main() {
           find.textContaining('PHYS101 · B.S. Physics · Year 1'),
           findsOneWidget,
         );
+
+        // Inspect student detail dialog -> targetConceptCount 0 renders as Unavailable.
+        await tester.ensureVisible(find.text('New Student One'));
+        await tester.tap(find.text('New Student One'));
+        await tester.pumpAndSettle();
+        expect(find.text('Target concepts: Unavailable'), findsOneWidget);
+        expect(find.textContaining('0 target concepts'), findsNothing);
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
 
         // Scope to PHYS101 -> paginate students and course activities.
         await tester.ensureVisible(find.text('Filter cohort'));

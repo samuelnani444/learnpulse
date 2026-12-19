@@ -42,15 +42,13 @@ abstract final class TeacherDashboardDtoMapper {
     final mastery = summary.averageCourseMasteryPercent;
     final delta = summary.averageImprovementDelta;
     final distribution = parseBandDistribution(summary.bandDistribution);
-    final attentionCount = distribution[MasteryBand.critical] ?? 0;
 
     return TeacherClassAnalyticsSummary(
       metrics: TeacherCohortMetrics(
         activeCoursesCount: summary.totalOwnedCourses,
         totalStudentsCount: summary.totalActiveEnrollments,
-        studentsRequiringAttention: attentionCount > 0
-            ? attentionCount
-            : summary.totalActiveKnowledgeGaps,
+        // Never treat provisional snapshot bandDistribution counts as unique students.
+        studentsRequiringAttention: summary.totalActiveKnowledgeGaps,
         cohortAverageMasteryPercent: mastery ?? 0,
         cohortMasteryDeltaPercent: delta ?? 0,
         assessmentCompletionPercent: summary.totalRecoveryActivities == 0
@@ -71,6 +69,8 @@ abstract final class TeacherDashboardDtoMapper {
         unassessedStudentsCount:
             (summary.totalActiveEnrollments - summary.studentsWithEvidenceCount)
                 .clamp(0, summary.totalActiveEnrollments),
+        isBandDistributionProvisional: true,
+        usesActiveGapsForAttention: true,
       ),
       // TeacherDashboardDto does not provide longitudinal weekly trend points.
       trends: const [],
@@ -96,15 +96,13 @@ abstract final class TeacherDashboardDtoMapper {
     final distribution = parseBandDistribution(
       courseAnalytics.bandDistribution,
     );
-    final attentionCount = distribution[MasteryBand.critical] ?? 0;
 
     return TeacherClassAnalyticsSummary(
       metrics: TeacherCohortMetrics(
         activeCoursesCount: 1,
         totalStudentsCount: courseAnalytics.enrolledStudentCount,
-        studentsRequiringAttention: attentionCount > 0
-            ? attentionCount
-            : courseAnalytics.activeGapCount,
+        // Never treat provisional snapshot bandDistribution counts as unique students.
+        studentsRequiringAttention: courseAnalytics.activeGapCount,
         cohortAverageMasteryPercent: mastery ?? 0,
         cohortMasteryDeltaPercent: delta ?? 0,
         assessmentCompletionPercent: courseAnalytics.recoveryCompletionPercent,
@@ -121,6 +119,8 @@ abstract final class TeacherDashboardDtoMapper {
         unassessedStudentsCount: courseAnalytics.unassessedStudentCount,
         averageAssessmentScorePercent:
             courseAnalytics.averageAssessmentScorePercent,
+        isBandDistributionProvisional: true,
+        usesActiveGapsForAttention: true,
       ),
       trends: const [],
       conceptBottlenecks: conceptBottlenecks,
@@ -141,9 +141,6 @@ abstract final class TeacherDashboardDtoMapper {
     final enrolledCount =
         analytics?.enrolledStudentCount ?? summary.activeEnrollmentCount;
     final assessedCount = analytics?.assessedStudentCount ?? 0;
-    final distribution = analytics == null
-        ? const <MasteryBand, int>{}
-        : parseBandDistribution(analytics.bandDistribution);
 
     return TeacherCourseSummary(
       courseId: summary.courseId,
@@ -152,9 +149,7 @@ abstract final class TeacherDashboardDtoMapper {
       termLabel: summary.isPublished ? 'Published' : 'Draft',
       inviteCode: '',
       enrolledCount: enrolledCount,
-      atRiskCount: (distribution[MasteryBand.critical] ?? 0) > 0
-          ? distribution[MasteryBand.critical]!
-          : (analytics?.activeGapCount ?? 0),
+      atRiskCount: analytics?.activeGapCount ?? 0,
       averageMasteryPercent: mastery ?? 0,
       completionPercent: analytics?.recoveryCompletionPercent ?? 0,
       masteryBand: deriveBandFromAverage(mastery, assessedCount: assessedCount),
@@ -171,6 +166,7 @@ abstract final class TeacherDashboardDtoMapper {
       unassessedStudentCount:
           analytics?.unassessedStudentCount ?? enrolledCount,
       averageImprovementDelta: analytics?.averageImprovementDelta,
+      atRiskRepresentsActiveGaps: true,
     );
   }
 
@@ -181,8 +177,6 @@ abstract final class TeacherDashboardDtoMapper {
     int? conceptCount,
   }) {
     final mastery = analytics.averageMasteryPercent;
-    final distribution = parseBandDistribution(analytics.bandDistribution);
-    final criticalCount = distribution[MasteryBand.critical] ?? 0;
 
     return TeacherCourseSummary(
       courseId: analytics.courseId,
@@ -193,7 +187,7 @@ abstract final class TeacherDashboardDtoMapper {
           : (summary.isPublished ? 'Published' : 'Draft'),
       inviteCode: '',
       enrolledCount: analytics.enrolledStudentCount,
-      atRiskCount: criticalCount > 0 ? criticalCount : analytics.activeGapCount,
+      atRiskCount: analytics.activeGapCount,
       averageMasteryPercent: mastery ?? 0,
       completionPercent: analytics.recoveryCompletionPercent,
       masteryBand: deriveBandFromAverage(
@@ -211,6 +205,7 @@ abstract final class TeacherDashboardDtoMapper {
       assessedStudentCount: analytics.assessedStudentCount,
       unassessedStudentCount: analytics.unassessedStudentCount,
       averageImprovementDelta: analytics.averageImprovementDelta,
+      atRiskRepresentsActiveGaps: true,
     );
   }
 
@@ -427,6 +422,19 @@ abstract final class TeacherDashboardDtoMapper {
         .where((i) => i.category == dto.ImprovementCategory.declined)
         .length;
 
+    final reassessments = [
+      for (final r in detail.reassessments)
+        StudentReassessmentSummary(
+          reassessmentId: r.reassessmentId,
+          title: r.title,
+          statusLabel: r.status.name,
+          questionCount: r.questionCount,
+          // Backend currently returns a hardcoded 0 placeholder for targetConceptCount.
+          targetConceptCount: null,
+          isTargetConceptCountAvailable: false,
+        ),
+    ];
+
     return StudentPerformanceDetail(
       student: studentSummary,
       courseTitle: courseTitle ?? detail.courseCode,
@@ -441,6 +449,7 @@ abstract final class TeacherDashboardDtoMapper {
       reassessmentCount: detail.reassessments.length,
       improvedConceptCount: improvedCount,
       declinedConceptCount: declinedCount,
+      reassessments: reassessments,
     );
   }
 
@@ -494,6 +503,7 @@ abstract final class TeacherDashboardDtoMapper {
       diagnosticCount: item.diagnosticCount,
       practiceCount: item.practiceCount,
       reassessmentCount: item.reassessmentCount,
+      areSubmittedAttemptsProvisional: true,
     );
   }
 
@@ -506,6 +516,7 @@ abstract final class TeacherDashboardDtoMapper {
       offset: page.offset,
       totalCount: page.totalCount,
       hasMore: page.hasMore,
+      isProvisional: true,
     );
   }
 

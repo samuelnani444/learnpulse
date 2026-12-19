@@ -159,7 +159,9 @@ class _TeacherCourseCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${course.enrolledCount} students · ${course.conceptCount} concepts · ${course.atRiskCount} at risk',
+            course.atRiskRepresentsActiveGaps
+                ? '${course.enrolledCount} students · ${course.conceptCount} concepts · ${course.atRiskCount} active gaps'
+                : '${course.enrolledCount} students · ${course.conceptCount} concepts · ${course.atRiskCount} at risk',
             style: context.textStyles.bodySmall,
           ),
           const SizedBox(height: AppSpacing.md),

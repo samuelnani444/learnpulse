@@ -112,7 +112,8 @@ class TeacherClassAnalyticsSection extends StatelessWidget {
                     value:
                         '${assessmentAnalytics!.publishedAssessments} published · '
                         '${assessmentAnalytics!.draftAssessments} draft · '
-                        '${assessmentAnalytics!.totalSubmittedAttempts} submissions',
+                        '${assessmentAnalytics!.totalSubmittedAttempts} '
+                        '${assessmentAnalytics!.areSubmittedAttemptsProvisional ? 'submissions (provisional)' : 'submissions'}',
                   ),
               ],
             ),
@@ -121,9 +122,12 @@ class TeacherClassAnalyticsSection extends StatelessWidget {
         if (recentActivities != null) ...[
           const SizedBox(height: AppSpacing.md),
           AppCard(
-            title: 'Recent Course Activity',
-            subtitle:
-                'Latest cohort assessments, recovery steps, and mastery updates',
+            title: recentActivities!.isProvisional
+                ? 'Recent Course Activity (Provisional)'
+                : 'Recent Course Activity',
+            subtitle: recentActivities!.isProvisional
+                ? 'Provisional cohort activity feed — streamed directly from backend without filtering'
+                : 'Latest cohort assessments, recovery steps, and mastery updates',
             child: activities.isEmpty
                 ? const EmptyStateView(
                     icon: Icons.history_outlined,

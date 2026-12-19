@@ -346,6 +346,17 @@ class _CourseOverviewDialog extends StatelessWidget {
                           label: 'Active Recovery Plans',
                           value: '${overview.activeRecoveryPlanCount} students',
                         ),
+                        if (overview.assessmentAnalytics != null)
+                          _DetailFact(
+                            label:
+                                overview
+                                    .assessmentAnalytics!
+                                    .areSubmittedAttemptsProvisional
+                                ? 'Submitted Attempts (Provisional)'
+                                : 'Submitted Attempts',
+                            value:
+                                '${overview.assessmentAnalytics!.totalSubmittedAttempts}',
+                          ),
                       ],
                     ),
                   ),
@@ -509,6 +520,35 @@ class _StudentPerformanceDialog extends StatelessWidget {
                               ),
                             ),
                         const SizedBox(height: AppSpacing.md),
+                        if (detail.reassessments.isNotEmpty) ...[
+                          Text(
+                            'Reassessments',
+                            style: context.textStyles.titleSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          for (final item in detail.reassessments)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      '${item.title} (${item.statusLabel})',
+                                      style: context.textStyles.bodySmall,
+                                    ),
+                                  ),
+                                  Text(
+                                    item.isTargetConceptCountAvailable &&
+                                            item.targetConceptCount != null
+                                        ? '${item.targetConceptCount} target concepts'
+                                        : 'Target concepts: Unavailable',
+                                    style: context.textStyles.labelSmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         StatusBanner(
                           title:
                               'Recovery Status · ${detail.recoveryPlanStatus}',

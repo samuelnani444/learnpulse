@@ -140,6 +140,30 @@ class StudentAssessmentScore {
   final DateTime submittedAt;
 }
 
+/// Summary of a student's reassessment inside teacher drill-down details.
+///
+/// [targetConceptCount] remains `null` (`[isTargetConceptCountAvailable] == false`)
+/// when the backend only supplies a placeholder zero instead of genuine target
+/// concept counts.
+@immutable
+class StudentReassessmentSummary {
+  const StudentReassessmentSummary({
+    required this.reassessmentId,
+    required this.title,
+    required this.statusLabel,
+    required this.questionCount,
+    this.targetConceptCount,
+    this.isTargetConceptCountAvailable = false,
+  });
+
+  final String reassessmentId;
+  final String title;
+  final String statusLabel;
+  final int questionCount;
+  final int? targetConceptCount;
+  final bool isTargetConceptCountAvailable;
+}
+
 /// Detailed student performance breakdown returned by
 /// `teacherDashboard.getStudentCourseProgress(courseId, studentEnrollmentId)`.
 @immutable
@@ -156,6 +180,7 @@ class StudentPerformanceDetail {
     this.reassessmentCount = 0,
     this.improvedConceptCount = 0,
     this.declinedConceptCount = 0,
+    this.reassessments = const [],
   });
 
   final TeacherStudentSummary student;
@@ -169,4 +194,5 @@ class StudentPerformanceDetail {
   final int reassessmentCount;
   final int improvedConceptCount;
   final int declinedConceptCount;
+  final List<StudentReassessmentSummary> reassessments;
 }
