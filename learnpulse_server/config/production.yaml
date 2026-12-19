@@ -65,7 +65,7 @@ authCookie:
   #domain: examplepod.com # Defaults to host-only; set to share across subdomains
   #path: / # Defaults to "/"
   secure: true # Cookies are only sent over https
-# PLACEHOLDER ONLY — replace with the real production origin (or override via
-# SERVERPOD_ALLOWED_ORIGINS) before deploying. Never use a wildcard here.
+# Allow the deployed LearnPulse Flutter Web origin to make credentialed API requests.
+# Keep this exact origin; do not use a wildcard with auth cookies.
 allowedOrigins:
-  - https://app.examplepod.com
+  - https://learnpulse.serverpod.space
