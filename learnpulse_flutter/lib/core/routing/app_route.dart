@@ -88,6 +88,15 @@ enum AppRoute {
     subtitle: 'Publish assessments and review cohort submissions',
     targetMilestone: 'Milestone 6',
   ),
+  teacherRecovery(
+    id: 'teacher_recovery',
+    label: 'Recovery',
+    icon: Icons.healing_outlined,
+    selectedIcon: Icons.healing,
+    role: AppWorkspaceRole.teacher,
+    subtitle: 'Monitor student plans and assign targeted interventions',
+    targetMilestone: 'Milestone 7',
+  ),
   teacherAnalytics(
     id: 'teacher_analytics',
     label: 'Class Analytics',
