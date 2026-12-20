@@ -43,18 +43,22 @@ import 'features/recovery/presentation/controllers/teacher_recovery_controller.d
 import 'features/recovery/presentation/screens/student_recovery_screen.dart';
 import 'features/recovery/presentation/screens/teacher_recovery_screen.dart';
 import 'features/student_dashboard/presentation/controllers/student_dashboard_controller.dart';
+import 'features/student_dashboard/presentation/screens/student_analytics_screen.dart';
 import 'features/student_dashboard/presentation/screens/student_dashboard_screen.dart';
 import 'features/teacher_dashboard/data/repositories/mock_teacher_dashboard_repository.dart';
 import 'features/teacher_dashboard/data/repositories/serverpod_teacher_dashboard_repository.dart';
 import 'features/teacher_dashboard/domain/repositories/teacher_dashboard_repository.dart';
 import 'features/teacher_dashboard/presentation/controllers/teacher_dashboard_controller.dart';
+import 'features/teacher_dashboard/presentation/screens/teacher_analytics_screen.dart';
 import 'features/teacher_dashboard/presentation/screens/teacher_dashboard_screen.dart';
+import 'features/teacher_invite/data/teacher_invite_gateway.dart';
+import 'features/teacher_invite/presentation/teacher_invite_controller.dart';
+import 'features/teacher_invite/presentation/teacher_invite_screen.dart';
 import 'shared/layouts/app_shell.dart';
 import 'shared/states/error_state_view.dart';
 import 'shared/states/loading_state_view.dart';
 import 'shared/states/status_banner.dart';
 import 'shared/widgets/app_card.dart';
-import 'shared/widgets/foundation_placeholder_page.dart';
 
 const bool _useServerpodStudentDashboard = bool.fromEnvironment(
   'USE_SERVERPOD_STUDENT_DASHBOARD',
@@ -98,6 +102,8 @@ class LearnPulseApp extends StatefulWidget {
     this.recoveryRepository,
     this.studentRecoveryController,
     this.teacherRecoveryController,
+    this.teacherInviteGateway,
+    this.teacherInviteController,
     this.allowDemoPreview = _allowDemoPreview,
   });
 
@@ -117,6 +123,8 @@ class LearnPulseApp extends StatefulWidget {
   final RecoveryRepository? recoveryRepository;
   final StudentRecoveryController? studentRecoveryController;
   final TeacherRecoveryController? teacherRecoveryController;
+  final TeacherInviteGateway? teacherInviteGateway;
+  final TeacherInviteController? teacherInviteController;
   final bool allowDemoPreview;
 
   @override
@@ -135,6 +143,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final StudentAssessmentsController _studentAssessmentsController;
   late final StudentRecoveryController _studentRecoveryController;
   late final TeacherRecoveryController _teacherRecoveryController;
+  TeacherInviteController? _teacherInviteController;
 
   late final bool _ownsRouter;
   late final bool _ownsThemeController;
@@ -147,8 +156,12 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   late final bool _ownsStudentAssessmentsController;
   late final bool _ownsStudentRecoveryController;
   late final bool _ownsTeacherRecoveryController;
+  late final bool _ownsTeacherInviteController;
 
   bool _isDemoPreviewActive = false;
+  bool _isTeacherInviteOpen = false;
+  bool _resumeTeacherInviteAfterAuth = false;
+  String? _authNoticeMessage;
 
   @override
   void initState() {
@@ -166,6 +179,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         widget.studentAssessmentsController == null;
     _ownsStudentRecoveryController = widget.studentRecoveryController == null;
     _ownsTeacherRecoveryController = widget.teacherRecoveryController == null;
+    _ownsTeacherInviteController = widget.teacherInviteController == null;
 
     _router = widget.router ?? AppRouter();
     _themeController = widget.themeController ?? ThemeController();
@@ -237,6 +251,10 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         widget.teacherRecoveryController ??
         TeacherRecoveryController(repository: recoveryRepository);
 
+    if (widget.teacherInviteController != null) {
+      _teacherInviteController = widget.teacherInviteController;
+    }
+
     if (!_authController.isInitialized) {
       unawaited(_authController.initialize());
     } else if (_authController.isAuthenticated &&
@@ -251,9 +269,23 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
   void _syncRouterWithAuth({bool notify = true}) {
     final isAuthenticated = _authController.isAuthenticated;
     final isOfflinePreview = !isAuthenticated && _isDemoPreviewActive;
+    final verifiedRole = _authController.verifiedRole;
+
+    if (isAuthenticated && verifiedRole == AppRole.teacher) {
+      _authNoticeMessage = null;
+      _resumeTeacherInviteAfterAuth = false;
+    } else if (isAuthenticated &&
+        verifiedRole == AppRole.student &&
+        _resumeTeacherInviteAfterAuth &&
+        !_isTeacherInviteOpen) {
+      _isTeacherInviteOpen = true;
+      _resumeTeacherInviteAfterAuth = false;
+      _authNoticeMessage = null;
+    }
+
     _router.syncForAuthState(
       isOfflinePreview: isOfflinePreview,
-      verifiedRole: _authController.verifiedRole,
+      verifiedRole: verifiedRole,
       notify: notify,
     );
   }
@@ -294,7 +326,76 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
     if (_ownsTeacherRecoveryController) {
       _teacherRecoveryController.dispose();
     }
+    if (_ownsTeacherInviteController) {
+      _teacherInviteController?.dispose();
+    }
     super.dispose();
+  }
+
+  TeacherInviteController _resolveTeacherInviteController() {
+    return _teacherInviteController ??=
+        widget.teacherInviteController ??
+        TeacherInviteController(
+          gateway:
+              widget.teacherInviteGateway ??
+              ServerpodTeacherInviteGateway(client),
+        );
+  }
+
+  void _openTeacherInvite() {
+    _resolveTeacherInviteController().reset();
+    setState(() {
+      _isTeacherInviteOpen = true;
+    });
+  }
+
+  void _closeTeacherInvite() {
+    _teacherInviteController?.reset();
+    setState(() {
+      _isTeacherInviteOpen = false;
+      _resumeTeacherInviteAfterAuth = false;
+    });
+  }
+
+  void _requestSignInForTeacherInvite() {
+    _teacherInviteController?.reset();
+    setState(() {
+      _isTeacherInviteOpen = false;
+      _resumeTeacherInviteAfterAuth = true;
+      _authNoticeMessage =
+          'Sign in with the email address your teacher invitation was issued for to enter your token.';
+    });
+  }
+
+  Future<void> _handleTeacherInviteReauthenticate() async {
+    _teacherInviteController?.reset();
+    setState(() {
+      _isTeacherInviteOpen = false;
+      _resumeTeacherInviteAfterAuth = false;
+      _authNoticeMessage =
+          'Teacher access activated. Sign in again with your invited email address to open the Teacher Dashboard.';
+    });
+    await _authController.signOut();
+  }
+
+  Future<void> _handleTeacherInviteContinueToDashboard() async {
+    _teacherInviteController?.reset();
+    setState(() {
+      _isTeacherInviteOpen = false;
+      _resumeTeacherInviteAfterAuth = false;
+      _authNoticeMessage = null;
+    });
+    await _authController.refreshCurrentUserState();
+  }
+
+  Future<void> _handleSignOutFromInvite() async {
+    _teacherInviteController?.reset();
+    setState(() {
+      _isTeacherInviteOpen = false;
+      _resumeTeacherInviteAfterAuth = false;
+      _authNoticeMessage = null;
+    });
+    await _authController.signOut();
   }
 
   void _enterDemoPreview() {
@@ -326,10 +427,24 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
         final showWorkspace = isAuthenticated || isOfflinePreview;
 
         Widget homeWidget;
-        if (!showWorkspace) {
+        if (_isTeacherInviteOpen && !isOfflinePreview) {
+          homeWidget = TeacherInviteScreen(
+            controller: _resolveTeacherInviteController(),
+            themeController: _themeController,
+            isAuthenticated: isAuthenticated,
+            signedInEmail: _authController.signedInEmail,
+            onBack: _closeTeacherInvite,
+            onRequestSignIn: _requestSignInForTeacherInvite,
+            onReauthenticate: _handleTeacherInviteReauthenticate,
+            onContinueToDashboard: _handleTeacherInviteContinueToDashboard,
+            onSignOut: _authController.isBusy ? null : _handleSignOutFromInvite,
+          );
+        } else if (!showWorkspace) {
           homeWidget = AuthScreen(
             controller: _authController,
             themeController: _themeController,
+            noticeMessage: _authNoticeMessage,
+            onOpenTeacherInvite: _openTeacherInvite,
             onPreviewWithoutBackend: widget.allowDemoPreview
                 ? _enterDemoPreview
                 : null,
@@ -361,6 +476,7 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
           homeWidget = OnboardingScreen(
             controller: _authController,
             themeController: _themeController,
+            onOpenTeacherInvite: _openTeacherInvite,
           );
         } else {
           homeWidget = AppShell(
@@ -443,6 +559,13 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       );
     }
 
+    if (_router.currentRoute == AppRoute.studentAnalytics) {
+      return StudentAnalyticsScreen(
+        controller: _studentDashboardController,
+        onNavigate: _router.goTo,
+      );
+    }
+
     if (_router.currentRoute == AppRoute.teacherDashboard) {
       return TeacherDashboardScreen(
         controller: _teacherDashboardController,
@@ -475,12 +598,9 @@ class _LearnPulseAppState extends State<LearnPulseApp> {
       return TeacherRecoveryScreen(controller: _teacherRecoveryController);
     }
 
-    return FoundationPlaceholderPage(
-      route: _router.currentRoute,
-      onSwitchWorkspace: _router.setRole,
-      accountLabel: isOfflinePreview
-          ? 'Offline Demo Preview'
-          : _authController.accountDisplayLabel,
+    return TeacherAnalyticsScreen(
+      controller: _teacherDashboardController,
+      onNavigate: _router.goTo,
     );
   }
 }
