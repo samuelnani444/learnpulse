@@ -20,11 +20,15 @@ class AuthScreen extends StatefulWidget {
     required this.controller,
     required this.themeController,
     this.onPreviewWithoutBackend,
+    this.onOpenTeacherInvite,
+    this.noticeMessage,
   });
 
   final AuthController controller;
   final ThemeController themeController;
   final VoidCallback? onPreviewWithoutBackend;
+  final VoidCallback? onOpenTeacherInvite;
+  final String? noticeMessage;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -194,6 +198,12 @@ class _AuthScreenState extends State<AuthScreen> {
             tone: BannerTone.danger,
           ),
           const SizedBox(height: AppSpacing.md),
+        ] else if (widget.noticeMessage != null) ...[
+          StatusBanner(
+            message: widget.noticeMessage!,
+            tone: BannerTone.success,
+          ),
+          const SizedBox(height: AppSpacing.md),
         ] else if (controller.statusMessage != null) ...[
           StatusBanner(
             message: controller.statusMessage!,
@@ -256,6 +266,54 @@ class _AuthScreenState extends State<AuthScreen> {
                 ? const _ButtonLoadingContent(label: 'Sending code...')
                 : const Text('Continue with Email'),
           ),
+          if (widget.onOpenTeacherInvite != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            const Divider(),
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: context.lpColors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                border: Border.all(color: context.lpColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.school_outlined,
+                        size: 18,
+                        color: context.lpColors.brand,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          'Faculty & Instructors',
+                          style: context.textStyles.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    'Already invited to LearnPulse? Sign in with your invited email and accept your invitation to access the Teacher Dashboard.',
+                    style: context.textStyles.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton.icon(
+                    key: const ValueKey('auth_open_teacher_invite_button'),
+                    onPressed: controller.isBusy
+                        ? null
+                        : widget.onOpenTeacherInvite,
+                    icon: const Icon(Icons.vpn_key_outlined, size: 18),
+                    label: const Text('Teacher? Accept an Invitation'),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (widget.onPreviewWithoutBackend != null) ...[
             const SizedBox(height: AppSpacing.lg),
             const Divider(),

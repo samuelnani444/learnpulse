@@ -17,10 +17,12 @@ class OnboardingScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.themeController,
+    this.onOpenTeacherInvite,
   });
 
   final AuthController controller;
   final ThemeController themeController;
+  final VoidCallback? onOpenTeacherInvite;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -227,6 +229,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   : 'Complete Profile & Continue',
                             ),
                           ),
+                          if (widget.onOpenTeacherInvite != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            TextButton.icon(
+                              key: const ValueKey(
+                                'onboarding_open_teacher_invite_button',
+                              ),
+                              onPressed: controller.isCompletingOnboarding
+                                  ? null
+                                  : widget.onOpenTeacherInvite,
+                              icon: const Icon(
+                                Icons.vpn_key_outlined,
+                                size: 18,
+                              ),
+                              label: const Text(
+                                'Have a teacher invitation? Accept it instead',
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
