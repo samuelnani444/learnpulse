@@ -9,6 +9,11 @@ It brings together student learning tools, gamification, assessments, personaliz
 Our goal is simple: **Help students not only start learning, but stay consistent, identify learning gaps, and get back on track.**
 
 ---
+## 🌐 Live Website
+
+**Explore LearnPulse:** https://learnpulse.serverpod.space/
+
+LearnPulse is deployed on Serverpod Cloud.
 
 ## 🚀 Key Features
 
